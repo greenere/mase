@@ -89,7 +89,7 @@ function standup(hall) {
     o.add(f);
   }
   hall.add({
-    id: 'standup', object: o, pos: [0, -2.73], collide: { radius: 1.65 },
+    id: 'standup', orbit: 'full', object: o, pos: [0, -2.73], collide: { radius: 1.65 },
     placard: { x: 2.0, z: 1.3 },
     title: 'The Daily Standup', date: 'Marble group, after a scene repeated every weekday, 2001 – 2031 CE',
     provenance: 'Commissioned for this hall',
@@ -166,7 +166,7 @@ function manifesto(hall) {
   put(o, L, -0.36, 0.3, -0.05, 0, 0.08, 0);
   put(o, R, 0.36, 0.3, -0.05, 0, -0.08, 0);
   hall.add({
-    id: 'manifesto', object: o, pos: [4.9, 0.42], rot: -1.31,
+    id: 'manifesto', orbit: 'page', object: o, pos: [4.9, 0.42], rot: -1.31,
     placard: { left: true },
     title: 'The Agile Manifesto', date: 'Snowbird, Utah, February 2001 CE',
     provenance: 'Text as published; tablets after a later, reverent tradition',

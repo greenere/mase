@@ -1,3 +1,5 @@
+import { t } from './i18n/locale.js';
+
 // A ticket belongs to this browser. Only the three solved station IDs are kept.
 export const stations = [
   { id: 'long-patch', name: 'Relay', year: 2521, ink: '#994321' },
@@ -13,7 +15,8 @@ try {
 } catch { /* Storage is optional. */ }
 
 export const stamped = id => stamps.has(id);
-export const tally = () => stamps.size + ' / ' + stations.length + ' stamps';
+const score = () => stamps.size + ' / ' + stations.length;
+export const tally = () => score() + t(' stamps', ' 枚印章');
 
 export function shiftTask(el, ctx, ex, prompt) {
   const view = document.createElement('section');
@@ -33,7 +36,7 @@ export function shiftTask(el, ctx, ex, prompt) {
       ctx.audio.play('success');
     }
     const current = stations.find(s => s.id === ex.id);
-    view.querySelector('h3').textContent = 'Night shift   /   ' + tally();
+    view.querySelector('h3').textContent = 'Night shift   /   ' + score() + ' stamps';
     report.textContent = message + (solved ? '  ' + current.name + ' stamp earned.' : '');
     end.replaceChildren();
     if (!stamped(ex.id)) return;

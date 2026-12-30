@@ -11,7 +11,7 @@ import { obb } from './geom.js';
 const pi = Math.PI, turn = 2*pi;
 const octagon = [[-10,16], [-16,10], [-16,-10], [-10,-16], [10,-16], [16,-10], [16,10], [10,16]];
 const text = (str, w, h, color, size = 90) => label(str, w, h, {
-  w: 1536, h: 160, size, color, font: FONT.display, weight: '500', letterSpacing: 4,
+  localized: true, w: 1536, h: 160, size, color, font: FONT.display, weight: '500', letterSpacing: 4,
 });
 
 function face(g, points, y, mat, holes = [], scale = 32) {

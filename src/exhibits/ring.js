@@ -1,3 +1,4 @@
+import { t, tr } from '../i18n/locale.js';
 import { ringTour } from './activities.js';
 // THE RING: "The Long Handover", ten artifacts set along the inner glass.
 // Each stands on the facet opposite one hall's door and is dated to that hall's era,
@@ -6,7 +7,7 @@ import { ringTour } from './activities.js';
 import * as THREE from 'three';
 import { M, screenMat, neon } from '../world/materials.js';
 import { put, box, rbox, cyl, plane, torus, crt, lcd, printedPlane, proximityGlow } from '../world/props.js';
-import { canvasTexture, FONT, drawWrapped, rng } from '../world/textures.js';
+import { canvasTexture, localizedTexture, FONT, drawWrapped, rng } from '../world/textures.js';
 import { PLAN } from '../world/museum.js';
 import { phi, normal } from '../world/geom.js';
 
@@ -65,22 +66,22 @@ const paper = (tex) => new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9
 
 // ---- Intro lectern -----------------------------------------------------------------
 function intro(hall) {
-  const tex = canvasTexture(1400, 840, (g, w, h) => {
+  const tex = localizedTexture(1400, 840, (g, w, h) => {
     g.fillStyle = 'rgba(10,12,16,1)'; g.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(242,196,109,0.025)'; g.fillRect(0, y, w, 1); }
     g.fillStyle = GOLD; g.fillRect(0, 0, w, 10);
     g.font = `500 30px ${FONT.display}`; g.letterSpacing = '10px';
-    g.fillText('ALONG THE INNER RING', 70, 92);
+    g.fillText(tr('ALONG THE INNER RING'), 70, 92);
     g.letterSpacing = '3px'; g.fillStyle = '#f6efe2';
     g.font = `500 92px ${FONT.display}`;
-    g.fillText('The Long Handover', 66, 196);
+    g.fillText(tr('The Long Handover'), 66, 196);
     g.letterSpacing = '0px';
     g.font = `500 34px ${FONT.display}`; g.fillStyle = GOLD;
-    g.fillText('Ten artifacts · 1952 – c. 2031 CE', 70, 256);
-    g.font = `31px ${FONT.sans}`; g.fillStyle = 'rgba(236,230,218,0.92)';
+    g.fillText(tr('Ten artifacts · 1952 – c. 2031 CE'), 70, 256);
+    g.font = `${t(31, 39)}px ${FONT.display}`; g.fillStyle = 'rgba(236,230,218,0.92)';
     let y = 330;
-    y = drawWrapped(g, 'While the engineers in these halls worked, their tools were slowly learning to do the work. Opposite each hall stands one artifact from the same years, showing how the craft passed from people to machines.', 70, y, 820, 44) + 26;
-    drawWrapped(g, 'Walk clockwise. After Hall X, cross the bridge facing the Atrium.', 70, y, 820, 44);
+    y = drawWrapped(g, tr('While the engineers in these halls worked, their tools were slowly learning to do the work. Opposite each hall stands one artifact from the same years, showing how the craft passed from people to machines.'), 70, y, 820, t(44, 62)) + 26;
+    drawWrapped(g, tr('Walk clockwise. After Hall X, cross the bridge facing the Atrium.'), 70, y, 820, t(44, 62));
     // the ring in miniature: eleven facets, ten gold marks
     const cx = 1130, cy = 470, R = 190;
     g.strokeStyle = 'rgba(127,227,255,0.55)'; g.lineWidth = 3;
@@ -94,8 +95,8 @@ function intro(hall) {
       g.fillText(String(k), cx + Math.cos(a) * (R + 30), cy + Math.sin(a) * (R + 30) + 8);
     }
     g.textAlign = 'center'; g.fillStyle = '#9feaff'; g.font = `500 24px ${FONT.display}`;
-    g.fillText('YOU ARE HERE', cx, cy + R + 52);
-    g.fillStyle = 'rgba(242,196,109,0.9)'; g.fillText('THE CORE', cx, cy + 8);
+    g.fillText(tr('YOU ARE HERE'), cx, cy + R + 52);
+    g.fillStyle = 'rgba(242,196,109,0.9)'; g.fillText(tr('THE CORE'), cx, cy + 8);
     g.textAlign = 'left';
   });
   const o = new THREE.Group();
@@ -113,7 +114,7 @@ function intro(hall) {
   seq = 0;
   hall.add({
     action: 'Explore the ring', widget: ringTour, merge: true,
-    id: 'handover', object: o, pos: spot(0, 4.02), rot: phi(0), accent: GOLD, field: false, placard: 'none',
+    id: 'handover', orbit: 'fixed', object: o, pos: spot(0, 4.02), rot: phi(0), accent: GOLD, field: false, placard: 'none',
     cat: 'MASE R.00',
     title: 'The Long Handover', date: 'Ten artifacts along the inner ring, 1952 – c. 2031 CE',
     provenance: 'Curatorial introduction',

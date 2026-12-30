@@ -347,7 +347,7 @@ function suite(hall) {
   o.add(live);
   const gridTop = cy + PH / 2 - (gridH - gh) / 2 / TH * PH, gridSpan = gh / TH * PH;
   hall.add({
-    id: 'suite', object: o, pos: [0, -2.82], collide: { radius: 1.2 }, field: false, merge: true, keep: [live],
+    id: 'suite', orbit: 'full', object: o, pos: [0, -2.82], collide: { radius: 1.2 }, field: false, merge: true, keep: [live],
     title: 'The Suite', date: 'Monument to an automated test suite, c. 2019 CE',
     provenance: `Built from a recovered test run: ${n.toLocaleString('en-US')} tests, one failure`,
     short: 'Every light is one automated test. All of them pass but one, and the one is all anyone will talk about.',

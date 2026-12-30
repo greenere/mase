@@ -19,7 +19,7 @@ function table(radius, date, color) {
     put(o, cyl(radius*r, radius*r, h, mat, 64), 0, y);
   }
   for (const r of [.71,.92]) put(o,lightRing(r*radius,.009,neon(color,1.15)),0,.467,0,pi/2);
-  put(o, label(date,.72,.14,{font:FONT.mono,size:54,w:768,h:144,color}),0,.249,.82*radius);
+  put(o, label(date,.72,.14,{font:FONT.display,size:54,w:768,h:144,color}),0,.249,.82*radius);
   return o;
 }
 
@@ -143,7 +143,7 @@ export function orchard(hall) {
     boughs.push(bush);
   }
   hall.add({
-    id:'compiler-orchard', title:'The Compiler Orchard', date:'Winter cutting, 2673 CE',
+    id:'compiler-orchard', orbit: 'full', title:'The Compiler Orchard', date:'Winter cutting, 2673 CE',
     object:o,pos:[-3.12,6.98],rot:.5,merge:true,keep:boughs,collide:{radius:1.06},
     accent:mint,spot:false,provenance:'Pelagos tidal archive, moon of a wandering planet',
     short:'Each spring the harbour grew its software again. This cutting still knows the names of the boats.',

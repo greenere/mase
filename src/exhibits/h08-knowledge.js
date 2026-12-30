@@ -221,7 +221,7 @@ function manual(hall) {
   // shrink-wrap sheen
   put(top, box(0.31, 0.095, 0.4, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.05 })), 0, 0.045, 0, 0, 0.2, 0);
   hall.add({
-    id: 'manual', object: group, pos: [4.76, -5.1], rot: -1.02,
+    id: 'manual', orbit: 'page', object: group, pos: [4.76, -5.1], rot: -1.02,
     title: 'The Manual', date: 'Volume 3 of 7, c. 1991 CE',
     provenance: 'Found in its original shrink-wrap',
     short: 'Remarkably well preserved. Analysis of the spine suggests it was never opened.',

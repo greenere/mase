@@ -1,15 +1,18 @@
 // Canvas-based texture helpers. Every surface with writing on it in the museum
 // (placards, screens, tablets, book spines) is painted here at runtime.
 import * as THREE from 'three';
+import { t, tr, record, onLanguage } from '../i18n/locale.js';
 
 export const FONT = {
+  // Read this once, after the page stylesheet has loaded. Maps, tickets and
+  // one-time textures must use the same stack as the HTML interface.
+  display: getComputedStyle(document.documentElement).getPropertyValue('--museum').trim(),
+  // Period typefaces for the objects on display.
   serif: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
   sans: '"Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif',
   mono: '"SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace',
   type: '"American Typewriter", "Courier New", Courier, monospace',
   hand: '"Marker Felt", "Comic Sans MS", "Chalkboard SE", cursive',
-  // the archive's own voice: a wide, light geometric face for signage and holograms
-  display: '"Chakra Petch", "Avenir Next", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif',
 };
 
 let maxAniso = 8;
@@ -58,15 +61,33 @@ export function normalMapFrom(tex, strength = 2.5) {
   return t;
 }
 
-// Split text into lines that fit maxW; respects explicit newlines.
+// Only museum signage changes language. Reuse the canvas and GPU texture so
+// switching languages doesn't rebuild the scene or change exhibit state.
+export function localizedTexture(w, h, draw) {
+  const texture = canvasTexture(w, h, draw);
+  const canvas = texture.userData.canvas;
+  const unsubscribe = onLanguage(() => {
+    canvas.width = w; // Clear pixels and restore the drawing state.
+    draw(canvas.getContext('2d'), w, h);
+    texture.needsUpdate = true;
+  });
+  texture.addEventListener('dispose', unsubscribe);
+  return texture;
+}
+
+// Split text into lines that fit maxW, respecting explicit newlines.
 export function wrapLines(g, text, maxW) {
   const out = [];
   for (const para of String(text).split('\n')) {
     if (para === '') { out.push(''); continue; }
     let line = '';
-    for (const word of para.split(' ')) {
-      const test = line ? line + ' ' + word : word;
-      if (g.measureText(test).width > maxW && line) { out.push(line); line = word; }
+    // Chinese can wrap between characters. Keep Latin names, numbers and
+    // closing punctuation together, including mixed-language captions.
+    const cjk = /\p{Script=Han}/u.test(para);
+    const words = cjk ? para.match(/[“《（]?(?:[A-Za-z0-9.+#-]+|.)[，。！？、；：”》）]*/gu) : para.split(' ');
+    for (const word of words) {
+      const test = line && !cjk ? line + ' ' + word : line + word;
+      if (g.measureText(test).width > maxW && line) { out.push(line); line = word.trimStart(); }
       else line = test;
     }
     out.push(line);
@@ -192,16 +213,16 @@ export function placardTexture({ title, date, short, cat }) {
     g.fillStyle = '#f7f4ee'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#1d1b19';
     g.fillRect(0, 0, 10, h);
-    g.font = `600 46px ${FONT.serif}`;
+    g.font = `600 46px ${FONT.display}`;
     let y = drawWrapped(g, title, 44, 74, w - 80, 52);
-    g.font = `italic 28px ${FONT.serif}`;
+    g.font = `500 28px ${FONT.display}`;
     g.fillStyle = '#7a3b1e';
-    g.fillText(date, 44, y + 6);
+    g.fillText(date, 44, y + 6, w - 88);
     y += 54;
     g.fillStyle = '#2b2825';
-    g.font = `25px ${FONT.sans}`;
+    g.font = `25px ${FONT.display}`;
     drawWrapped(g, short, 44, y, w - 84, 33);
-    g.font = `20px ${FONT.mono}`;
+    g.font = `500 20px ${FONT.display}`;
     g.fillStyle = '#8b857c';
     g.fillText(cat, 44, h - 26);
     g.textAlign = 'right';
@@ -256,13 +277,14 @@ export function textTexture(text, opts = {}) {
     w = 1024, h = 256, bg = null, color = '#222', font = FONT.sans, size = 80, weight = '600',
     align = 'center', lineH = size * 1.2, pad = 40, valign = 'middle', shadow = null, letterSpacing = 0,
   } = opts;
-  return canvasTexture(w, h, (g) => {
+  const make = opts.localized ? localizedTexture : canvasTexture;
+  return make(w, h, (g) => {
     if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
     g.font = `${weight} ${size}px ${font}`;
     if (letterSpacing) g.letterSpacing = `${letterSpacing}px`;
     g.textAlign = align;
     g.textBaseline = 'middle';
-    const lines = wrapLines(g, text, w - pad * 2);
+    const lines = wrapLines(g, opts.localized ? tr(text) : text, w - pad * 2);
     const total = lines.length * lineH;
     let y = valign === 'top' ? pad + lineH / 2 : (h - total) / 2 + lineH / 2;
     const x = align === 'center' ? w / 2 : align === 'right' ? w - pad : pad;
@@ -367,8 +389,10 @@ export function deckTexture(seed = 12) {
 }
 
 // A holographic caption: translucent glass with an accent bar, corner brackets and light text.
-export function holoPlacardTexture({ title, date, short, cat, accent = '#7fe3ff' }) {
-  return canvasTexture(768, 512, (g, w, h) => {
+export function holoPlacardTexture(ex) {
+  const { cat, accent } = ex;
+  return localizedTexture(768, 512, (g, w, h) => {
+    const { title, date, short } = record(ex);
     const gr = g.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0, 'rgba(10,22,34,0.92)'); gr.addColorStop(1, 'rgba(6,12,20,0.92)');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -387,13 +411,13 @@ export function holoPlacardTexture({ title, date, short, cat, accent = '#7fe3ff'
     g.fillText(date, 44, y + 4, w - 88);
     y += 50;
     g.fillStyle = 'rgba(214,232,240,0.92)';
-    g.font = `25px ${FONT.sans}`;
-    drawWrapped(g, short, 44, y, w - 88, 33);
-    g.font = `19px ${FONT.mono}`;
+    g.font = `${t(25, 30)}px ${FONT.display}`;
+    drawWrapped(g, short.replace(/<[^>]*>/g, ''), 44, y, w - 88, t(33, 44));
+    g.font = `500 20px ${FONT.display}`;
     g.fillStyle = 'rgba(150,200,220,0.7)';
     g.fillText(cat, 44, h - 26);
     g.textAlign = 'right';
-    g.fillText('MASE · ORBITAL ARCHIVE', w - 40, h - 26);
+    g.fillText(t('MASE · ORBITAL ARCHIVE', 'MASE · 轨道档案馆'), w - 40, h - 26);
   });
 }
 

@@ -1,5 +1,7 @@
+import { t, tr, onLanguage } from './i18n/locale.js';
 import { stations, stamped, tally } from './shift.js';
 import { guestbook } from './guestbook.js';
+import { FONT } from './world/textures.js';
 
 const people = ['Human','Machine','Human + machine'];
 
@@ -22,17 +24,18 @@ export function printTicket(canvas, party, line) {
   c.clip('evenodd');
   c.fillStyle='#f6e8c9'; c.fillRect(0,0,1080,690);
   c.fillStyle=ink; c.fillRect(0,0,1080,116);
-  text('{}   M A S E',54,78,'bold 52px monospace','#a4f4e9');
+  text('{}',54,78,`500 52px ${FONT.mono}`,'#a4f4e9');
+  text('M A S E',142,78,`600 52px ${FONT.display}`,'#a4f4e9');
   c.textAlign='right';
-  text('HIGH MARS ORBIT  /  2847',1024,73,'32px monospace','#fff9e5');
+  text(t('HIGH MARS ORBIT  /  2847', '火星高轨道  /  2847'),1024,73,`500 32px ${FONT.display}`,'#fff9e5');
   c.textAlign='left';
-  text(complete?'NIGHT SHIFT   /   COMPLETE':'ORBITAL ARCHIVE   /   VISITOR',56,183,'bold 30px monospace',red);
-  text('The Machine Ages',52,266,'bold 75px "Chakra Petch", sans-serif');
-  text('Admit '+(party===2?'02':'01')+'   /   '+people[party],56,330,'35px monospace');
+  text(complete ? t('NIGHT SHIFT   /   COMPLETE', '夜班   /   已完成') : t('ORBITAL ARCHIVE   /   VISITOR', '轨道档案馆   /   访客'),56,183,`600 30px ${FONT.display}`,red);
+  text(tr('The Machine Ages'),52,266,`700 75px ${FONT.display}`);
+  text(t('Admit ', '入场人数  ')+(party===2?'02':'01')+'   /   '+tr(people[party]),56,330,`500 35px ${FONT.display}`);
   if (line) {
-    text('“'+line+'”',56,427,'italic 46px Georgia, serif',ink,962);
+    text('“'+line+'”',56,427,`400 46px ${FONT.display}`,ink,962);
   } else {
-    text('Museum of Ancient Software Engineering',56,427,'37px Georgia, serif',ink);
+    text(tr('Museum of Ancient Software Engineering'),56,427,`400 37px ${FONT.display}`,ink);
   }
   c.save(); c.translate(913,246); c.scale(.91,.91); c.rotate(-.42);
   c.fillStyle='#c76a43'; c.beginPath(); c.arc(0,0,72,0,2*Math.PI); c.fill();
@@ -55,8 +58,8 @@ export function printTicket(canvas, party, line) {
       if(i===2){ellipse(0,0,35,35);c.beginPath();c.moveTo(0,-26);c.lineTo(0,0);c.lineTo(19,6);c.stroke();}
     }
     c.restore();c.textAlign='left';
-    text(name.toUpperCase(),186+i*340,579,'bold 32px monospace',color);
-    text(earned?year+' CE':'OPEN',186+i*340,622,'29px monospace',color);
+    text(tr(name).toUpperCase(),186+i*340,579,`600 32px ${FONT.display}`,color);
+    text(earned ? year+t(' CE',' 年') : t('OPEN','待盖章'),186+i*340,622,`500 29px ${FONT.display}`,color);
   });
   c.restore();
 }
@@ -78,10 +81,13 @@ export function issueTicket(el,ctx,message) {
   const draw=()=>{
     printTicket(canvas,party,box.checked?message:'');
     const names=stations.filter(s=>stamped(s.id)).map(s=>s.name);
-    status.textContent = 'Night shift   /   '+tally();
-    canvas.setAttribute('aria-label','Admission for '+people[party]+'. '+(names.length?'Stamped at '+names.join(', '):'No stamps yet.'));
+    status.textContent = t('Night shift   /   ', '夜班   /   ')+tally();
+    canvas.setAttribute('aria-label', t(
+      'Admission for '+people[party]+'. '+(names.length?'Stamped at '+names.join(', '):'No stamps yet.'),
+      tr(people[party])+'入场券。'+(names.length?'已集章 · '+names.map(tr).join('、'):'尚未集章。')
+    ));
     Array.from(choices.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===party)));
-    preview.textContent=message?'“'+message+'” · Kept in this browser.':'';
+    preview.textContent=message?'“'+message+'” · '+t('Kept in this browser.', '保存在本浏览器中。'):'';
   };
   el.querySelector('label').hidden=!message;
   preview.hidden=!message;
@@ -103,5 +109,7 @@ export function issueTicket(el,ctx,message) {
     actions.append(b);
   }
   draw();
-  return guestbook(el);
+  const unsubscribe = onLanguage(draw);
+  const dispose = guestbook(el);
+  return () => { unsubscribe(); dispose?.(); };
 }

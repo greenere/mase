@@ -8,6 +8,7 @@
   <meta name="description" content="A walkable 3D archaeological museum of how humans wrote software before the machines did." />
   <link rel="stylesheet" href="style.css" />
   <link rel="icon" href="assets/mark.svg" />
+  <link rel="preload" href="assets/chakra-petch-latin-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/chakra-petch-latin-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" as="image" href="assets/arrival.jpg" />
   <script type="importmap">
@@ -36,13 +37,15 @@
         <nav aria-label="Visit settings and project">
           <button id="opt-mute"><svg><use href="#volume"/></svg><span>Sound on</span></button>
           <button id="opt-music"><svg><use href="#note"/></svg><span>Music on</span></button>
+          <button class="language-toggle" type="button" lang="zh-CN">中文</button>
           <button id="help-open" aria-label="Controls"><svg aria-hidden="true"><use href="#key-icon"/></svg><span>Controls</span></button>
           <a class="repo" href="https://github.com/greenere/ancientswe" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8m2 0c0-5 10-2 10-8"/><circle cx="6" cy="5" r="2.6"/><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/></svg>GitHub</a>
         </nav>
       </header>
       <main>
         <p class="kicker" id="epoch">Orbital archive &nbsp; / &nbsp; 2847 CE</p>
-        <h1>Museum of<br>Ancient Software<br><span>Engineering</span></h1>
+        <h1 lang="en">Museum of<br>Ancient Software<br><span>Engineering</span></h1>
+        <h1 lang="zh-CN">古代软件工程<br><span>博物馆</span></h1>
         <p class="lede">Explore the lost art of writing code by hand. Meet the machines who inherited the craft.</p>
         <div id="loading" class="loading" role="status">
           <div class="bar"><span id="loadbar"></span></div>
@@ -72,15 +75,17 @@
       <dt>Walk faster</dt><dd>Hold <kbd>Shift</kbd></dd>
       <dt>Look up or down</dt><dd><kbd>Page Up</kbd> <kbd>Page Down</kbd></dd>
       <dt>Examine or sit</dt><dd>Click or <kbd>E</kbd></dd>
-      <dt>Zoom in / out</dt><dd><kbd>+</kbd> <kbd>−</kbd></dd>
-      <dt>Pan when zoomed in</dt><dd>Drag or arrow keys</dd>
-      <dt>Reset view</dt><dd><kbd>0</kbd></dd>
+      <dt>Orbit an artifact</dt><dd>Drag or arrow keys</dd>
+      <dt>Zoom in / out</dt><dd>Scroll or <kbd>+</kbd> <kbd>−</kbd></dd>
+      <dt>Focus on a detail</dt><dd>Double-click</dd>
+      <dt>Pan when zoomed in</dt><dd><kbd>Shift</kbd> + drag or arrows</dd>
+      <dt>Reset view</dt><dd>Click the percentage or <kbd>0</kbd></dd>
       <dt>Museum guide</dt><dd><kbd>M</kbd></dd>
       <dt>Photo mode</dt><dd><kbd>P</kbd> then <kbd>Space</kbd></dd>
       <dt>Mute / music</dt><dd><kbd>N</kbd> / <kbd>B</kbd></dd>
       <dt>Pause or go back</dt><dd><kbd>Esc</kbd></dd>
     </dl>
-    <p class="touch-only">Drag on the left to walk and on the right to look around. Aim the dot at an artifact and tap Examine. Zoom in with + and drag to see details. Tap the map to travel between halls or the camera to take a photo.</p>
+    <p class="touch-only">Drag on the left to walk and on the right to look around. Aim the dot at an artifact and tap Examine. Drag to orbit, pinch to zoom and slide two fingers to pan. Tap the percentage to reset. Tap the map to travel between halls or the camera to take a photo.</p>
     <p>Select a chair or bench to sit down. Start walking to stand up.</p>
     <p>The Glass Bridge faces the Atrium. Walk straight across to the Core or select the circular lift halfway over to visit Hall XI.</p>
     <p class="vr-only">In VR, walk with the left stick, turn with the right and pull the trigger to examine.</p>
@@ -97,6 +102,7 @@
         <div id="deck-picker" role="group" aria-label="Choose a deck">
           <button id="main-deck">Main deck</button>
           <button id="upper-deck">Upper deck · XI</button>
+          <button class="language-toggle" type="button" lang="zh-CN">中文</button>
         </div>
         <canvas id="floorplan" width="636" height="678" aria-label="Station floor plan"></canvas>
         <p id="position"></p>
@@ -154,16 +160,22 @@
   <div id="stick"><div id="stick-knob"></div></div>
 
   <!-- Curator's panel -->
-  <div id="lens" hidden>
-    <button id="out" aria-label="Zoom out">−</button>
-    <button id="reset" aria-label="Reset view">100%</button>
-    <button id="in" aria-label="Zoom in">+</button>
+  <div id="lens" role="group" aria-label="Artifact view" hidden>
+    <span id="lens-hint" hidden></span>
+    <button id="out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+    <button id="reset" aria-label="Reset view" aria-describedby="reset-percent" title="Reset view (0)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/><circle cx="12" cy="12" r="3"/></svg>
+      <span id="reset-percent">100%</span>
+    </button>
+    <button id="in" aria-label="Zoom in" title="Zoom in (+)">+</button>
     <button id="artifact-camera" aria-label="Photograph artifact (P)" title="Photograph artifact (P)"><svg><use href="#camera-icon"/></svg></button>
   </div>
+  <div id="reader-shade" aria-hidden="true"></div>
   <aside id="panel" class="hidden" aria-labelledby="p-title">
     <div class="panel-bar">
       <button id="p-guide" title="Museum guide (M)" aria-label="Open museum guide"><svg><use href="#map-icon"/></svg><span id="p-hall"></span></button>
       <button id="ring-return" hidden>Ring map</button>
+      <button class="language-toggle" type="button" lang="zh-CN">中文</button>
       <button id="panel-close" aria-label="Return to gallery" title="Return to gallery (Esc)">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
       </button>

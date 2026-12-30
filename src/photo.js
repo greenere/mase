@@ -1,3 +1,4 @@
+import { tr } from './i18n/locale.js';
 import { marsLounge, glassWalk } from './world/decks.js';
 
 // Gallery views use walkable poses in hall-local coordinates. The exterior
@@ -64,7 +65,8 @@ export class PhotoMode {
     this.player.look(0,o.elevation);
   }
 
-  open(name, zoom, orbit) {
+  open(name, zoom, orbit, frame) {
+    this.frame = frame;
     if (orbit) {
       const {rig,yaw,pitch} = this.player;
       zoom = Math.min(zoom, Math.max(.5, this.camera.aspect*.68));
@@ -81,9 +83,18 @@ export class PhotoMode {
   }
 
   zoom() {
-    this.camera.zoom = $('photo-zoom').valueAsNumber;
-    this.camera.updateProjectionMatrix();
-    $('magnification').textContent = Number(this.camera.zoom.toFixed(2)) + '×';
+    const factor = $('photo-zoom').valueAsNumber;
+    if (this.frame) {
+      // 1× is the reader's composition, even at very high magnification.
+      const { zoom, x, y } = this.frame;
+      this.camera.zoom = zoom * factor;
+      const pixels = innerHeight * factor;
+      this.camera.setViewOffset(innerWidth, innerHeight, x*pixels, y*pixels, innerWidth, innerHeight);
+    } else {
+      this.camera.zoom = factor;
+      this.camera.updateProjectionMatrix();
+    }
+    $('magnification').textContent = Number(factor.toFixed(2)) + '×';
   }
 
   reset() {
@@ -98,7 +109,7 @@ export class PhotoMode {
     this.url = null;
     $('photo-controls').hidden = false;
     $('shutter').disabled = false;
-    $('photo-tip').textContent = this.orbit ? 'Drag to orbit · Adjust the zoom' : 'Drag to aim · Adjust the zoom';
+    $('photo-tip').textContent = tr(this.orbit ? 'Drag to orbit · Adjust the zoom' : 'Drag to aim · Adjust the zoom');
     if (this.live) $('shutter').focus({ preventScroll: true });
   }
 
@@ -111,8 +122,9 @@ export class PhotoMode {
     }
     $('photo').hidden = true;
     this.reset();
+    this.frame = null;
     this.camera.zoom = 1;
-    this.camera.updateProjectionMatrix();
+    this.camera.clearViewOffset();
   }
 
   key(e) {
@@ -135,7 +147,7 @@ export class PhotoMode {
     this.live = false;
     this.pending = true;
     $('shutter').disabled = true;
-    $('photo-tip').textContent = 'Developing…';
+    $('photo-tip').textContent = tr('Developing…');
   }
 
   // Called directly after the compositor draws the next frame. The WebGL
@@ -148,7 +160,7 @@ export class PhotoMode {
       if (session !== this.session) return;
       if (!blob) {
         this.reset();
-        $('photo-tip').textContent = 'Could not create the photo. Try again.';
+        $('photo-tip').textContent = tr('Could not create the photo. Try again.');
         return;
       }
       this.url = URL.createObjectURL(blob);
@@ -156,7 +168,7 @@ export class PhotoMode {
       $('photo-preview').hidden = $('photo-review').hidden = false;
       $('photo-controls').hidden = true;
       const save = $('save-photo');
-      save.download = 'MASE-' + $('photo-name').textContent.replace(/[^a-zA-Z0-9]+/g, '-') + '-' + Date.now() + '.png';
+      save.download = 'MASE-' + $('photo-name').textContent.replace(/[^\p{L}\p{N}]+/gu, '-') + '-' + Date.now() + '.png';
       save.href = this.url;
       $('photo-tip').textContent = width + ' × ' + height + ' px';
       save.focus({ preventScroll: true });

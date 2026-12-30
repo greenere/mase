@@ -302,6 +302,8 @@ function editorWars(hall) {
     const flag = put(o, plane(0.6, 0.96, new THREE.MeshStandardMaterial({ map: flagTex, side: THREE.DoubleSide, roughness: 0.8, transparent: true })), -0.11, 2.1, -0.2);
     return { o, flag };
   };
+  // The monitor is the exhibit. Leave the banner and plinth in the gallery.
+  const detail = [[-.28, .9, -.37], [.28, 1.4, .1]];
   const vi = make('vi', 'The Modal Editor · 1976', '#4dbb78', [
     '~', '~', '~        VIM - Vi IMproved', '~', '~   type  :q<Enter>       to exit', '~   type  :help<Enter>    for help', '~', '~', '~', '~', '~', ':q',
   ]);
@@ -309,7 +311,7 @@ function editorWars(hall) {
     'File Edit Options Buffers Tools Help', ';; This buffer is for text that is', ';; not saved, and for Lisp evaluation.', '', '(defun hello ()', '  (message "Hello, World"))', '', '', '-UU-:----F1  *scratch*  All L7', 'C-x C-c to quit',
   ]);
   hall.add({
-    id: 'vi', object: vi.o, pos: [-4.8, 0.42], rot: 1.32,
+    id: 'vi', detail, object: vi.o, pos: [-4.8, 0.42], rot: 1.32,
     title: 'vi', date: 'Modal text editor, 1976 CE · descendants to 2031',
     provenance: 'Faction relic; one of a pair',
     short: 'You could not type in it until you pressed "i". Many entered. Not all left.',
@@ -321,7 +323,7 @@ function editorWars(hall) {
     action: 'Try vi', widget: vimWidget,
   });
   hall.add({
-    id: 'emacs', object: em.o, pos: [4.8, 0.42], rot: -1.32,
+    id: 'emacs', detail, object: em.o, pos: [4.8, 0.42], rot: -1.32,
     placard: { left: true },
     title: 'Emacs', date: 'Extensible text editor, 1976 CE · GNU Emacs from 1984',
     provenance: 'Faction relic; one of a pair',

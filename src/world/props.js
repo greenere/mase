@@ -110,8 +110,9 @@ export function caseOnPlinth(w, d, ph = 1.0, ch = 0.5, glass = true) {
   group.add(plinth(w, d, ph));
   const top = new THREE.Group();
   top.position.y = ph;
+  top.name = 'case-contents';
   group.add(top);
-  if (glass) put(group, vitrine(w - 0.04, d - 0.04, ch), 0, ph, 0);
+  if (glass) put(group, vitrine(w - 0.04, d - 0.04, ch), 0, ph, 0).name = 'case-cover';
   return { group, top };
 }
 

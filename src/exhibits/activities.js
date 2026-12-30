@@ -1,3 +1,5 @@
+import { t, record, onLanguage } from '../i18n/locale.js';
+
 // Small, local demonstrations. Each visit starts fresh. Keep user text out of HTML.
 function choices(el, labels, select, initial = 0) {
   const row = el.querySelector('.choices');
@@ -20,25 +22,30 @@ export function ringTour(el, { museum, ui }) {
   const years = ['1952', '1966', '1981', 'c. 1997', '2020', 'c. 2021', 'c. 2023', '2023–25', 'c. 2025', 'c. 2031'];
   el.innerHTML = '<div class="ring-tour"><div class="ring-map choices" role="group" aria-label="Choose a stop"></div>' +
     '<div aria-live="polite"><div class="micro"></div><h4></h4><button class="run">Visit artifact</button></div></div><p class="stop-caption"></p>';
-  choices(el, items.map((_, i) => i + 1), i => {
-    const item = items[i];
-    el.querySelector('.micro').textContent = years[i] + ' CE';
-    el.querySelector('h4').textContent = item.title;
-    el.querySelector('.stop-caption').textContent = item.short;
+  let selected = Math.max(0, items.indexOf(ui.ringStop));
+  function render() {
+    const item = items[selected], copy = record(item), year = years[selected];
+    el.querySelector('.micro').textContent = t(year + ' CE', year.replace('c. ', '约 ') + ' 年');
+    el.querySelector('h4').textContent = copy.title;
+    el.querySelector('.stop-caption').textContent = copy.short;
     el.querySelector('.run').onclick = () => ui.visit(item);
-  }, Math.max(0, items.indexOf(ui.ringStop)));
+    el.querySelectorAll('.ring-map button').forEach((b, i) => {
+      b.title = record(items[i]).title;
+      b.setAttribute('aria-label', (i + 1) + ' · ' + b.title);
+    });
+  }
+  choices(el, items.map((_, i) => i + 1), i => { selected = i; render(); }, selected);
   el.querySelectorAll('.ring-map button').forEach((b, i) => {
     const a = (i + 1) * Math.PI * 2 / (items.length + 1);
     b.style.left = (50 - 40 * Math.sin(a)) + '%';
     b.style.top = (50 + 40 * Math.cos(a)) + '%';
-    b.title = items[i].title;
-    b.setAttribute('aria-label', (i + 1) + ' · ' + b.title);
   });
+  return onLanguage(render);
 }
 
 export function greetings(el) {
   el.innerHTML = '<label>Write a greeting<input maxlength="42" value="Hello, World!" /></label>' +
-    '<div class="choices"></div><pre></pre><h3>Output</h3><output></output>';
+    '<div class="choices"></div><pre></pre><h3>Output</h3><output translate="no"></output>';
   const input = el.querySelector('input');
   choices(el, ['C', 'Lisp', 'COBOL', 'Python', 'JavaScript'], i => {
     input.oninput = () => {
@@ -179,7 +186,8 @@ export function kanban(el) {
     return lane;
   });
   const status = el.querySelector('.small');
-  const cards = ['Update docs', 'Fix the build', 'Login page', 'Dark mode', 'Search API'].map(name => {
+  const tasks = ['Update docs', 'Fix the build', 'Login page', 'Dark mode', 'Search API'];
+  const cards = tasks.map(name => {
     const card = document.createElement('button');
     card.textContent = name;
     card.onclick = () => {
@@ -197,7 +205,7 @@ export function kanban(el) {
   function place(card, i) {
     lanes[i].append(card);
     card.disabled = i === 3;
-    card.setAttribute('aria-label', card.textContent + (card.disabled ? ' done' : ' to ' + columns[i + 1]));
+    card.setAttribute('aria-label', tasks[cards.indexOf(card)] + (card.disabled ? ' done' : ' to ' + columns[i + 1]));
   }
   const reset = el.querySelector(':scope > button');
   reset.onclick = () => {

@@ -1,3 +1,4 @@
+import { hallText, t, tr } from '../i18n/locale.js';
 import { armillary } from '../world/landmarks.js';
 import { greetings } from './activities.js';
 // The Atrium of Origins: the statue, Note G, a Difference Engine fragment, and
@@ -9,23 +10,23 @@ import { plant, put, box, cyl, plane, block, figure, crt, keyboard, mug, rbox, f
 import { bridgeLift } from '../world/decks.js';
 import { views } from '../photo.js';
 import { ngon, obb } from '../world/geom.js';
-import { canvasTexture, FONT, drawWrapped, carvedTexture, textTexture, screenTexture } from '../world/textures.js';
+import { canvasTexture, localizedTexture, FONT, drawWrapped, carvedTexture, textTexture, screenTexture } from '../world/textures.js';
 
 export function build(hall, ctx) {
   const g = hall.group;
 
   // ---- Title in light above the gate to the Ring ----------------------------------
-  const title = canvasTexture(2400, 420, (c, w) => {
+  const title = localizedTexture(2400, 420, (c, w) => {
     c.textAlign = 'center';
     c.fillStyle = '#eef8ff';
     c.font = `500 138px ${FONT.display}`;
     c.letterSpacing = '12px';
-    c.fillText('MUSEUM OF ANCIENT', w / 2, 150);
-    c.fillText('SOFTWARE ENGINEERING', w / 2, 310, w - 80);
+    c.fillText(tr('MUSEUM OF ANCIENT'), w / 2, 150);
+    c.fillText(tr('SOFTWARE ENGINEERING'), w / 2, 310, w - 80);
     c.font = `500 46px ${FONT.display}`;
     c.letterSpacing = '10px';
     c.fillStyle = '#8fd8ff';
-    c.fillText('ORBITAL ARCHIVE · THE HUMAN ERA OF CODE · 1843 – c. 2031 CE', w / 2, 400, w - 100);
+    c.fillText(tr('ORBITAL ARCHIVE · THE HUMAN ERA OF CODE · 1843 – c. 2031 CE'), w / 2, 400, w - 100);
   });
   const tm = new THREE.MeshBasicMaterial({ map: title, transparent: true, depthWrite: false, color: new THREE.Color(1, .98, .94) });
   put(g, plane(8.05, 1.89, tm), 0, 6.64, -10.18);
@@ -44,13 +45,13 @@ export function build(hall, ctx) {
     for (let j = -7; j <= 7; j++) {
       put(g, box(.14, 7.46, .15, M.darkWood), x + j * .22, 3.85, -10.44);
     }
-    const flag = canvasTexture(384, 1152, (c, w, h) => {
+    const flag = localizedTexture(384, 1152, (c, w, h) => {
       c.fillStyle = '#193346'; c.fillRect(0, 0, w, h);
       c.textAlign = 'center'; c.fillStyle = '#ffca8b';
-      c.font = '90px ' + FONT.serif;
+      c.font = '600 90px ' + FONT.display;
       c.fillText(side < 0 ? '1843' : '2031', w / 2, 190);
-      c.font = '28px ' + FONT.mono;
-      c.fillText(side < 0 ? 'NOTE G' : 'THE LAST LINE', w / 2, 252);
+      c.font = '500 28px ' + FONT.display;
+      c.fillText(tr(side < 0 ? 'NOTE G' : 'THE LAST LINE'), w / 2, 252);
       c.strokeStyle = '#ffca8b'; c.lineWidth = 3;
       for (let j = 0; j < 13; j++) {
         c.beginPath(); c.ellipse(w / 2, 670, 146, 44, j * Math.PI / 13, 0, Math.PI * 2); c.stroke();
@@ -177,7 +178,7 @@ function statue(hall) {
   put(s, band, 0, 0.5, 0, 0, 0, 0);
 
   hall.add({
-    id: 'statue',
+    id: 'statue', orbit: 'full',
     object: s,
     pos: [0, 0],
     rot: 0.7, field: false, collide: { radius: 2 }, detail: [[-1.5, .55, -1.4], [1.5, 2.45, 1.4]],
@@ -279,7 +280,7 @@ function noteG(hall) {
   // Frame the spread without the pedestal in the reader.
   const spread = new THREE.Box3().setFromObject(top);
   hall.add({
-    id: 'note-g', object: lect, pos: [-11.6, 2.0], rot: Math.PI / 2,
+    id: 'note-g', orbit: 'page', object: lect, pos: [-11.6, 2.0], rot: Math.PI / 2,
     detail: [spread.min.toArray(), spread.max.toArray()],
     title: 'Note G',
     date: 'Ada Lovelace, 1843 CE',
@@ -343,18 +344,18 @@ function differenceEngine(hall) {
 
 // ---- Welcome wall -----------------------------------------------------------------
 function welcomeWall(hall) {
-  const tex = canvasTexture(1600, 1100, (c, w, h) => {
+  const tex = localizedTexture(1600, 1100, (c, w, h) => {
     c.fillStyle = '#060d16'; c.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 4) { c.fillStyle = 'rgba(140,220,255,0.025)'; c.fillRect(0, y, w, 1); }
     c.fillStyle = '#8fd8ff'; c.fillRect(0, 0, w, 10);
     c.font = `500 30px ${FONT.display}`;
     c.letterSpacing = '12px';
-    c.fillText('BEFORE THE SYNTHESIS', 80, 100);
+    c.fillText(tr('BEFORE THE SYNTHESIS'), 80, 100);
     c.letterSpacing = '0px';
     c.fillStyle = '#f2f7fa';
     c.font = `500 74px ${FONT.display}`;
-    c.fillText('They wrote it all by hand.', 80, 200);
-    c.font = `33px ${FONT.sans}`;
+    c.fillText(tr('They wrote it all by hand.'), 80, 200);
+    c.font = `${t(33, 43)}px ${FONT.display}`;
     c.fillStyle = 'rgba(214,232,240,0.92)';
     let y = 290;
     for (const p of [
@@ -362,7 +363,7 @@ function welcomeWall(hall) {
       'They worked in teams and alone, in offices and bedrooms, mostly at night. They argued about tabs and spaces. They invented rituals to estimate how long things would take, and were wrong in remarkably consistent ways.',
       'Follow the light clockwise through ten halls. The human story ends at a single line of code in the Core.',
       'Then take the lift on the Glass Bridge. The upper deck holds eight centuries of work by the engineers who came next.',
-    ]) y = drawWrapped(c, p, 80, y, w - 160, 46) + 26;
+    ]) y = drawWrapped(c, tr(p), 80, y, w - 160, t(46, 66)) + 26;
   });
   const obj = new THREE.Group();
   put(obj, box(5.0, 3.46, 0.06, M.frame), 0, 2.75, 0.03);
@@ -394,10 +395,10 @@ function orbitDisplay(hall) {
   const cyan=glow('#86e4ff',1.52);
   for(const y of [-1.2,1.84]) put(g,box(4.72,.018,.028,cyan),0,y,.148);
   put(g,label('THE ORBITAL ARCHIVE',3.12,.41,{
-    w:1280,h:160,size:99,font:FONT.display,letterSpacing:9,color:'#e0f6ff',
+    w:1280,h:160,size:92,font:FONT.display,letterSpacing:6,color:'#e0f6ff',
   }),-.68,-1.54,.149);
   put(g,label('2847 CE',1.12,.36,{
-    w:512,h:160,size:92,font:FONT.mono,color:'#92ddff',
+    w:512,h:160,size:92,font:FONT.display,color:'#92ddff',
   }),1.64,-1.54,.149);
   hall.museum.orbitDisplay = {
     view, title:'View from orbit', hit:obb(13.47,hall.group.position.z+2.04,.08,2.43,0,.7,4.56),
@@ -407,15 +408,15 @@ function orbitDisplay(hall) {
 // ---- Directory: the station plan ---------------------------------------------------
 function directory(hall, ctx) {
   const halls = ctx.museum.halls.filter((h) => h.num);
-  const tex = canvasTexture(1400, 1000, (c, w, h) => {
+  const tex = localizedTexture(1400, 1000, (c, w, h) => {
     c.fillStyle = '#060d16'; c.fillRect(0, 0, w, h);
     for (let y = 0; y < h; y += 4) { c.fillStyle = 'rgba(140,220,255,0.025)'; c.fillRect(0, y, w, 1); }
     c.fillStyle = '#8fd8ff'; c.fillRect(0, 0, w, 10);
     c.font = `500 26px ${FONT.display}`; c.letterSpacing = '12px';
-    c.fillText('VISITOR GUIDE', 60, 76);
+    c.fillText(tr('VISITOR GUIDE'), 60, 76);
     c.letterSpacing = '0px';
     c.fillStyle = '#f2f7fa'; c.font = `500 54px ${FONT.display}`;
-    c.fillText('The Station', 60, 140);
+    c.fillText(tr('The Station'), 60, 140);
     // the plan, north up: ring, halls as cores, the Core in the middle
     const cx = 436, cy = 503, k = 8.1;
     const P = (x, z) => [cx + x * k, cy + z * k];
@@ -424,14 +425,14 @@ function directory(hall, ctx) {
     poly(ngon(21.25)); c.fillStyle = '#060d16'; c.fill(); c.stroke();
     poly(ngon(9)); c.fillStyle = 'rgba(240,217,168,0.25)'; c.fill(); c.strokeStyle = '#f0d9a8'; c.stroke();
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#f0d9a8'; c.font = `500 20px ${FONT.display}`; c.fillText('THE CORE', ...P(0, 0));
+    c.fillStyle = '#f0d9a8'; c.font = `500 20px ${FONT.display}`; c.fillText(tr('THE CORE'), ...P(0, 0));
     c.strokeStyle = '#ffd186'; c.lineWidth = 4;
     for (const x of [-2,2]) {
       c.beginPath(); c.moveTo(...P(x,9)); c.lineTo(...P(x,21.25)); c.stroke();
     }
     c.fillStyle='#89eeff';
     c.beginPath(); c.arc(...P(bridgeLift.x, bridgeLift.z), 10, 0, 2*Math.PI); c.fill();
-    c.textAlign='left'; c.fillText('LIFT', ...P(4,bridgeLift.z)); c.textAlign='center';
+    c.textAlign='left'; c.fillText(tr('LIFT'), ...P(4,bridgeLift.z)); c.textAlign='center';
     for (const hh of halls) {
       if (hh.level) continue;
       const [px, py] = P(hh.group.position.x, hh.group.position.z);
@@ -441,18 +442,18 @@ function directory(hall, ctx) {
     }
     const [ax, ay] = P(0, 37);
     c.fillStyle = 'rgba(143,216,255,0.3)'; c.fillRect(ax - 60, ay - 40, 120, 80);
-    c.fillStyle = '#8fd8ff'; c.font = `500 18px ${FONT.display}`; c.fillText('YOU ARE HERE', ax, ay);
+    c.fillStyle = '#8fd8ff'; c.font = `500 18px ${FONT.display}`; c.fillText(tr('YOU ARE HERE'), ax, ay);
     // legend
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     let y = 230;
     for (const hh of halls) {
       c.fillStyle = hh.accent; c.font = `500 34px ${FONT.display}`; c.fillText(hh.roman, 900, y);
-      c.fillStyle = '#f2f7fa'; c.font = `500 28px ${FONT.display}`; c.fillText(hh.title, 980, y - 6);
-      c.fillStyle = 'rgba(190,214,226,0.75)'; c.font = `19px ${FONT.sans}`; c.fillText(hh.era, 980, y + 20);
+      c.fillStyle = '#f2f7fa'; c.font = `500 28px ${FONT.display}`; c.fillText(hallText(hh).title, 980, y - 6);
+      c.fillStyle = 'rgba(190,214,226,0.75)'; c.font = `19px ${FONT.display}`; c.fillText(hallText(hh).era, 980, y + 20);
       y += 62;
     }
-    c.fillStyle = 'rgba(190,214,226,0.8)'; c.font = `22px ${FONT.sans}`;
-    c.fillText('The lift halfway across the Glass Bridge leads to Hall XI.', 60, h - 40);
+    c.fillStyle = 'rgba(190,214,226,0.8)'; c.font = `22px ${FONT.display}`;
+    c.fillText(tr('The lift halfway across the Glass Bridge leads to Hall XI.'), 60, h - 40);
   });
   const k = new THREE.Group();
   put(k, box(3.9, 2.84, 0.06, M.frame), 0, 2.55, 0.03);

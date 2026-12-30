@@ -1,3 +1,4 @@
+import { tr } from '../i18n/locale.js';
 // One through lift. The bridge and upper promenade both stay level across
 // the platform. The pressure boundary is the glass tube between the decks.
 import * as THREE from 'three';
@@ -5,7 +6,7 @@ import { strip, lightRing } from './strips.js';
 import { UPPER, bridgeLift, liftRadius, circleAt } from './decks.js';
 import { put, box, cyl, plane, torus, tube } from './props.js';
 import { M, neon } from './materials.js';
-import { FONT, canvasTexture } from './textures.js';
+import { FONT, localizedTexture } from './textures.js';
 import { obb } from './geom.js';
 
 const pi = Math.PI;
@@ -13,17 +14,17 @@ const { x, z } = bridgeLift;
 const sides = [-1,1];
 
 function sign(upper) {
-  const map = canvasTexture(1536,240,(c,w,h) => {
+  const map = localizedTexture(1536,240,(c,w,h) => {
     c.fillStyle='#071529';
     c.fillRect(0,0,w,h);
     c.fillStyle=upper ? '#ffce83' : '#9ff5ff';
-    c.font='600 81px '+FONT.mono;
+    c.font='600 81px '+FONT.display;
     c.letterSpacing='5px';
     c.fillText(upper ? '01' : '02',54,147);
     c.fillRect(217,44,4,152);
     c.fillStyle='#edfaff';
     c.font='500 98px '+FONT.display;
-    c.fillText(upper ? 'Lift to the Glass Bridge' : 'Lift to Hall XI',285,151,1190);
+    c.fillText(tr(upper ? 'Lift to the Glass Bridge' : 'Lift to Hall XI'),285,151,1190);
   });
   return new THREE.MeshBasicMaterial({map});
 }

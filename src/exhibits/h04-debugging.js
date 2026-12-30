@@ -55,7 +55,7 @@ function firstBug(hall) {
   put(top, plane(0.29, 0.39, pm(left)), -0.15, 0.027, 0, -Math.PI / 2, 0, 0.0);
   put(top, plane(0.29, 0.39, pm(right)), 0.15, 0.027, 0, -Math.PI / 2, 0, 0.0);
   hall.add({
-    id: 'first-bug', object: group, pos: [-4.7, -5.12], rot: 1.1,
+    id: 'first-bug', orbit: 'page', object: group, pos: [-4.7, -5.12], rot: 1.1,
     title: 'The First Bug', date: 'Harvard Mark II logbook, 9 September 1947 CE (facsimile)',
     provenance: 'Original preserved in a national museum of the period',
     short: '"First actual case of bug being found." A moth, taped into the logbook of a relay computer.',
@@ -87,7 +87,8 @@ function duck(hall) {
     const wing = put(d, sph(0.05, y, 16, 12), -0.01, 0.1, s * 0.1); wing.scale.set(1.4, 0.6, 0.4);
   }
   hall.add({
-    id: 'duck', object: o, pos: [0, -2.72], rot: -0.45,
+    id: 'duck', orbit: 'full', object: o, pos: [0, -2.72], rot: -0.45,
+    detail: [[-.31, 1.035, -.22], [.34, 1.57, .22]],
     title: 'Rubber Duck', date: 'Debugging companion, popularised 1999 CE',
     provenance: 'Found on approximately one desk in five',
     short: 'Explain your code to the duck, line by line, and the bug will reveal itself. The duck never needed to answer.',
@@ -119,7 +120,7 @@ function duckWidget(el, ctx) {
       ctx.audio.play('quack');
       const replies = ['🦆 …', '🦆 Quack.', '🦆 (tilts head)', '🦆 …quack?'];
       say('duck', replies[Math.min(n - 1, replies.length - 1)]);
-      if (n >= 3 || /\b(because|should|but|wait|oh)\b/i.test(t)) setTimeout(() => say('duck', '(Halfway through your explanation, you see the problem. The duck accepts no credit.)'), 900);
+      if (n >= 3 || /\b(because|should|but|wait|oh)\b|因为|应该|但是|等等|原来|啊哈/i.test(t)) setTimeout(() => say('duck', '(Halfway through your explanation, you see the problem. The duck accepts no credit.)'), 900);
     }, 700);
   });
 }
@@ -336,7 +337,7 @@ function heisenbug(hall, ctx) {
   top.add(bug);
   const v = new THREE.Vector3(), dir = new THREE.Vector3(), eye = new THREE.Vector3();
   hall.add({
-    id: 'heisenbug', object: group, pos: [-4.88, 0.41], rot: 1.27,
+    id: 'heisenbug', keepCase: true, object: group, pos: [-4.88, 0.41], rot: 1.27,
     title: 'Heisenbug', date: 'Specimen, c. 1985 – 2031 CE',
     provenance: 'Observed only indirectly',
     short: 'A bug that disappears when you try to look at it. Try looking directly at this one.',

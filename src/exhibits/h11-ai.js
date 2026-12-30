@@ -34,7 +34,7 @@ function loom(hall) {
   }
   put(hall.group, lightPool(3.8, 0x9248ff,.46),0,.27,0,-Math.PI/2);
   hall.add({
-    id: 'attention-loom', title: 'The Attention Loom', date: 'Light installation, after the Transformer, 2017 CE',
+    id: 'attention-loom', orbit: 'full', title: 'The Attention Loom', date: 'Light installation, after the Transformer, 2017 CE',
     object: o, pos: [0,0], spot: false, collide: { radius: 2.05 }, placard: { x: 1.65, z: 1.67 },
     short: 'Which object does the word “its” belong to? Threads of light trace a choice that changes with every word.',
     provenance: 'Commissioned for the upper deck, 2847 CE',
@@ -62,7 +62,7 @@ function perceptron(hall) {
     put(o,box(.011,.058,.009,M.frame),x,1.1,.329,0,0,i*.87);
     put(o,box(.083,.038,.011,M.beige),x,1.24,.284);
   }
-  put(o,label('THRESHOLD     /     01',.79,.08,{w:960,h:100,font:FONT.mono,size:52,color:'#ffecc9'}),0,1.54,.28);
+  put(o,label('THRESHOLD     /     01',.79,.08,{w:960,h:100,font:FONT.display,size:52,color:'#ffecc9'}),0,1.54,.28);
   hall.add({
     id:'perceptron', object:o, pos:[-12,10.65], rot:2.25,
     title:'The Perceptron', date:'Teaching console, after a 1950s classifier', provenance:'Reconstruction with eight indicator lamps',

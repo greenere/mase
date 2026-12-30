@@ -1,8 +1,9 @@
+import { hallText, hallNumber, t } from '../i18n/locale.js';
 // Gallery introductions sit at eye level between the ribs of the docking passage.
 import * as THREE from 'three';
 import { M, neon } from './materials.js';
 import { put, box, rbox, plane, cyl } from './props.js';
-import { canvasTexture, wrapLines, FONT } from './textures.js';
+import { localizedTexture, wrapLines, FONT } from './textures.js';
 
 function emblem(c, hall, ink) {
   const path = (...points) => {
@@ -105,31 +106,32 @@ function emblem(c, hall, ink) {
 
 function introduction(hall) {
   const ink = '#' + new THREE.Color(hall.accent).lerp(new THREE.Color(0xffffff), .31).getHexString();
-  return canvasTexture(1392, 920, (c, w, h) => {
+  return localizedTexture(1392, 920, (c, w, h) => {
+    const copy = hallText(hall);
     const background = c.createLinearGradient(0, h, w, 0);
     background.addColorStop(0, '#07111b');
     background.addColorStop(1, '#162432');
     c.fillStyle = background;
     c.fillRect(0, 0, w, h);
     c.fillStyle = ink;
-    c.font = '500 36px ' + FONT.mono;
+    c.font = '500 36px ' + FONT.display;
     c.letterSpacing = '5px';
-    c.fillText('HALL ' + hall.roman, 64, 94);
+    c.fillText(hallNumber(hall.roman).toUpperCase(), 64, 94);
     c.letterSpacing = '0px';
     c.textAlign = 'right';
-    c.fillText(hall.era, w - 64, 94);
+    c.fillText(copy.era, w - 64, 94);
     c.textAlign = 'left';
     c.fillStyle = '#f4f8ff';
     c.font = '500 94px ' + FONT.display;
-    c.fillText(hall.title, 60, 210, w - 120);
+    c.fillText(copy.title, 60, 210, w - 120);
     c.fillStyle = ink + '65';
     c.fillRect(64, 252, w - 128, 2);
 
     // Fit both paragraphs together so different font metrics keep the footer clear.
-    let size = 44, paragraphs, leading;
+    let size = t(44, 52), paragraphs, leading;
     do {
-      c.font = size + 'px ' + FONT.sans;
-      paragraphs = hall.intro.map(p => wrapLines(c, p, 804));
+      c.font = size + 'px ' + FONT.display;
+      paragraphs = copy.intro.map(p => wrapLines(c, p, 804));
       leading = Math.round(size * 1.32);
       size--;
     } while (paragraphs.reduce((n, p) => n + p.length * leading + 22, 0) > 535);

@@ -1,3 +1,5 @@
+import { t, tr, record, zhRecord, hallText, zhHall, onLanguage } from './i18n/locale.js';
+import { words } from './i18n/words.js';
 import { stamped, tally } from './shift.js';
 import { UPPER, chapters, bridgeLift, glassWalk, marsLounge } from './world/decks.js';
 import { buildTours } from './tours.js';
@@ -32,11 +34,18 @@ export class Guide {
     this.dialog.onclick = e => { if (e.target === this.dialog) dismiss(); };
     this.tabs = ['Halls', 'All artifacts', 'Tours', 'Views'].map(text => {
       const button = document.createElement('button');
-      button.textContent = text;
+      button.dataset.tab = text;
+      button.textContent = tr(text);
       if (text === 'Views') button.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><use href="#camera-icon"/></svg>');
       button.onclick = () => { $('search').value = ''; this.list(text); };
       $('routes').append(button);
       return button;
+    });
+    onLanguage(() => {
+      for (const button of this.tabs) button.lastChild.data = tr(button.dataset.tab);
+      if (!this.dialog.open) return;
+      this.map();
+      this.list(this.tab);
     });
     $('main-deck').onclick = () => this.deck(0);
     $('upper-deck').onclick = () => this.deck(UPPER);
@@ -61,7 +70,6 @@ export class Guide {
     this.seen = seen;
     const { x, y, z } = this.player.rig.position;
     this.here = this.museum.hallAt(x, z, y);
-    this.position = seen.size ? 'You are in ' + (this.here?.title || 'the passage') : 'Start in the Atrium and follow the light clockwise.';
     $('search').value = '';
     this.dialog.showModal();
     this.deck(y);
@@ -73,23 +81,30 @@ export class Guide {
     $('main-deck').setAttribute('aria-pressed', String(!level));
     $('upper-deck').setAttribute('aria-pressed', String(!!level));
     $('search').value = '';
-    const {x,y,z} = this.player.rig.position;
-    this.ui.drawMap(x, z, this.player.yaw, $('floorplan'), level, y === level);
+    this.map();
     this.list('Halls');
+  }
+
+  map() {
+    const {x,y,z} = this.player.rig.position;
+    this.ui.drawMap(x, z, this.player.yaw, $('floorplan'), this.level, y === this.level);
   }
 
   list(tab) {
     this.tab = tab;
     const scenic = tab === 'Views', touring = tab === 'Tours', halls = tab === 'Halls';
-    $('position').textContent = scenic ? 'Choose a view to open the camera.' :
+    const position = this.seen.size ? t('You are in ', '当前位置 · ') + (this.here ? hallText(this.here).title : t('the passage', '通道')) :
+      t('Start in the Atrium and follow the light clockwise.', '从中庭出发，顺着光带顺时针参观。');
+    $('position').textContent = tr(scenic ? 'Choose a view to open the camera.' :
       touring ? 'Choose a tour. Use Next to travel between stops.' :
-      this.level ? 'Follow the coloured line clockwise through four chapters.' : this.position;
-    $('search').placeholder = scenic ? 'Search scenic views' : touring ? 'Search tours and stops' : 'Search halls and artifacts';
+      this.level ? 'Follow the coloured line clockwise through four chapters.' : position);
+    $('search').placeholder = tr(scenic ? 'Search scenic views' : touring ? 'Search tours and stops' : 'Search halls and artifacts');
     $('search').setAttribute('aria-label', $('search').placeholder);
     const q = $('search').value.trim().toLowerCase().replace(/^on-?calls?$/, 'on call');
-    this.tabs.forEach(button => button.setAttribute('aria-pressed', String(button.textContent === tab)));
+    this.tabs.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tab === tab)));
     const list = $('locations');
     list.replaceChildren();
+    const matches = (...keys) => keys.some(key => key && (key + ' ' + (words[key] || '')).toLowerCase().includes(q));
     if (touring || scenic) {
       const add = (id, title, detail, color, action) => {
         const b = document.createElement('button');
@@ -110,23 +125,23 @@ export class Guide {
         this.tours ??= buildTours(this.museum.exhibits);
         for (const tour of this.tours) {
           const { stops, title, summary, image, color } = tour;
-          if (![title, summary, ...stops.map(({ work }) => work.title + ' ' + work.hall.title)].join(' ').toLowerCase().includes(q)) continue;
+          if (!matches(title, summary, ...stops.flatMap(({ work }) => [work.title, work.hall.title, zhRecord(work).title, zhHall(work.hall).title]))) continue;
           const first = tour.shift ? stops.slice(0,-1).find(s => !stamped(s.work.id)) || stops[0] : stops[0];
-          const label = add(image, title, summary, color, () => this.ui.visit(first.work, tour));
+          const label = add(image, tr(title), tr(summary), color, () => this.ui.visit(first.work, tour));
           const count = document.createElement('em');
-          count.textContent = (tour.shift ? tally() + ' · ' : '') + stops.length + ' stops · ' + (stops.every(s => s.work.hall.level) ? 'Upper deck' :
+          count.textContent = (tour.shift ? tally() + ' · ' : '') + stops.length + t(' stops · ', ' 站 · ') + tr(stops.every(s => s.work.hall.level) ? 'Upper deck' :
             stops.some(s => s.work.hall.level) ? 'Both decks' : 'Main deck');
           label.prepend(count);
         }
       } else {
         for (const view of views) {
           const h = this.museum.halls.find(hall => hall.id === view.hall);
-          const location = view.orbit ? 'Station exterior' : h.title;
-          if (![view.name, location, 'photo camera'].join(' ').toLowerCase().includes(q)) continue;
-          add(view.id, view.name, location + ' · Photo mode', h?.accent || '#ffc980', () => this.visitView(h, view));
+          const location = view.orbit ? tr('Station exterior') : hallText(h).title;
+          if (!matches(view.name, h?.title, h && zhHall(h).title, view.orbit ? 'Station exterior' : '', 'photo camera 拍照 相机')) continue;
+          add(view.id, tr(view.name), location + ' · ' + tr('Photo mode'), h?.accent || '#ffc980', () => this.visitView(h, view));
         }
       }
-      if (!list.childElementCount) list.textContent = touring ? 'No matching tours.' : 'No matching views.';
+      if (!list.childElementCount) list.textContent = tr(touring ? 'No matching tours.' : 'No matching views.');
       list.scrollTop = 0;
       return;
     }
@@ -134,7 +149,8 @@ export class Guide {
       if (!q && halls && h.level !== this.level) continue;
       if (q === 'ai' && h.id !== 'ai') continue;
       const tag = h.roman || ({ lobby: 'A', corridor: 'R', finale: 'C' })[h.id];
-      const hallMatch = [h.title, h.short, h.subtitle, 'Hall ' + tag].join(' ').toLowerCase().includes(q);
+      const zh = zhHall(h), copy = hallText(h);
+      const hallMatch = matches(h.title, h.short, h.subtitle, 'Hall ' + tag, zh.title, zh.short, zh.subtitle, '第 ' + tag + ' 厅');
       const add = (title, detail, ex, chapter) => {
         const button = document.createElement('button');
         button.style.setProperty('--hall', chapter?.color || h.accent);
@@ -150,29 +166,30 @@ export class Guide {
         return button;
       };
       if (halls && hallMatch) {
-        const status = !this.seen.has(h) ? '' : h === this.here ? ' · Here now' : ' · Visited';
-        add(h.title, (h.subtitle || h.era) + status);
+        const status = !this.seen.has(h) ? '' : h === this.here ? t(' · Here now', ' · 当前位置') : t(' · Visited', ' · 已参观');
+        add(copy.title, (copy.subtitle || copy.era) + status);
         if (h.level && !q) {
           for (const chapter of chapters) {
             const works = this.museum.exhibits.filter(e => e.chapter === chapter);
-            add(chapter.title, chapter.date+' CE · '+works.length+' artifacts', works[0], chapter);
+            add(tr(chapter.title), chapter.date+t(' CE · ', ' 年 · ')+works.length+t(' artifacts', ' 件展品'), works[0], chapter);
           }
         }
       }
-      if (halls && h.level && 'mars observation lounge'.includes(q)) {
-        const lounge = add('Mars Observation Lounge', 'Upper deck · South windows');
+      if (halls && h.level && matches('Mars Observation Lounge')) {
+        const lounge = add(tr('Mars Observation Lounge'), tr('Upper deck · South windows'));
         lounge.onclick = () => this.travel(h, null, marsLounge);
         lounge.classList.toggle('here', this.player.rig.position.z > 16 && this.player.rig.position.x < 5 && this.here === h);
       }
       if (!halls || q) {
         for (const ex of this.museum.exhibits) {
           if (ex.hall !== h) continue;
-          if (!hallMatch && ![ex.title, ex.short, ex.date, ex.cat, ex.id, ex.chapter?.title].join(' ').toLowerCase().includes(q)) continue;
-          add(ex.title, ex.chapter?.title || h.title, ex);
+          const item = zhRecord(ex);
+          if (!hallMatch && !matches(ex.title, ex.short, ex.date, ex.cat, ex.id, ex.chapter?.title, item.title, item.short, item.date)) continue;
+          add(record(ex).title, tr(ex.chapter?.title) || copy.title, ex);
         }
       }
     }
-    if (!list.childElementCount) list.textContent = 'No matches. Try another title or topic.';
+    if (!list.childElementCount) list.textContent = tr('No matches. Try another title or topic.');
     list.scrollTop = 0;
   }
 }

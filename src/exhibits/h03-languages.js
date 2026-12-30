@@ -1,6 +1,8 @@
 import { tabWidth } from './activities.js';
 // HALL III: The Tongues (programming languages and their quarrels)
 import * as THREE from 'three';
+import { languagePicker } from './language-picker.js';
+import { t, onLanguage } from '../i18n/locale.js';
 import { M, neon } from '../world/materials.js';
 import { put, box, cyl, sph, plane, block, plinth, caseOnPlinth, vitrine, torus, rbox, limb, proximityNeon, atlasLabel } from '../world/props.js';
 import { mergeStatic } from '../world/merge.js';
@@ -155,7 +157,7 @@ function nullCase(hall) {
   put(top, plane(0.2, 0.075, new THREE.MeshStandardMaterial({ map: lt, roughness: 0.6 })), 0, 0.003, 0.18, -Math.PI / 2);
   put(top, box(0.12, 0.004, 0.12, new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 })), 0, 0.002, -0.05);
   hall.add({
-    id: 'null', object: group, pos: [-4.85, 0.46], rot: 1.3,
+    id: 'null', keepCase: true, object: group, pos: [-4.85, 0.46], rot: 1.3,
     title: 'The Null Reference', date: 'ALGOL W, 1965 CE',
     provenance: 'Case intentionally empty',
     short: 'This case contains nothing. Programs that touched it crashed. Its inventor called it his billion-dollar mistake.',
@@ -358,15 +360,23 @@ function familyTree(hall) {
     facing = null;
   }
   function explore(el) {
-    el.innerHTML = '<p>Choose a language to turn it towards you. Follow the gold lines back one generation at a time.</p><select class="language-picker" aria-label="Programming language"></select><p role="status"></p><div class="influences"></div>';
-    const select = el.querySelector('select'), row = el.querySelector('.influences');
-    for (const [name, year] of TREE) select.add(new Option(name+' · '+year, name));
+    el.innerHTML = '<p>Choose a language to turn it towards you. Follow the gold lines back one generation at a time.</p><div class="language-picker"></div><p role="status"></p><div class="influences"></div>';
+    const row = el.querySelector('.influences');
+    const picker = languagePicker(el.querySelector('.language-picker'), TREE, focus);
+    let current;
+    function describe() {
+      const [name, , , parents] = current;
+      el.querySelector(':scope > [role=status]').textContent = parents.length
+        ? t('This sculpture traces '+name+' back to '+parents.join(' and ')+'.', name+' 的设计受到了 '+parents.join(' 和 ')+' 的影响。')
+        : t(name+' is a root of this tree. Its earlier influences lie outside this collection.', name+' 是这棵树的根之一。更早的源流不在本馆藏品之列。');
+    }
     function focus(name) {
       clearTrace();
-      select.value = name;
+      picker.set(name);
       facing = -A[name];
       const index = TREE.findIndex(item => item[0] === name);
-      const parents = TREE[index][3];
+      current = TREE[index];
+      const parents = current[3];
       // The fine labels overlap in a head-on view. Bring one to the front
       // while the visitor is tracing a lineage and restore the atlas on exit.
       labelMat.visible = false;
@@ -376,25 +386,23 @@ function familyTree(hall) {
       put(trace, atlasLabel(1.1,.275,nameplate,index,COLS,ROWS),x+.11*dx,y+.226,z+.11*dz,0,A[name]);
       put(trace, sph(.065, gold), ...P[name]);
       row.replaceChildren();
-      el.querySelector('[role=status]').textContent = parents.length
-        ? 'This sculpture traces '+name+' back to '+parents.join(' and ')+'.'
-        : name+' is a root of this tree. Its earlier influences lie outside this collection.';
+      describe();
       for (const parent of parents) {
         limb(trace, P[parent], P[name], .017, gold);
         put(trace, sph(.052, gold), ...P[parent]);
         const key = document.createElement('button');
         key.textContent = parent;
-        key.onclick = () => { focus(parent); select.focus(); };
+        key.onclick = () => { focus(parent); picker.button.focus(); };
         row.append(key);
       }
     }
-    select.onchange = () => focus(select.value);
     focus('TypeScript');
-    return clearTrace;
+    const unsubscribe = onLanguage(describe);
+    return () => { unsubscribe(); picker.dispose(); clearTrace(); };
   }
 
   hall.add({
-    id: 'family-tree', object: o, pos: [0, -2.78], collide: { radius: 1.62 }, field: false, merge: true, keep: [tree],
+    id: 'family-tree', orbit: 'full', object: o, pos: [0, -2.78], collide: { radius: 1.62 }, field: false, merge: true, keep: [tree],
     placard: { x: 1.76, z: 1.38 },
     title: 'The Family Tree of Tongues', date: 'Lineage sculpture, 28 languages, 1957 – 2016 CE',
     provenance: 'Assembled from the languages\' own accounts of their ancestry',

@@ -1,3 +1,4 @@
+import { t, record, hallText, hallNumber } from '../i18n/locale.js';
 // WebXR: thumbstick locomotion, snap turning, controller rays, and an in-world
 // curator panel (HTML overlays don't exist inside a headset).
 import * as THREE from 'three';
@@ -106,28 +107,29 @@ export class XRRig {
 
   showPanel(ex) {
     this.hidePanel();
+    const copy = record(ex);
     const tex = canvasTexture(1024, 1280, (g, w, h) => {
       g.fillStyle = 'rgba(16,18,22,0.96)'; g.fillRect(0, 0, w, h);
       g.fillStyle = ex.hall.accent || '#c9a227'; g.fillRect(0, 0, w, 10);
       g.fillStyle = ex.hall.accent || '#c9a227';
       g.font = `500 28px ${FONT.display}`;
-      g.fillText(`${ex.hall.num ? 'HALL ' + ex.hall.roman + ' · ' : ''}${ex.hall.title.toUpperCase()}`, 56, 70);
+      g.fillText(`${ex.hall.num ? hallNumber(ex.hall.roman).toUpperCase() + ' · ' : ''}${hallText(ex.hall).title.toUpperCase()}`, 56, 70);
       g.fillStyle = '#f4efe6';
       g.font = `500 56px ${FONT.display}`;
-      let y = drawWrapped(g, ex.title, 56, 150, w - 112, 66);
+      let y = drawWrapped(g, copy.title, 56, 150, w - 112, 66);
       g.fillStyle = '#e3b27a';
-      g.font = `italic 34px ${FONT.serif}`;
-      g.fillText(ex.date, 56, y + 6);
+      g.font = `500 34px ${FONT.display}`;
+      g.fillText(copy.date, 56, y + 6, w - 112);
       y += 60;
       g.fillStyle = '#ddd6ca';
-      g.font = `29px ${FONT.sans}`;
-      for (const p of ex.long || [ex.short]) {
-        y = drawWrapped(g, p.replace(/<[^>]+>/g, ''), 56, y, w - 112, 40) + 18;
+      g.font = `29px ${FONT.display}`;
+      for (const p of copy.long || [copy.short]) {
+        y = drawWrapped(g, p.replace(/^NOTE:\s*/, '').replace(/<[^>]+>/g, ''), 56, y, w - 112, 40) + 18;
         if (y > h - 80) break;
       }
       g.fillStyle = '#7d776d';
-      g.font = `22px ${FONT.mono}`;
-      g.fillText(`${ex.cat} · pull trigger to close`, 56, h - 36);
+      g.font = `22px ${FONT.display}`;
+      g.fillText(`${ex.cat} · ${t('pull trigger to close', '扣动扳机关闭')}`, 56, h - 36);
     });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshBasicMaterial({
       map: tex, transparent: true, toneMapped: false, depthTest: false, depthWrite: false,

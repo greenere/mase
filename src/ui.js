@@ -1,8 +1,16 @@
+import { t, tr, onLanguage, hallText, record, workName, hallNumber } from './i18n/locale.js';
+import { bindActivity } from './i18n/interface.js';
 import { UPPER, bridgeLift, chapters, routeColor } from './world/decks.js';
+import { FONT } from './world/textures.js';
 // HTML overlays: curator panel, hall banner, prompt and the floor-plan minimap.
 
 const $ = (id) => document.getElementById(id);
 const MAP_W = 212, MAP_H = 226;
+
+function showDisplay(ex, visible) {
+  ex.hall.labels.visible = visible;
+  if (ex.caseCover) ex.caseCover.visible = visible;
+}
 
 export class UI {
   constructor(museum) {
@@ -11,6 +19,10 @@ export class UI {
     this.current = null;
     this.widgetCleanup = null;
     this.mapBase = new Map();
+    onLanguage(() => {
+      this.mapBase.clear();
+      if (this.panelOpen) this.describe(this.current, this.tour);
+    });
     $('panel-close').addEventListener('click', () => this.onClose?.());
     $('try').onclick = () => this.showActivity(true);
     $('story').onclick = () => this.showActivity(false);
@@ -39,7 +51,7 @@ export class UI {
       for (const work of works) {
         const item = document.createElement('li');
         const button = document.createElement('button');
-        button.textContent = work.title;
+        button.textContent = record(work).title;
         button.onclick = () => this.visit(work);
         item.append(button);
         list.append(item);
@@ -48,21 +60,22 @@ export class UI {
     const i = works.indexOf(ex);
     $('p-tour').hidden = !tour;
     if (tour) {
-      $('p-tour').querySelector('strong').textContent = 'Tour · ' + tour.title;
-      $('p-tour').querySelector('p').textContent = tour.stops[i].note;
+      $('p-tour').querySelector('strong').textContent = t('Tour · ', '路线 · ') + tr(tour.title);
+      $('p-tour').querySelector('p').textContent = tr(tour.stops[i].note);
     }
-    $('neighbors').setAttribute('aria-label', tour ? 'Stops on ' + tour.title : 'Artifacts in this gallery');
+    $('neighbors').setAttribute('aria-label', tour ? t('Stops on ', '导览站点 · ') + tr(tour.title) : tr('Artifacts in this gallery'));
     this.previous = tour ? works[i-1] : ex.sign ? works.at(-1) : works.at(i-1);
     this.next = tour ? works[i+1] : works[(i+1) % works.length];
     const label = (id, hint, title) => {
+      hint = tr(hint);
       $(id).title = hint + ' · ' + title;
       $(id).querySelector('small').textContent = hint;
       $(id).querySelector('strong').textContent = title;
     };
-    label('prev', this.previous ? 'Previous' : 'Guide', this.previous?.title || 'All tours');
+    label('prev', this.previous ? 'Previous' : 'Guide', this.previous ? record(this.previous).title : tr('All tours'));
     label('next', tour ? this.next ? 'Next stop' : 'End tour' : i + 1 === works.length ? 'Back to first' : 'Next',
-      this.next?.title || 'Return to gallery');
-    $('p-index').textContent = ex.sign ? 'Intro' : String(i + 1).padStart(2, '0') + ' / ' + String(works.length).padStart(2, '0');
+      this.next ? record(this.next).title : tr('Return to gallery'));
+    $('p-index').textContent = ex.sign ? tr('Intro') : String(i + 1).padStart(2, '0') + ' / ' + String(works.length).padStart(2, '0');
     $('neighbors').style.setProperty('--progress', (i + 1) / works.length * 100 + '%');
   }
 
@@ -70,9 +83,9 @@ export class UI {
     const p = $('prompt'), c = $('crosshair'), tap = $('tap-examine');
     if (ex && !this.panelOpen) {
       const action = ex.seat || ex.lift || ex.view;
-      const label = action ? ex.title : 'Examine · ' + ex.title;
+      const label = (action ? '' : t('Examine · ', '查看 · ')) + workName(ex);
       if ($('prompt-text').textContent !== label) {
-        tap.textContent = action ? ex.title : 'Examine';
+        tap.textContent = action ? workName(ex) : tr('Examine');
         $('prompt-text').textContent = label;
       }
       p.classList.toggle('hidden', touch);
@@ -87,48 +100,54 @@ export class UI {
 
   openPanel(ex, ctx, tour) {
     this.closeWidget();
-    if (this.current) this.current.hall.labels.visible = true;
-    ex.hall.labels.visible = false;
+    if (this.current) showDisplay(this.current, true);
+    showDisplay(ex, false);
     this.current = ex;
     this.panelOpen = true;
-    const h = ex.hall;
     this.tour = tour;
+    this.describe(ex, tour);
+    const w = $('p-widget');
+    w.replaceChildren();
+    $('p-switch').hidden = !ex.widget;
+    if (ex.widget) {
+      const cleanup = ex.widget(w, ctx, ex);
+      const unbind = bindActivity(w);
+      this.widgetCleanup = () => { unbind(); cleanup?.(); };
+    }
+    $('panel').classList.remove('hidden');
+    this.showActivity(!!ex.widget);
+    $('p-title').focus({ preventScroll: true });
+    this.setPrompt(null);
+  }
+
+  describe(ex, tour) {
+    const h = ex.hall;
+    const copy = record(ex);
     this.setNeighbors(ex);
-    const section = ex.sign ? 'Introduction' : ex.chapter?.title || h.title;
-    $('p-hall').textContent = h.num ? `Hall ${h.roman} · ${section}` : h.title;
+    const section = ex.sign ? tr('Introduction') : tr(ex.chapter?.title) || hallText(h).title;
+    $('p-hall').textContent = h.num ? `${hallNumber(h.roman)} · ${section}` : hallText(h).title;
     $('ring-return').hidden = !!tour || !ex.series;
     if (ex.series) {
       this.ringStop = ex;
       $('ring-return').onclick = () => this.visit(this.museum.exhibits.find(item => item.id === 'handover'));
     }
     $('panel').style.setProperty('--hall', ex.accent || h.accent || '#7fe3ff');
-    $('p-title').textContent = ex.title;
-    $('p-date').textContent = ex.date;
+    $('p-title').textContent = copy.title;
+    $('p-date').textContent = copy.date;
     const onward = $('continue-visit');
     onward.hidden = !!tour || (!ex.seatOption && ex.id !== 'last-line' && ex.id !== 'ticket-for-two');
-    onward.textContent = ex.seatOption?.title ?? (ex.id === 'last-line' ? 'Take the lift to Act II' : 'Take the lift to the Glass Bridge');
-    // Use the start of the catalogue date for the lead. Keep the reader controls consistent.
-    const year = Number(ex.date?.match(/\b(?:18|19|20)\d{2}(?=s?\b)/)?.[0]);
-    $('panel').dataset.era = year < 1960 ? 'print' : year < 1985 ? 'terminal' : 'digital';
+    onward.textContent = tr(ex.seatOption?.title ?? (ex.id === 'last-line' ? 'Take the lift to Act II' : 'Take the lift to the Glass Bridge'));
     $('p-cat').textContent = ex.cat;
-    $('p-prov').textContent = ex.provenance || 'Recovered from the Late Silicon strata';
+    $('p-prov').textContent = copy.provenance || t('Recovered from the Late Silicon strata', '出土于硅时代晚期地层');
     const body = $('p-body');
     body.innerHTML = '';
-    for (const para of ex.long || [ex.short]) {
+    for (const para of copy.long || [copy.short]) {
       const p = document.createElement('p');
       if (para.startsWith('NOTE:')) { p.className = 'note'; p.innerHTML = para.slice(5).trim(); }
       else p.innerHTML = para;
       body.appendChild(p);
     }
-    const w = $('p-widget');
-    w.innerHTML = '';
-    $('p-switch').hidden = !ex.widget;
-    $('try').querySelector('span').textContent = ex.action || 'Try it';
-    if (ex.widget) this.widgetCleanup = ex.widget(w, ctx, ex) || null;
-    $('panel').classList.remove('hidden');
-    this.showActivity(!!ex.widget);
-    $('p-title').focus({ preventScroll: true });
-    this.setPrompt(null);
+    $('try').querySelector('span').textContent = tr(ex.action || 'Try it');
   }
 
   closeWidget() {
@@ -138,7 +157,7 @@ export class UI {
 
   closePanel() {
     this.closeWidget();
-    this.current.hall.labels.visible = true;
+    showDisplay(this.current, true);
     this.panelOpen = false;
     this.current = null;
     this.tour = null;
@@ -149,9 +168,10 @@ export class UI {
   showHall(h) {
     const b = $('hall-banner');
     if (!h) return;
-    $('hb-num').textContent = h.num ? `HALL ${h.roman}` : (h.kicker || '');
-    $('hb-title').textContent = h.title;
-    $('hb-era').textContent = h.era || '';
+    const copy = hallText(h);
+    $('hb-num').textContent = h.num ? hallNumber(h.roman).toUpperCase() : (copy.kicker || '');
+    $('hb-title').textContent = copy.title;
+    $('hb-era').textContent = copy.era || '';
     b.style.setProperty('--hall', h.accent);
     b.classList.remove('hidden');
     // restart CSS animation
@@ -196,11 +216,13 @@ export class UI {
       for (const [x, z] of pts) { cx += x; cz += z; }
       const [px, py] = this.mapXY(cx / pts.length, cz / pts.length, level);
       if (h.num) {
-        g.fillStyle = h.accent; g.font = '600 13px "Avenir Next", Helvetica, Arial, sans-serif';
+        g.fillStyle = h.accent; g.font = `600 13px ${FONT.display}`;
         g.fillText(h.roman, px, py);
       } else if (h.id !== 'corridor') {
-        g.fillStyle = 'rgba(235,245,255,0.8)'; g.font = '9px "Avenir Next", Helvetica, Arial, sans-serif';
-        g.fillText((h.short ?? h.title).toUpperCase(), px, py);
+        g.fillStyle = 'rgba(235,245,255,0.8)'; g.font = `500 9px ${FONT.display}`;
+        const label = (hallText(h).short ?? hallText(h).title).toUpperCase();
+        const lines = h.id === 'finale' ? label.split(' ') : [label];
+        lines.forEach((line, i) => g.fillText(line, px, py + (i - (lines.length - 1) / 2) * 10));
       }
     }
     if (level) {
@@ -218,12 +240,12 @@ export class UI {
       g.strokeStyle = chapters[0].color;
       g.stroke();
       for (const [i,[x,y]] of [[22,91],[106,10],[190,91],[86,151]].entries()) {
-        g.font='bold 10px Menlo, monospace';
+        g.font=`700 10px ${FONT.display}`;
         g.fillStyle=chapters[i].color; g.fillText('0'+(i+1),x,y);
       }
-      g.font='10px Helvetica, sans-serif';
-      g.fillStyle='#c8c8ee'; g.fillText('Glass Walk',159,180);
-      g.fillStyle='#ffcf9c'; g.fillText('Mars lounge',66,188);
+      g.font=`500 10px ${FONT.display}`;
+      g.fillStyle='#c8c8ee'; g.fillText(tr('Glass Walk'),159,180);
+      g.fillStyle='#ffcf9c'; g.fillText(tr('Mars lounge'),66,188);
     }
     const [x,z] = this.mapXY(bridgeLift.x,bridgeLift.z,level);
     g.beginPath();
@@ -245,11 +267,11 @@ export class UI {
     if (canvas === $('floorplan')) {
       const [lx, ly] = this.mapXY(bridgeLift.x,bridgeLift.z,level);
       g.save();
-      g.font = 'bold 9px Helvetica, sans-serif';
+      g.font = `700 9px ${FONT.display}`;
       g.fillStyle = '#a9f3ff';
       g.textAlign = 'left';
       g.textBaseline = 'middle';
-      g.fillText('Lift', lx + 10, ly);
+      g.fillText(tr('Lift'), lx + 10, ly);
       g.restore();
       for (const ex of this.museum.exhibits) {
         if (ex.hall.level !== level) continue;

@@ -11,7 +11,7 @@ import { lastMessage } from './finale.js';
 
 const tau = 2 * Math.PI;
 const metal = (color, roughness=.4) => new THREE.MeshStandardMaterial({ color, roughness, metalness:.51 });
-const caption = (s,w,h,color='#f3f0ff') => label(s,w,h,{font:FONT.mono, w:768,h:128,size:62,pad:12,color});
+const caption = (s,w,h,color='#f3f0ff') => label(s,w,h,{font:FONT.display, w:768,h:128,size:62,pad:12,color});
 function panel(parent, x, y, z, width, height, tex) {
   put(parent,rbox(width+.09,height+.09,.084,.033,M.frame),x,y,z);
   put(parent,plane(width,height,screenMat(tex,1.16)),x,y,z+.043);

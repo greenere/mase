@@ -173,7 +173,7 @@ function stencil(g,name,w,d,x,y,z) {
     c.fillStyle='#071328';c.fillRect(0,0,W,H);
     c.fillStyle='#a8f1ff';c.fillRect(0,0,12,H);
     c.fillStyle='#e7ebeb';c.textAlign='center';
-    c.font='bold 112px '+FONT.mono;c.fillText(name,268,119,439);
+    c.font='bold 112px '+FONT.display;c.fillText(name,268,119,439);
   });
   put(g,plane(w,d,new THREE.MeshStandardMaterial({map,roughness:.87})),x,y,z,-pi/2,0,pi);
 }

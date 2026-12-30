@@ -12,17 +12,19 @@ import { stationEnvironment } from './world/environment.js';
 import { FloorReflections } from './world/reflect.js';
 import { CuratorLight } from './world/curator.js';
 import { buildMaterials } from './world/materials.js';
-import { setMaxAnisotropy } from './world/textures.js';
+import { FONT, setMaxAnisotropy } from './world/textures.js';
 import { Museum, buildArchitecture, AURA } from './world/museum.js';
 import { Sky } from './world/space.js';
 import { rayBox } from './world/geom.js';
-import { Player, EYE_HEIGHT } from './player/player.js';
+import { Player } from './player/player.js';
 import { Input } from './player/input.js';
 import { XRRig } from './player/xr.js';
 import { Guide, destination } from './guide.js';
-import { frameSubject } from './inspection.js';
+import { InspectionControls } from './player/inspection-controls.js';
 import { UPPER, bridgeLift } from './world/decks.js';
 import { PhotoMode } from './photo.js';
+import { t, tr, hallText, record, onLanguage } from './i18n/locale.js';
+import { setupLanguage } from './i18n/interface.js';
 import { UI } from './ui.js';
 import * as audio from './audio.js';
 import { HALLS, buildHall } from './exhibits/index.js';
@@ -32,6 +34,7 @@ const params = new URLSearchParams(location.search);
 const isTouch = matchMedia('(hover: none)').matches && 'ontouchstart' in window;
 
 // ---- renderer & scene -------------------------------------------------------------
+setupLanguage();
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 // Render at the display's full sharpness, within a budget of about seven million pixels.
@@ -124,27 +127,35 @@ const ui = new UI(museum);
 const ctx = { scene, museum, player, audio, ui, renderer, camera, findTarget };
 const guide = new Guide(ctx, travel, dismissGuide, visitView);
 const photo = new PhotoMode(ctx, closePhoto);
+const inspection = new InspectionControls(ctx, () => state === 'panel');
 document.body.classList.toggle('touch', isTouch);
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => r()));
 
 async function build() {
-  // Canvas placards are painted only once. Load the same face used on the entrance first.
-  try { await document.fonts.load('500 32px "Chakra Petch"'); }
-  catch { /* offline visitors can still use the system fallback */ }
+  // Canvas text won't reflow after a font swap. Wait for each weight,
+  // even if another weight failed and needs the system fallback.
+  if (document.fonts) {
+    await Promise.allSettled([400, 500, 600, 700].map(weight =>
+      document.fonts.load(`${weight} 32px ${FONT.display}`)));
+  }
   const halls = HALLS.map((def) => museum.hall(def));
   buildArchitecture(museum);
   for (let i = 0; i < halls.length; i++) {
-    $('loadmsg').textContent = `Excavating ${halls[i].title}…`;
+    $('loadmsg').textContent = t(`Excavating ${halls[i].title}…`, `正在布展 · ${hallText(halls[i]).title}…`);
     $('loadbar').style.width = `${Math.round(((i + 1) / halls.length) * 100)}%`;
     await nextFrame();
     buildHall(halls[i], ctx);
   }
   museum.finalize();
-  $('collection').textContent = halls.filter(h => h.num).length + ' halls';
-  const count = document.createElement('span');
-  count.textContent = museum.exhibits.length + ' artifacts';
-  $('collection').append(count);
+  const collection = () => {
+    $('collection').textContent = halls.filter(h => h.num).length + t(' halls', ' 座展厅');
+    const count = document.createElement('span');
+    count.textContent = museum.exhibits.length + t(' artifacts', ' 件展品');
+    $('collection').append(count);
+  };
+  collection();
+  onLanguage(collection);
   CuratorLight.prepare(museum);
   // pre-compile shaders so the first steps don't stutter
   renderer.compile(scene, camera);
@@ -203,8 +214,12 @@ const seenHalls = new Set();
 function setOverlay(show, resume = false) {
   $('intro').classList.toggle('hidden', !show);
   $('hud').classList.toggle('hidden', show);
-  $('enter').querySelector('span').textContent = resume ? 'Resume visit' : 'Enter museum';
-  $('epoch').textContent = resume ? 'Paused  /  ' + (lastHall?.title || 'Archive') : 'Orbital archive  /  2847 CE';
+  introText(resume);
+}
+
+function introText(resume) {
+  $('enter').querySelector('span').textContent = tr(resume ? 'Resume visit' : 'Enter museum');
+  $('epoch').textContent = resume ? t('Paused  /  ', '已暂停  /  ') + (lastHall ? hallText(lastHall).title : t('Archive', '档案馆')) : t('Orbital archive  /  2847 CE', '轨道档案馆  /  公元 2847 年');
 }
 
 function play(lock = true) {
@@ -216,31 +231,7 @@ function play(lock = true) {
   if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
 }
 
-let returnTo, viewing;
-const pan = new THREE.Vector2();
-// Fine steps for objects and larger ones for text on long scrolls and friezes.
-const levels = [.5, .75, 1, 1.25, 1.5, 2, 3, 4, 6, 8, 12, 16, 24];
-let zoom = 1;
-function changeZoom(direction) {
-  const previous = zoom;
-  zoom = direction ? levels[levels.indexOf(zoom) + direction] ?? zoom : 1;
-  pan.multiplyScalar(zoom / previous);
-  if (zoom <= 1) pan.set(0, 0);
-  $('reset').textContent = Math.round(zoom * 100) + '%';
-  $('in').disabled = zoom === levels.at(-1);
-  $('out').disabled = zoom === levels[0];
-  frameArtifact();
-}
-function frameArtifact() {
-  // Photo mode may have turned the camera away from the original subject.
-  player.yaw = viewing.yaw;
-  // Keep vertical lines parallel on boards. The off-axis projection below
-  // centres even the highest wall panels without tilting their text.
-  player.pitch = ui.current.wall && !ui.current.detail ? 0 : viewing.pitch || 0;
-  player.applyLook();
-  frameSubject(ui.current, camera, $('panel').getBoundingClientRect(), $('lens').getBoundingClientRect(), zoom, pan);
-  canvas.classList.toggle('pannable', zoom > 1);
-}
+let returnTo;
 
 let ride, justArrived = false;
 function takeLift(port) {
@@ -258,8 +249,8 @@ function takeLift(port) {
   if (renderer.xr.isPresenting || player.reduceMotion) return finishRide();
   port.cab.position.set(x, port.level, z);
   $('ride').style.setProperty('--lift', port.color);
-  $('ride-name').textContent = to ? 'Act II · After the Last Line' : 'Glass Bridge · The Core';
-  $('ride-skip').textContent = input.locked ? 'E · Skip ride' : 'Skip ride';
+  $('ride-name').textContent = tr(to ? 'Act II · After the Last Line' : 'Glass Bridge · The Core');
+  $('ride-skip').textContent = (input.locked ? 'E · ' : '') + tr('Skip ride');
   $('ride').hidden = false;
   audio.play('chime');
 }
@@ -296,30 +287,24 @@ function openPanel(ex, arrival, tour) {
   const { x, z } = player.rig.position;
   returnTo = arrival ? { ...arrival, level: ex.hall.level } :
     { x, z, level: player.rig.position.y, yaw: player.yaw, pitch: player.pitch };
-  viewing = arrival || destination(ex.hall, ex, ctx);
+  const viewing = arrival || destination(ex.hall, ex, ctx);
   player.vel.set(0, 0);
-  player.place(viewing.x, viewing.z, viewing.yaw, ex.hall.level);
-  camera.position.y = EYE_HEIGHT;
   syncResolution();
   $('hud').classList.add('hidden');
   ui.openPanel(ex, ctx, tour);
   target = ex;
-  $('lens').hidden = false;
-  changeZoom(0);
+  inspection.open(ex, viewing);
   if (ex.sound) audio.play(ex.sound);
   ex.onInspect?.(ex, ctx);
   if (!isTouch) input.unlock();
 }
 
 function closePanel(lock = true) {
-  $('lens').hidden = true;
+  inspection.close();
   ui.closePanel();
   player.place(returnTo.x, returnTo.z, returnTo.yaw, returnTo.level);
   player.look(0, -(returnTo.pitch || 0));
   target = null;
-  canvas.classList.remove('pannable');
-  camera.zoom = 1;
-  camera.clearViewOffset();
   play(lock);
   syncResolution();
 }
@@ -334,6 +319,7 @@ let beforeGuide;
 function openGuide() {
   if (!['playing', 'paused', 'intro', 'panel'].includes(state) || $('help').open || renderer.xr.isPresenting) return;
   beforeGuide = state;
+  if (state === 'panel') inspection.endDrag();
   state = 'guide';
   input.suspend();
   input.unlock();
@@ -344,7 +330,7 @@ function dismissGuide() {
   guide.dialog.close();
   state = beforeGuide;
   if (state === 'playing') play();
-  else if (state === 'panel') frameArtifact();
+  else if (state === 'panel') inspection.frame();
 }
 
 function visitView(h, view) {
@@ -362,11 +348,8 @@ function travel(h, ex, p = destination(h, ex, ctx), { view, tour } = {}) {
   player.stand();
   if (guide.dialog.open) guide.dialog.close();
   if (ui.panelOpen) {
-    $('lens').hidden = true;
+    inspection.close();
     ui.closePanel();
-    canvas.classList.remove('pannable');
-    camera.zoom = 1;
-    camera.clearViewOffset();
   }
   player.vel.set(0, 0);
   player.place(p.x, p.z, p.yaw, h.level);
@@ -380,24 +363,21 @@ function travel(h, ex, p = destination(h, ex, ctx), { view, tour } = {}) {
 
 function openPhoto(view) {
   if (!['playing', 'panel'].includes(state) || renderer.xr.isPresenting) return;
+  const frame = ui.panelOpen && !view ? inspection.photoFrame() : null;
+  if (ui.panelOpen) inspection.hide();
   state = 'photo';
-  canvas.classList.remove('pannable');
   input.suspend();
   input.unlock();
   $('hud').classList.add('hidden');
   $('walk-hint').hidden = true;
   $('panel').classList.add('hidden');
-  $('lens').hidden = true;
   camera.clearViewOffset();
   const {x, z} = player.rig.position;
-  const name = view?.name || ui.current?.title || museum.hallAt(x,z,player.rig.position.y)?.title || 'MASE';
-  if (ui.panelOpen) {
-    player.pitch = viewing.pitch || 0;
-    player.applyLook();
-  }
-  const scale = view ? (innerWidth < innerHeight ? view.portrait : view.zoom) : camera.zoom;
+  const room = museum.hallAt(x,z,player.rig.position.y);
+  const name = view ? tr(view.name) : ui.current ? record(ui.current).title : room ? hallText(room).title : 'MASE';
+  const scale = view ? (innerWidth < innerHeight ? view.portrait : view.zoom) : 1;
   syncResolution();
-  photo.open(name, scale, view?.orbit);
+  photo.open(name, scale, view?.orbit, frame);
 }
 
 function closePhoto() {
@@ -405,8 +385,7 @@ function closePhoto() {
   if (ui.panelOpen) {
     state = 'panel';
     $('panel').classList.remove('hidden');
-    $('lens').hidden = false;
-    frameArtifact();
+    inspection.frame();
     $('artifact-camera').focus({ preventScroll: true });
   } else play();
   syncResolution();
@@ -472,15 +451,15 @@ function wireInput() {
   // mute (N, the speaker button, or the chip on the title card) and music (B, the note)
   const syncSound = () => {
     const off = audio.isMuted(), mus = audio.musicEnabled();
-    $('snd').textContent = off ? 'Unmute' : 'Mute';
-    $('mus').textContent = mus ? 'on' : 'off';
-    $('opt-mute').querySelector('span').textContent = off ? 'Sound off' : 'Sound on';
-    $('opt-music').querySelector('span').textContent = mus ? 'Music on' : 'Music off';
+    $('snd').textContent = tr(off ? 'Unmute' : 'Mute');
+    $('mus').textContent = mus ? t('on', '开') : t('off', '关');
+    $('opt-mute').querySelector('span').textContent = tr(off ? 'Sound off' : 'Sound on');
+    $('opt-music').querySelector('span').textContent = tr(mus ? 'Music on' : 'Music off');
     for (const id of ['btn-mute', 'opt-mute']) { $(id).classList.toggle('off', off); $(id).setAttribute('aria-pressed', String(off)); }
     for (const id of ['btn-music', 'opt-music']) { $(id).classList.toggle('off', !mus || off); $(id).setAttribute('aria-pressed', String(!mus)); }
-    $('opt-mute').setAttribute('aria-label', off ? 'Unmute' : 'Mute');
-    $('opt-music').setAttribute('aria-label', mus ? 'Disable music' : 'Enable music');
-    $('btn-mute').setAttribute('aria-label', off ? 'Unmute' : 'Mute');
+    $('opt-mute').setAttribute('aria-label', tr(off ? 'Unmute' : 'Mute'));
+    $('opt-music').setAttribute('aria-label', tr(mus ? 'Disable music' : 'Enable music'));
+    $('btn-mute').setAttribute('aria-label', tr(off ? 'Unmute' : 'Mute'));
   };
   const toggleMute = () => { audio.toggleMute(); syncSound(); };
   const toggleMusic = () => { audio.toggleMusic(); syncSound(); };
@@ -489,56 +468,29 @@ function wireInput() {
   for (const [id, fn] of [['btn-mute', toggleMute], ['opt-mute', toggleMute], ['btn-music', toggleMusic], ['opt-music', toggleMusic]]) {
     $(id).addEventListener('click', (e) => { e.stopPropagation(); fn(); e.currentTarget.blur(); });
   }
-  syncSound();
+  const updateLabels = () => {
+    syncSound();
+    introText(state === 'paused' || (state === 'guide' && beforeGuide === 'paused'));
+    $('walk-hint').textContent = isTouch ? t('Left thumb to walk · Right thumb to look', '左手移动 · 右手转向') :
+      t('WASD to walk · Mouse to look · E to examine', 'WASD 移动 · 鼠标转向 · E 查看');
+  };
+  updateLabels();
+  onLanguage(updateLabels);
   input.handlers.lockChange = (locked) => {
     if (locked && state !== 'playing') input.unlock();
     if (!locked && state === 'playing' && !isTouch && !renderer.xr.isPresenting) pause();
   };
   ui.onClose = () => closePanel();
   window.addEventListener('keydown', (e) => {
-    if (e.code !== 'Escape' || e.defaultPrevented || renderer.xr.isPresenting) return;
+    if (e.code !== 'Escape' || e.defaultPrevented || e.isComposing || renderer.xr.isPresenting) return;
     if (state === 'riding') finishRide();
     else if (state === 'panel') closePanel();
     else if (state === 'playing' && !input.locked) pause();
   });
   $('tap-examine').addEventListener('click', () => { if (target) openPanel(target); });
-  $('in').onclick = () => changeZoom(1);
-  $('out').onclick = () => changeZoom(-1);
-  $('reset').onclick = () => changeZoom(0);
-  // Pan inside a magnified image without moving the visitor or aiming the
-  // camera past the edge of the piece. A form or terminal keeps its own keys.
-  let drag;
-  canvas.addEventListener('pointerdown', e => {
-    if (state !== 'panel' || zoom <= 1 || !e.isPrimary || e.button !== 0) return;
-    canvas.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (state !== 'panel' || drag?.id !== e.pointerId) return;
-    pan.x += drag.x - e.clientX;
-    pan.y += drag.y - e.clientY;
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-    frameArtifact();
-  });
-  canvas.addEventListener('lostpointercapture', () => { drag = null; });
-  window.addEventListener('keydown', e => {
-    if (state !== 'panel' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey ||
-        e.target.closest?.('input, select, textarea, .term, [contenteditable]')) return;
-    if (['+', '=', '-', '0'].includes(e.key)) {
-      e.preventDefault();
-      changeZoom(e.key === '0' ? 0 : e.key === '-' ? -1 : 1);
-    } else if (zoom > 1 && e.key.startsWith('Arrow') && (e.target === $('p-title') || !e.target.closest?.('#reading'))) {
-      e.preventDefault();
-      pan.x += 42 * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft'));
-      pan.y += 42 * ((e.key === 'ArrowDown') - (e.key === 'ArrowUp'));
-      frameArtifact();
-    }
-  });
   $('enter').addEventListener('click', () => {
     if (state === 'intro') {
       const hint = $('walk-hint');
-      hint.textContent = isTouch ? 'Left thumb to walk · Right thumb to look' : 'WASD to walk · Mouse to look · E to examine';
       hint.hidden = false;
       setTimeout(() => { hint.hidden = true; }, 7000);
     }
@@ -552,6 +504,17 @@ async function setupVR() {
   try { ok = await navigator.xr.isSessionSupported('immersive-vr'); } catch { ok = false; }
   if (!ok) return;
   const btn = VRButton.createButton(renderer, { optionalFeatures: ['local-floor', 'bounded-floor'] });
+  // Three supplies the button text asynchronously and changes it on entry.
+  const vrLabel = () => {
+    const key = btn.textContent.trim();
+    if (['ENTER VR', 'EXIT VR', '进入 VR', '退出 VR'].includes(key)) {
+      const label = renderer.xr.isPresenting ? t('EXIT VR', '退出 VR') : t('ENTER VR', '进入 VR');
+      if (key !== label) btn.textContent = label;
+    }
+  };
+  new MutationObserver(vrLabel).observe(btn, { childList: true });
+  onLanguage(vrLabel);
+  vrLabel();
   $('vr-slot').appendChild(btn);
   document.body.classList.add('vr');
   renderer.xr.addEventListener('sessionstart', () => { audio.initAudio(); setOverlay(false); state = 'playing'; if (input) input.enabled = true; });
@@ -672,7 +635,8 @@ window.addEventListener('resize', () => {
   if (renderer.xr.isPresenting) return; // the headset sets its own size
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  if (state === 'panel') frameArtifact();
+  if (state === 'panel') inspection.frame();
+  if (state === 'photo' && photo.frame) photo.zoom();
   applySize();
 });
 

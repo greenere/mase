@@ -56,7 +56,7 @@ function mainframe(hall) {
   put(o, plane(0.72, 0.06, new THREE.MeshBasicMaterial({ map: tag, transparent: true })), 0, 1.6, 0.152);
   let acc = 0;
   hall.add({
-    id: 'mainframe', object: o, merge: true, pos: [0, -3.12],
+    id: 'mainframe', orbit: 'full', object: o, merge: true, pos: [0, -3.12],
     placard: { x: 1.65, z: .85 },
     title: 'The Mainframe', date: 'Processor cabinets and operator console, c. 1965 CE',
     provenance: 'Insurance company basement, sealed c. 1979',
@@ -282,7 +282,7 @@ function flowchartTemplate(hall) {
   put(pencil, cyl(0.0005, 0.004, 0.02, M.wood, 6), 0.095, 0, 0, 0, 0, Math.PI / 2);
   put(top, pencil, 0.1, 0.008, -0.17, 0, 0.5, 0);
   hall.add({
-    id: 'flowchart', object: group, pos: [4.75, 0.43], rot: -1.28,
+    id: 'flowchart', orbit: 'page', object: group, pos: [4.75, 0.43], rot: -1.28,
     placard: { left: true },
     title: 'Flowcharting Template', date: 'Green acrylic stencil, 1960s – 1980s CE',
     provenance: 'Found in a desk drawer with three pencils and a slide rule',

@@ -115,7 +115,7 @@ function commitGraph(hall) {
         bead.position.set(x+(u-x)*(step%1), y+(v-y)*(step%1), 0);
       }
     },
-    id: 'commit-graph', object: o, pos: [0, -7.25], collide: [7.0, 0.7],
+    id: 'commit-graph', orbit: 'fixed', object: o, pos: [0, -7.25], collide: [7.0, 0.7],
     placard: { x: 3.9, z: 0.55 },
     title: 'The Commit Graph', date: 'Sculpture after a repository history, c. 2016 CE',
     provenance: 'Rendered in steel and resin from a real (anonymised) project',
