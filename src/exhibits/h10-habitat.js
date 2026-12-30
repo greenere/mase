@@ -79,7 +79,7 @@ function cubicle(hall) {
       g.fillText(text, 250, 91+i*91);
     });
   };
-  const chat = canvasTexture(1024, 600, drawChat);
+  const chat = canvasTexture(1024, 600, drawChat, { live: true });
   put(o, lcd({ tex: code, w: 0.58, h: 0.34 }), -0.32, 0.735, -D / 2 + 0.2, 0, 0.12, 0);
   put(o, lcd({ tex: chat, w: 0.58, h: 0.34 }), 0.36, 0.735, -D / 2 + 0.2, 0, -0.12, 0);
   put(o, keyboard({ w: 0.44, d: 0.14, caseMat: M.blackPlastic, keyMat: M.greyPlastic, tilt: 0.03 }), 0, 0.735, -D / 2 + 0.6);

@@ -1,7 +1,7 @@
 import { t, tr, onLanguage, hallText, record, workName, hallNumber } from './i18n/locale.js';
 import { bindActivity } from './i18n/interface.js';
 import { UPPER, bridgeLift, chapters, routeColor } from './world/decks.js';
-import { FONT } from './world/textures.js';
+import { FONT, detailTextures } from './world/textures.js';
 // HTML overlays: curator panel, hall banner, prompt and the floor-plan minimap.
 
 const $ = (id) => document.getElementById(id);
@@ -102,6 +102,7 @@ export class UI {
     this.closeWidget();
     if (this.current) showDisplay(this.current, true);
     showDisplay(ex, false);
+    this.releaseDetails = detailTextures(ex.model);
     this.current = ex;
     this.panelOpen = true;
     this.tour = tour;
@@ -151,6 +152,8 @@ export class UI {
   }
 
   closeWidget() {
+    this.releaseDetails?.();
+    this.releaseDetails = null;
     if (this.widgetCleanup) { try { this.widgetCleanup(); } catch { /* ignore */ } }
     this.widgetCleanup = null;
   }

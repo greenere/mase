@@ -3,6 +3,7 @@
 // infinitely far away) and are drawn first without touching the depth buffer, so
 // the building simply paints over them except where there is glass.
 import * as THREE from 'three';
+import { graphics } from './quality.js';
 import { nebulaTexture, radialTexture, rng } from './textures.js';
 
 const SKY_R = 190;
@@ -79,7 +80,8 @@ const BAKE_FRAG = /* glsl */`
   }`;
 
 function bakePlanet(renderer) {
-  const rt = new THREE.WebGLRenderTarget(2048, 1024, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  const width = graphics.mobile ? 1024 : 2048;
+  const rt = new THREE.WebGLRenderTarget(width, width / 2, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
   rt.texture.anisotropy = 4;
   rt.texture.wrapS = THREE.RepeatWrapping;
   const scene = new THREE.Scene();
@@ -95,6 +97,7 @@ function bakePlanet(renderer) {
   renderer.render(scene, cam);
   renderer.setRenderTarget(prevTarget);
   renderer.xr.enabled = prevXR;
+  scene.children[0].geometry.dispose();
   mat.dispose();
   return rt.texture;
 }
@@ -105,7 +108,8 @@ const PLANET_VERT = /* glsl */`
   void main() {
     vUv = uv; vP = position; vN = normalize(mat3(modelMatrix) * normal);
     vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
-    gl_Position = projectionMatrix * viewMatrix * w;
+    vec3 transformed = position;
+    #include <project_vertex>
   }`;
 const PLANET_FRAG = /* glsl */`
   uniform sampler2D map; uniform vec3 sunDir; uniform float lights; uniform vec3 rimColor; uniform float gain; uniform float detail;
@@ -161,9 +165,17 @@ const HALO_FRAG = /* glsl */`
     #include <colorspace_fragment>
   }`;
 
-function skyMat(params) {
-  return { depthTest: false, depthWrite: false, fog: false, ...params };
-}
+// Stereographic projection preserves circles anywhere in a wide viewfinder.
+// A ray at angle a from the optical axis lands at 2 f tan(a/2), with the
+// same central scale as the station's perspective camera. Apply it to the
+// whole sky so the stars, moons and halo stay registered as we orbit.
+const SKY_PROJECT = /* glsl */`
+  #include <project_vertex>
+  if (orbitLens) {
+    float r = length(mvPosition.xyz);
+    // Clip the singularity directly behind the eye before dividing by w.
+    gl_Position = vec4(2.0 * gl_Position.xy, 0.04 * r, r - mvPosition.z);
+  }`;
 
 function moonTexture(base = '#6c5f56', seed = 77) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
@@ -211,6 +223,15 @@ export class Sky {
   constructor(renderer) {
     this.group = new THREE.Group();
     this.group.name = 'sky';
+    this.orbitLens = { value: false };
+    const skyMat = params => ({
+      depthTest: false, depthWrite: false, fog: false, ...params,
+      onBeforeCompile: shader => {
+        shader.uniforms.orbitLens = this.orbitLens;
+        shader.vertexShader = 'uniform bool orbitLens;\n' +
+          shader.vertexShader.replace('#include <project_vertex>', SKY_PROJECT);
+      },
+    });
     let order = -100;
     const add = (o) => { o.renderOrder = order++; o.frustumCulled = false; this.group.add(o); return o; };
 
@@ -249,7 +270,7 @@ export class Sky {
     }))));
     this.planet = add(new THREE.Mesh(new THREE.SphereGeometry(this.planetR, 96, 48), new THREE.ShaderMaterial(skyMat({
       vertexShader: PLANET_VERT, fragmentShader: PLANET_FRAG,
-      uniforms: { map: { value: tex }, sunDir: sunU, lights: { value: 1 }, rimColor: { value: new THREE.Color(0.5, 0.33, 0.24) }, gain: { value: 0.95 }, detail: { value: 1 } },
+      uniforms: { map: { value: tex }, sunDir: sunU, lights: { value: 1 }, rimColor: { value: new THREE.Color(0.5, 0.33, 0.24) }, gain: { value: 0.95 }, detail: { value: graphics.low ? 0 : 1 } },
     }))));
     this.planet.rotation.set(0.35, 0, 0.2);
 
@@ -270,7 +291,8 @@ export class Sky {
   }
 
   // Follow the eye; the halo shader needs the world-space centre each frame.
-  update(eye, t) {
+  update(eye, t, orbit = false) {
+    this.orbitLens.value = orbit;
     this.group.position.copy(eye);
     this.group.updateMatrixWorld();
     this.halo.material.uniforms.center.value.copy(this.planet.position).add(eye);

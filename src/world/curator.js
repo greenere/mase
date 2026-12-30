@@ -2,14 +2,15 @@
 // it from above and in front, and lays a real shadow under it. As you walk on it fades
 // out and finds the next one. One light, always present, so shaders never recompile.
 import * as THREE from 'three';
+import { graphics } from './quality.js';
 
 export class CuratorLight {
   constructor(scene, renderer) {
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = !graphics.low;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     const s = new THREE.SpotLight(0xfff0dc, 0, 8, 0.36, 0.85, 1.3);
     s.castShadow = true;
-    s.shadow.mapSize.set(1024, 1024);
+    s.shadow.mapSize.setScalar(graphics.mobile ? 512 : 1024);
     s.shadow.bias = -0.0005;
     s.shadow.normalBias = 0.025;
     s.shadow.camera.near = 0.5;
@@ -66,7 +67,9 @@ export class CuratorLight {
     }
     const e = this.level * this.level * (3 - 2 * this.level);
     this.light.intensity = this.peak * e;
-    this.light.visible = e > 0.002;
+    // Removing a light makes WebGL compile another variant of every lit
+    // material. Keep the light count stable and skip only the unused shadow pass.
+    this.light.shadow.autoUpdate = e > .002 || !this.light.shadow.map;
   }
 
   aim(ex, eye) {

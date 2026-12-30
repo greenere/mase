@@ -7,10 +7,11 @@
 // adds no geometry and no draw calls, never flickers, and also works in VR (where there is
 // no post-processing). Walls are shaded by height instead: see wallShade().
 import * as THREE from 'three';
+import { graphics } from './quality.js';
 import { M } from './materials.js';
 import { reflectiveFloor } from './reflect.js';
 
-const X0 = -46, Z0 = -46, W = 92, D = 98, PX = 12; // 12 texels a metre
+const X0 = -46, Z0 = -46, W = 92, D = 98, PX = graphics.mobile ? 6 : 12; // texels per metre
 const cw = W * PX, ch = D * PX;
 const px = (x) => (x - X0) * PX;
 const pz = (z) => (z - Z0) * PX;
@@ -134,7 +135,7 @@ export function bakeStation(museum) {
     m.emissiveMap = floorLight;
     m.emissiveIntensity = m === M.deck ? .22 : .17;
     m.needsUpdate = true;
-    reflectiveFloor(m, m === M.deck ? .22 : .12, 2.5); // satin: a soft sheen, not a mirror
+    if (!graphics.mobile) reflectiveFloor(m, m === M.deck ? .22 : .12, 2.5); // satin: a soft sheen, not a mirror
   }
   for (const m of [M.ceilingLit, M.ceilingDarkLit]) {
     m.emissive = new THREE.Color(1, 1, 1);

@@ -50,6 +50,7 @@
         <div id="loading" class="loading" role="status">
           <div class="bar"><span id="loadbar"></span></div>
           <p id="loadmsg">Docking with the archive…</p>
+          <a class="retry" id="light-start" href="?quality=low" hidden>Try lighter graphics</a>
         </div>
         <div id="start-actions" class="actions hidden">
           <button id="enter" class="primary"><span>Enter museum</span></button>
@@ -209,6 +210,14 @@
     </nav>
   </aside>
 
-  <script type="module" src="src/main.js"></script>
+  <section id="launch-error" class="overlay" role="alert" hidden>
+    <div>
+      <span class="kicker">{} MASE</span>
+      <h2>Could not open the museum</h2>
+      <p>Try lighter graphics. If the problem continues, check your connection and WebGL 2 support.</p>
+      <a class="retry" href="?quality=low">Try lighter graphics</a>
+    </div>
+  </section>
+  <script type="module" src="src/start.js"></script>
 </body>
 </html>

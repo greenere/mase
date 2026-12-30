@@ -481,7 +481,7 @@ export function ticket(h) {
   const sea=neon('#81ffdb',1.22), sun=neon('#ffbf86',1.18);
   // The printer reconstructs the donated ticket in two layers of light.
   // It never receives the private text from the browser's ticket preview.
-  const paper=canvasTexture(1080,690,c=>printTicket(c.canvas,2,''));
+  const paper=canvasTexture(1080,690,c=>printTicket(c.canvas,2,''),{ live: true });
   const pass=put(o,new THREE.Group(),0,1.72,0);
   const face=new THREE.MeshBasicMaterial({map:paper,alphaTest:.5,side:THREE.DoubleSide});
   put(pass,plane(1.58,1.01,face),0,0,.052);

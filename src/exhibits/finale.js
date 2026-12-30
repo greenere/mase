@@ -80,7 +80,7 @@ function lastLine(hall) {
   put(o, cyl(0.62, 0.7, 1.0, M.marbleBlack, 48), 0, 0.5, 0);
   put(o, cyl(0.64, 0.64, 0.02, M.brass, 48), 0, 1.01, 0);
   put(o, cyl(0.72, 0.72, 0.012, glow(0xf0d9a8, 2.2), 48), 0, 0.012, 0);
-  const tex = canvasTexture(1600, 1000, () => {});
+  const tex = canvasTexture(1600, 1000, () => {}, { live: true });
   const alu = new THREE.MeshStandardMaterial({ color: 0x8f9298, roughness: 0.3, metalness: 0.8 });
   const L = new THREE.Group();
   put(L, rbox(0.36, 0.014, 0.25, 0.006, alu), 0, 0.007, 0);

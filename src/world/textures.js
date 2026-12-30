@@ -1,6 +1,7 @@
 // Canvas-based texture helpers. Every surface with writing on it in the museum
 // (placards, screens, tablets, book spines) is painted here at runtime.
 import * as THREE from 'three';
+import { graphics } from './quality.js';
 import { t, tr, record, onLanguage } from '../i18n/locale.js';
 
 export const FONT = {
@@ -18,11 +19,31 @@ export const FONT = {
 let maxAniso = 8;
 export function setMaxAnisotropy(n) { maxAniso = Math.min(8, n); }
 
+// Store a drawing recipe only when it can be used for an inspection close-up.
+// Work in the original layout coordinates, even on a much smaller backing store.
+const drawings = new WeakMap();
+
+function paint(canvas, draw, w, h) {
+  const g = canvas.getContext('2d');
+  if (!g) return false;
+  g.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+  draw(g, w, h);
+  return true;
+}
+
 export function canvasTexture(w, h, draw, opts = {}) {
   const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const g = c.getContext('2d');
-  draw(g, w, h);
+  // A few displays are repainted directly in pixels by their exhibit.
+  const scale = opts.scale ?? (opts.live || w * h <= 128 * 128 ? 1 : graphics.textureScale);
+  c.width = Math.max(1, Math.round(w * scale));
+  c.height = Math.max(1, Math.round(h * scale));
+  if (!paint(c, draw, w, h)) {
+    // An inspection upgrade is optional. Keep the walkthrough map if the
+    // browser cannot spare another canvas.
+    c.width = c.height = 0;
+    if (opts.scale) return null;
+    throw new Error('No canvas memory available for museum textures');
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = opts.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace;
   t.anisotropy = maxAniso;
@@ -31,7 +52,16 @@ export function canvasTexture(w, h, draw, opts = {}) {
     t.repeat.set(opts.repeat[0], opts.repeat[1]);
   }
   if (opts.nearest) { t.magFilter = THREE.NearestFilter; }
+  if (opts.localized) {
+    const unsubscribe = onLanguage(() => {
+      c.width = c.width; // Clear pixels and the old drawing transform.
+      paint(c, draw, w, h);
+      t.needsUpdate = true;
+    });
+    t.addEventListener('dispose', unsubscribe);
+  }
   t.userData.canvas = c;
+  if (scale < 1 && !opts.scale) drawings.set(t, { w, h, draw, opts });
   return t;
 }
 
@@ -61,18 +91,44 @@ export function normalMapFrom(tex, strength = 2.5) {
   return t;
 }
 
-// Only museum signage changes language. Reuse the canvas and GPU texture so
-// switching languages doesn't rebuild the scene or change exhibit state.
+// Only museum signage changes language. Period documents stay in their source language.
 export function localizedTexture(w, h, draw) {
-  const texture = canvasTexture(w, h, draw);
-  const canvas = texture.userData.canvas;
-  const unsubscribe = onLanguage(() => {
-    canvas.width = w; // Clear pixels and restore the drawing state.
-    draw(canvas.getContext('2d'), w, h);
-    texture.needsUpdate = true;
+  return canvasTexture(w, h, draw, { localized: true });
+}
+
+// On mobile, spend a bounded amount of extra memory on the object being read.
+// Keep its small maps intact so the walkthrough never needs to rebuild them.
+export function detailTextures(root) {
+  if (!graphics.mobile) return;
+  const slots = [], maps = new Map();
+  let pixels = 0;
+  root.traverse(obj => {
+    if (!obj.material) return;
+    for (const mat of Array.isArray(obj.material) ? obj.material : [obj.material]) {
+      for (const key of ['map', 'emissiveMap']) {
+        const original = mat[key], recipe = drawings.get(original);
+        if (!recipe) continue;
+        slots.push({ mat, key, original });
+        if (maps.has(original)) continue;
+        maps.set(original, recipe);
+        pixels += recipe.w * recipe.h;
+      }
+    }
   });
-  texture.addEventListener('dispose', unsubscribe);
-  return texture;
+  const scale = Math.min(1, Math.sqrt(graphics.detailPixels / pixels));
+  if (!pixels || scale <= graphics.textureScale) return;
+  for (const [original, { w, h, draw, opts }] of maps) {
+    maps.set(original, canvasTexture(w, h, draw, { ...opts, scale }));
+  }
+  for (const { mat, key, original } of slots) mat[key] = maps.get(original) ?? original;
+  return () => {
+    for (const { mat, key, original } of slots) mat[key] = original;
+    for (const tex of maps.values()) {
+      if (!tex) continue;
+      tex.dispose();
+      tex.image.width = tex.image.height = 0;
+    }
+  };
 }
 
 // Split text into lines that fit maxW, respecting explicit newlines.

@@ -8,6 +8,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';
 import { FinishShader, createBloom, Dust } from './world/finish.js';
+import { graphics, density } from './world/quality.js';
 import { stationEnvironment } from './world/environment.js';
 import { FloorReflections } from './world/reflect.js';
 import { CuratorLight } from './world/curator.js';
@@ -36,13 +37,13 @@ const isTouch = matchMedia('(hover: none)').matches && 'ontouchstart' in window;
 // ---- renderer & scene -------------------------------------------------------------
 setupLanguage();
 const canvas = $('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-// Render at the display's full sharpness, within a budget of about seven million pixels.
-// Browser zoom changes devicePixelRatio, so it is read again on every resize.
-// Dynamic resolution scales that down when frames run slow (see adaptResolution).
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !graphics.mobile, powerPreference: graphics.mobile ? 'default' : 'high-performance' });
+// Keep framebuffers within budget, including when a phone rotates or opens the camera.
+const hdr = !graphics.low && (renderer.extensions.has('EXT_color_buffer_float') ||
+  renderer.extensions.has('EXT_color_buffer_half_float'));
 let state = 'loading';
 const DYN = { scale: 1, ceiling: 1, sum: 0, n: 0, good: 0 };
-const pixelRatio = () => (state === 'panel' || state === 'photo' ? 1 : DYN.scale) * Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(7.5e6 / (window.innerWidth * window.innerHeight)));
+const pixelRatio = () => (state === 'panel' || state === 'photo' ? 1 : DYN.scale) * density(graphics, innerWidth, innerHeight, devicePixelRatio);
 renderer.setPixelRatio(pixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -56,7 +57,9 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 
 // reflections: the station's own lit interior (environment.js); ?env=room for the old studio
-if (params.get('env') === 'room') {
+if (!hdr) {
+  scene.environment = null;
+} else if (params.get('env') === 'room') {
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.38;
 } else {
@@ -69,8 +72,8 @@ const sun = new THREE.DirectionalLight(0xffefda, 1.15);
 sun.position.set(62, 120, 36);
 // One static sunlight map for the exterior. Only the moving curator lamp
 // needs to redraw the exhibits' shadows on subsequent frames.
-sun.castShadow = true;
-sun.shadow.mapSize.set(2048,2048);
+sun.castShadow = !graphics.low;
+sun.shadow.mapSize.setScalar(graphics.mobile ? 1024 : 2048);
 Object.assign(sun.shadow.camera,{left:-72,right:72,top:52,bottom:-52,near:42,far:240});
 sun.shadow.camera.updateProjectionMatrix();
 sun.shadow.normalBias = .047;
@@ -89,12 +92,12 @@ scene.add(sky.group);
 // bloom, tone mapping, edge smoothing, then the camera finish. The HDR targets are not
 // multisampled: the composer gives every pass one, and resolving them all costs more than
 // the rest of the frame. FXAA smooths edges instead, below Retina density only.
-const useBloom = params.get('bloom') !== '0';
+const useBloom = hdr && params.get('bloom') !== '0';
 let composer = null, finish = null, fxaa = null;
 if (useBloom) {
-  const pr = renderer.getPixelRatio();
-  const rt = new THREE.WebGLRenderTarget(window.innerWidth * pr, window.innerHeight * pr, { type: THREE.HalfFloatType });
-  composer = new EffectComposer(renderer, rt);
+  // The composer allocates half-float buffers at the renderer's pixel ratio.
+  // Supplying a physical-pixel size here would apply Retina scaling twice to bloom.
+  composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(createBloom(window.innerWidth, window.innerHeight));
   composer.addPass(new OutputPass());
@@ -108,7 +111,7 @@ if (useBloom) {
 
 // Polished decks mirror the light strips (flat screens only; ?refl=0 turns it off)
 const reflections = new FloorReflections(renderer, scene);
-reflections.enabled = params.get('refl') !== '0';
+reflections.enabled = hdr && !graphics.mobile && params.get('refl') !== '0';
 reflections.setSize(canvas.width, canvas.height);
 
 // A soft spotlight, with a real shadow, that fades up on the exhibit you approach
@@ -147,6 +150,10 @@ async function build() {
     await nextFrame();
     buildHall(halls[i], ctx);
   }
+  if (graphics.mobile) {
+    $('loadmsg').textContent = t('Lighting the galleries…', '正在点亮展厅…');
+    await nextFrame();
+  }
   museum.finalize();
   const collection = () => {
     $('collection').textContent = halls.filter(h => h.num).length + t(' halls', ' 座展厅');
@@ -157,8 +164,21 @@ async function build() {
   collection();
   onLanguage(collection);
   CuratorLight.prepare(museum);
-  // pre-compile shaders so the first steps don't stutter
-  renderer.compile(scene, camera);
+  // Compile for the actual render target. The screen and the HDR buffer
+  // use different colour spaces and would otherwise need two shader sets.
+  if (!graphics.mobile || renderer.extensions.has('KHR_parallel_shader_compile')) {
+    renderer.setRenderTarget(composer?.readBuffer ?? null);
+    try {
+      if (graphics.mobile) {
+        const lobby = halls.find(h => h.id === 'lobby');
+        await renderer.compileAsync(lobby.group, camera, scene);
+      } else {
+        renderer.compile(scene, camera);
+      }
+    } finally {
+      renderer.setRenderTarget(null);
+    }
+  }
 }
 
 // ---- inspection raycast -------------------------------------------------------------
@@ -598,7 +618,7 @@ function tick() {
 
   cullHalls(p, camera);
   player.eye(eye);
-  sky.update(eye, t);
+  sky.update(eye, t, !!photo.orbit);
   AURA.eye.value.copy(eye);
   dust.update(eye, t, camera, canvas.height);
   curator.update(dt, eye, museum, target);
@@ -662,7 +682,7 @@ function adaptResolution(frame) {
 }
 
 // ---- boot ---------------------------------------------------------------------------
-(async () => {
+export const ready = (async () => {
   wireInput();
   await nextFrame();
   await build();
@@ -685,5 +705,5 @@ function adaptResolution(frame) {
     input.enabled = true;
   }
   renderer.setAnimationLoop(tick);
-  window.__museum = { museum, player, renderer, scene, openPanel, findTarget };
+  window.__museum = { museum, player, renderer, scene, sky, openPanel, findTarget };
 })();

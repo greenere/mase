@@ -1,5 +1,9 @@
 // Reusable interface labels, keyed by their English source.
 export const words = {
+  "Try again": "重试",
+  "Try lighter graphics": "使用低画质重试",
+  "Could not open the museum": "无法打开博物馆",
+  "Try lighter graphics. If the problem continues, check your connection and WebGL 2 support.": "可以尝试降低画质。若仍无法进入，请检查网络连接和浏览器的 WebGL 2 支持。",
   "Museum of Ancient Software Engineering": "古代软件工程博物馆",
   "Visit settings and project": "参观设置与项目",
   "Controls": "操作指南",
