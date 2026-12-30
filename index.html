@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Museum of Ancient Software Engineering</title>
+  <meta name="author" content="Greenere" />
+  <meta name="description" content="A walkable 3D archaeological museum of how humans wrote software before the machines did." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="assets/mark.svg" />
+  <link rel="preload" href="assets/chakra-petch-latin-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" as="image" href="assets/arrival.jpg" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="map-icon" viewBox="0 0 24 24"><path d="M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17M16 5v17"/></symbol>
+    <symbol id="key-icon" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="2"/><path d="M5 9h.1M8.5 9h.1M12 9h.1M15.5 9h.1M19 9h.1M5 12h.1M8.5 12h.1M12 12h.1M15.5 12h.1M19 12h.1M8 15.5h8"/></symbol>
+    <symbol id="camera-icon" viewBox="0 0 24 24"><path d="M3 6.5h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4.5"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="on-only" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.6"/><ellipse cx="17" cy="15.5" rx="3" ry="2.6"/></symbol>
+  </svg>
+  <section id="intro" class="overlay">
+    <div class="poster">
+      <header>
+        <div class="brand"><span aria-hidden="true">{}</span>MASE</div>
+        <nav aria-label="Visit settings and project">
+          <button id="opt-mute"><svg><use href="#volume"/></svg><span>Sound on</span></button>
+          <button id="opt-music"><svg><use href="#note"/></svg><span>Music on</span></button>
+          <button id="help-open" aria-label="Controls"><svg aria-hidden="true"><use href="#key-icon"/></svg><span>Controls</span></button>
+          <a class="repo" href="https://github.com/greenere/ancientswe" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8v8m2 0c0-5 10-2 10-8"/><circle cx="6" cy="5" r="2.6"/><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/></svg>GitHub</a>
+        </nav>
+      </header>
+      <main>
+        <p class="kicker" id="epoch">Orbital archive &nbsp; / &nbsp; 2847 CE</p>
+        <h1>Museum of<br>Ancient Software<br><span>Engineering</span></h1>
+        <p class="lede">Explore the lost art of writing code by hand. Meet the machines who inherited the craft.</p>
+        <div id="loading" class="loading" role="status">
+          <div class="bar"><span id="loadbar"></span></div>
+          <p id="loadmsg">Docking with the archive…</p>
+        </div>
+        <div id="start-actions" class="actions hidden">
+          <button id="enter" class="primary"><span>Enter museum</span></button>
+          <button id="browse"><svg><use href="#map-icon"/></svg>Museum guide</button>
+          <span id="vr-slot"></span>
+        </div>
+      </main>
+      <footer>
+        <span class="orbit">High Mars orbit</span>
+        <span class="credit">Created by <a href="https://github.com/greenere" target="_blank" rel="noopener noreferrer" aria-label="Greenere on GitHub (opens in a new tab)">Greenere</a></span>
+        <span id="collection"></span>
+      </footer>
+    </div>
+  </section>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <button class="close" aria-label="Close controls">×</button>
+    <p class="kicker">Visitor information</p>
+    <h2 id="help-title">Controls</h2>
+    <dl class="bindings">
+      <dt>Walk</dt><dd><kbd>W A S D</kbd> or <kbd>↑ ↓</kbd></dd>
+      <dt>Look around</dt><dd>Mouse or <kbd>← →</kbd></dd>
+      <dt>Walk faster</dt><dd>Hold <kbd>Shift</kbd></dd>
+      <dt>Look up or down</dt><dd><kbd>Page Up</kbd> <kbd>Page Down</kbd></dd>
+      <dt>Examine or sit</dt><dd>Click or <kbd>E</kbd></dd>
+      <dt>Zoom in / out</dt><dd><kbd>+</kbd> <kbd>−</kbd></dd>
+      <dt>Pan when zoomed in</dt><dd>Drag or arrow keys</dd>
+      <dt>Reset view</dt><dd><kbd>0</kbd></dd>
+      <dt>Museum guide</dt><dd><kbd>M</kbd></dd>
+      <dt>Photo mode</dt><dd><kbd>P</kbd> then <kbd>Space</kbd></dd>
+      <dt>Mute / music</dt><dd><kbd>N</kbd> / <kbd>B</kbd></dd>
+      <dt>Pause or go back</dt><dd><kbd>Esc</kbd></dd>
+    </dl>
+    <p class="touch-only">Drag on the left to walk and on the right to look around. Aim the dot at an artifact and tap Examine. Zoom in with + and drag to see details. Tap the map to travel between halls or the camera to take a photo.</p>
+    <p>Select a chair or bench to sit down. Start walking to stand up.</p>
+    <p>The Glass Bridge faces the Atrium. Walk straight across to the Core or select the circular lift halfway over to visit Hall XI.</p>
+    <p class="vr-only">In VR, walk with the left stick, turn with the right and pull the trigger to examine.</p>
+    <label><input type="checkbox" id="motion"> Reduce motion</label>
+    <label><input type="checkbox" id="hide-map"> Hide minimap</label>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <button class="close" aria-label="Close guide">×</button>
+    <div class="guide-layout">
+      <section class="plan">
+        <p class="kicker">Station directory</p>
+        <h2 id="guide-title">Museum guide</h2>
+        <div id="deck-picker" role="group" aria-label="Choose a deck">
+          <button id="main-deck">Main deck</button>
+          <button id="upper-deck">Upper deck · XI</button>
+        </div>
+        <canvas id="floorplan" width="636" height="678" aria-label="Station floor plan"></canvas>
+        <p id="position"></p>
+      </section>
+      <section class="destinations">
+        <input type="search" id="search" placeholder="Search halls and artifacts" aria-label="Search halls and artifacts">
+        <div id="routes"></div>
+        <div id="locations"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+    <p id="walk-hint" hidden></p>
+    <div id="prompt" class="hidden"><kbd>E</kbd> <span id="prompt-text"></span></div>
+    <div id="hall-banner" class="hidden"><small id="hb-num"></small><strong id="hb-title"></strong><em id="hb-era"></em></div>
+    <button id="camera-open" aria-label="Photo mode (P)" title="Photo mode (P)"><svg><use href="#camera-icon"/></svg></button>
+    <button id="map-open" aria-label="Museum guide"><canvas id="minimap" width="212" height="226"></canvas><svg><use href="#map-icon"/></svg></button>
+    <div id="sound-ctl">
+      <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+      <button id="btn-mute" aria-label="Mute"><svg><use href="#volume"/></svg></button>
+      <button id="btn-music" aria-label="Music"><svg><use href="#note"/></svg></button>
+    </div>
+    <div id="hud-hint"><kbd>M</kbd> Guide <kbd>P</kbd> Photo <kbd>Esc</kbd> Pause <kbd>N</kbd> <span id="snd">Mute</span> <kbd>B</kbd> Music <span id="mus">on</span></div>
+    <button id="tap-examine" class="primary hidden">Examine</button>
+  </div>
+
+  <div id="ride" hidden>
+    <span id="ride-name" role="status"></span>
+    <button id="ride-skip">Skip ride</button>
+  </div>
+  <section id="photo" hidden aria-label="Photo mode">
+    <img id="photo-preview" hidden alt="Preview of your museum photo">
+    <div id="thirds" hidden></div>
+    <div class="photo-bar">
+      <span id="photo-name"></span>
+      <button id="photo-done">Done</button>
+    </div>
+    <div class="photo-tray">
+      <p id="photo-tip" role="status"></p>
+      <div id="photo-controls">
+        <button id="photo-grid" aria-pressed="false">Grid</button>
+        <label><input id="photo-zoom" type="range" aria-label="Photo zoom" min=".5" max="3" step=".05" value="1"><output id="magnification" for="photo-zoom"></output></label>
+        <button id="shutter" aria-label="Take photo (Space)" title="Take photo (Space)"><svg><use href="#camera-icon"/></svg></button>
+      </div>
+      <div id="photo-review" hidden>
+        <button id="retake">Retake</button>
+        <a id="save-photo" download>Save PNG</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Touch stick -->
+  <div id="stick"><div id="stick-knob"></div></div>
+
+  <!-- Curator's panel -->
+  <div id="lens" hidden>
+    <button id="out" aria-label="Zoom out">−</button>
+    <button id="reset" aria-label="Reset view">100%</button>
+    <button id="in" aria-label="Zoom in">+</button>
+    <button id="artifact-camera" aria-label="Photograph artifact (P)" title="Photograph artifact (P)"><svg><use href="#camera-icon"/></svg></button>
+  </div>
+  <aside id="panel" class="hidden" aria-labelledby="p-title">
+    <div class="panel-bar">
+      <button id="p-guide" title="Museum guide (M)" aria-label="Open museum guide"><svg><use href="#map-icon"/></svg><span id="p-hall"></span></button>
+      <button id="ring-return" hidden>Ring map</button>
+      <button id="panel-close" aria-label="Return to gallery" title="Return to gallery (Esc)">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div id="reading" tabindex="0" role="region" aria-labelledby="p-title">
+      <h2 id="p-title" tabindex="-1"></h2>
+      <p id="p-date"></p>
+      <div id="p-tour" hidden><strong class="micro"></strong><p></p></div>
+      <div id="p-switch" role="group" aria-label="Artifact view">
+        <button id="try" aria-controls="p-widget"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span></span></button>
+        <button id="story" aria-controls="p-record"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Curator’s notes</button>
+      </div>
+      <div id="p-widget"></div>
+      <section id="p-record">
+        <div id="p-body"></div>
+        <nav id="hall-contents" aria-label="In this hall" hidden>
+          <h3>In this hall</h3>
+          <ol></ol>
+        </nav>
+        <dl class="meta" id="p-meta">
+          <dt>Catalogue</dt><dd id="p-cat"></dd>
+          <dt>Provenance</dt><dd id="p-prov"></dd>
+        </dl>
+      </section>
+      <button id="continue-visit" hidden></button>
+    </div>
+    <nav id="neighbors" aria-label="Artifacts in this gallery">
+      <button id="prev"><small>Previous</small><strong></strong></button>
+      <span id="p-index"></span>
+      <button id="next"><small>Next</small><strong></strong></button>
+    </nav>
+  </aside>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
