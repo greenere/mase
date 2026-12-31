@@ -21,7 +21,7 @@ button, kbd { font-weight: 500; }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; background: none; border: none; cursor: pointer; padding: 0; min-height: 44px; }
 button:hover { color: var(--accent); }
 button:focus-visible, input:focus-visible, .poster a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-button svg, .repo svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 button.off { color: #a7aeb7; position: relative; }
 button.off svg { opacity: .65; }
 button.off::before { content: ""; position: absolute; width: 25px; height: 2px; background: currentColor; transform: rotate(48deg); }
@@ -148,7 +148,7 @@ footer {
   .poster::after { display: none; }
   .poster nav { gap: 6px; }
   .poster nav :is(button, .repo) { padding: 0 8px; min-width: 44px; font-size: 13px; }
-  #opt-mute span, #opt-music span, #help-open svg, .repo svg { display: none; }
+  #opt-mute span, #opt-music span, #help-open svg { display: none; }
   .poster nav button.off::before { left: 9px; }
   main { padding: min(41vh,80vw) 0 28px; }
   h1 { font-size: min(10.95vw,7.6vh); }
@@ -737,7 +737,7 @@ h1[lang="zh-CN"] { font-size: min(6.4vw, 11vh); font-weight: 600; line-height: 1
 }
 @media (max-width: 470px) {
   #help-open span { display: none; }
-  #help-open svg, .repo svg { display: block; }
+  #help-open svg { display: block; }
   .poster nav .repo { font-size: 0; gap: 0; }
 }
 @media (max-width: 400px) {
