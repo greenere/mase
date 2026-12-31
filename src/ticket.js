@@ -1,4 +1,4 @@
-import { t, tr } from './i18n/locale.js';
+import { labelById, t, tr } from './i18n/locale.js';
 import { stations, stamped, tally } from './shift.js';
 import { guestbook } from './guestbook.js';
 import { FONT, onLettering } from './world/textures.js';
@@ -30,12 +30,12 @@ export function printTicket(canvas, party, line) {
   text(t('HIGH MARS ORBIT  /  2847', '火星高轨道  /  2847'),1024,73,`500 32px ${FONT.display}`,'#fff9e5');
   c.textAlign='left';
   text(complete ? t('NIGHT SHIFT   /   COMPLETE', '夜班   /   已完成') : t('ORBITAL ARCHIVE   /   VISITOR', '轨道档案馆   /   访客'),56,183,`600 30px ${FONT.display}`,red);
-  text(tr('The Machine Ages'),52,266,`700 75px ${FONT.title}`);
+  text(labelById('the_machine_ages'),52,266,`700 75px ${FONT.title}`);
   text(t('Admit ', '入场人数  ')+(party===2?'02':'01')+'   /   '+tr(people[party]),56,330,`500 35px ${FONT.display}`);
   if (line) {
     text('“'+line+'”',56,427,`400 46px ${FONT.display}`,ink,962);
   } else {
-    text(tr('Museum of Ancient Software Engineering'),56,427,`400 37px ${FONT.display}`,ink);
+    text(labelById('museum_of_ancient_software_engineering'),56,427,`400 37px ${FONT.display}`,ink);
   }
   c.save(); c.translate(913,246); c.scale(.91,.91); c.rotate(-.42);
   c.fillStyle='#c76a43'; c.beginPath(); c.arc(0,0,72,0,2*Math.PI); c.fill();

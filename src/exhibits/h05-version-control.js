@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 import { resolveConflict } from './activities.js';
 // HALL V: The Branching Ages (version control)
 import * as THREE from 'three';
@@ -117,14 +118,7 @@ function commitGraph(hall) {
     },
     id: 'commit-graph', orbit: 'fixed', object: o, pos: [0, -7.25], collide: [7.0, 0.7],
     placard: { x: 3.9, z: 0.55 },
-    title: 'The Commit Graph', date: 'Sculpture after a repository history, c. 2016 CE',
-    provenance: 'Rendered in steel and resin from a real (anonymised) project',
-    short: 'Every sphere is a saved change. Lines of work split off as branches and flow back as merges. One never returned.',
-    long: [
-      'From the 1970s onward, engineers recorded every change to their code in <em>version control</em> systems. By the 2010s the dominant one was Git, written by Linus Torvalds in about two weeks in 2005 to manage the Linux kernel.',
-      'In Git, each saved change, a <em>commit</em>, points back to its parent, so a project\'s history forms a graph. Work proceeds on <em>branches</em>: here a blue main line, a green feature, a red emergency fix that jumped the queue. Branches end in <em>merges</em>, where two histories become one.',
-      'The orange branch, labelled DO-NOT-MERGE, was never merged. Archaeologists find such branches in almost every repository: experiments, abandoned rewrites, Friday-afternoon ideas. Many remained on servers for decades after their authors had moved on, preserved in perfect, purposeless detail.',
-    ],
+    ...english['commit-graph'],
   });
 }
 
@@ -151,14 +145,7 @@ function mergeConflict(hall) {
   hall.add({
     action: 'Resolve the conflict', widget: resolveConflict, merge: true,
     id: 'merge-conflict', object: o, pos: [-4.92, 0.43], rot: 1.3,
-    title: 'Merge Conflict', date: 'Inscribed tablet, c. 2012 CE',
-    provenance: 'Split in transit. The curators decline to choose a side.',
-    short: 'Two people changed the same line differently. The machine could not decide, so it carved both versions into the file and stopped.',
-    long: [
-      'When two branches changed the same line in different ways, the version control system could not merge them automatically. Instead it wrote both versions into the file, fenced by the infamous markers <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, and left a human to decide.',
-      'Resolving conflicts was tedious and occasionally dangerous: a careless resolution could silently delete a colleague\'s work. Teams developed customs to avoid them, from merging often to asking loudly across the office who was "in" a file.',
-      'Here, one engineer set a timeout of 30 seconds and another changed it to 60 "per Dave". Who Dave was, and why he wanted 60, is lost to history. The conflict markers themselves were occasionally committed by mistake, and survive in production code to this day.',
-    ],
+    ...english['merge-conflict'],
   });
 }
 
@@ -186,14 +173,7 @@ function finalFolder(hall) {
   }
   hall.add({
     id: 'final-folder', object: o, pos: [6.93, -6.17], rot: -1.06,
-    title: 'report_FINAL_v2.doc', date: 'Manual version control, all eras',
-    provenance: 'Office filing system, reconstructed',
-    short: 'Before version control, and long after it among non-engineers, versions were tracked by renaming the file.',
-    long: [
-      'The natural human method of version control was to copy the file and change its name. <code>report.doc</code> became <code>report_v2.doc</code>, then <code>report_FINAL.doc</code>, then, inevitably, <code>report_FINAL_v2.doc</code>.',
-      'The naming scheme had no rules and therefore no end. Archaeologists have catalogued folders containing over forty "final" versions of a single document, the last one rarely the one actually used.',
-      'Software engineers mocked this habit, and then went home and did exactly the same thing with their tax returns.',
-    ],
+    ...english['final-folder'],
   });
 }
 
@@ -215,14 +195,7 @@ function forcePush(hall) {
   put(o, plane(0.5, 0.0625, new THREE.MeshStandardMaterial({ map: t, roughness: 0.5 })), 0, 0.82, 0.355);
   hall.add({
     id: 'force-push', object: o, pos: [4.8, 0.55], rot: -1.3,
-    title: 'git push --force', date: 'Command, 2005 – 2031 CE',
-    provenance: 'Button installed by the museum. It is not connected. We checked twice.',
-    short: 'The command that overwrote the shared history with your own. Used correctly, harmless. Used on Friday afternoon, legendary.',
-    long: [
-      'Ordinarily Git refused to let you upload changes that would overwrite what colleagues had already shared. The <code>--force</code> flag removed that protection: the server\'s history was replaced with yours, and anything your teammates had pushed in the meantime vanished from the branch.',
-      'Teams protected their main branches against it with server rules. Folklore records countless incidents anyway, typically followed by a long night of digging lost commits out of someone\'s laptop.',
-      'Cautious engineers used <code>--force-with-lease</code>, which refused to overwrite work they had not seen. Few could remember the spelling.',
-    ],
+    ...english['force-push'],
   });
 }
 
@@ -237,14 +210,7 @@ function commitMessages(hall) {
   hall.add({
     id: 'commit-log', object: o, pos: [-7.84, -3.0], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 1.55, y: 1.4, z: 0.03 },
-    title: 'The Commit Log', date: 'Messages recovered from public repositories, 2005 – 2031 CE',
-    provenance: 'Twenty messages, each attested thousands of times',
-    short: 'Every saved change carried a short message explaining it. Many explained very little.',
-    long: [
-      'Each commit required a message describing the change. Guides of the period recommended a concise summary in the imperative mood: "Add retry to payment client". Practice diverged.',
-      'This stele reproduces twenty of the most frequent messages found in surviving repositories. Read top to bottom, they tell a story every engineer of the era would recognise: confidence, then doubt, then pleading, then reverting.',
-      'The commit log is among historians\' richest sources on the emotional life of ancient engineers. Researchers have measured a sharp rise in profanity after 23:00 and on Fridays.',
-    ],
+    ...english['commit-log'],
   });
 }
 
@@ -270,14 +236,7 @@ function padlock(hall) {
   put(L, tag, 0.2, 0.05, 0.08, 0, -0.3, 0.1);
   hall.add({
     id: 'lock', object: o, pos: [4.6, -4.55], rot: -0.87,
-    title: 'The Exclusive Lock', date: 'Pessimistic version control, 1972 – c. 2005 CE',
-    provenance: 'Recovered still locked. The key was never found.',
-    short: 'Older systems let only one person edit a file at a time. If they forgot to unlock it, everyone waited.',
-    long: [
-      'Early version control systems, from SCCS (1972) and RCS (1982) to several commercial products of the 1990s, often worked like a library: to edit a file you <em>checked it out</em>, and while it was out, nobody else could change it.',
-      'This avoided merge conflicts by avoiding collaboration. Its characteristic failure is recorded on the tag: a crucial file locked by an engineer who had then left for two weeks on holiday. Administrators were summoned to break locks; feuds followed.',
-      'Distributed systems such as Git abolished the lock. Everybody could change everything at once, and resolve the consequences later (see the tablet across the hall).',
-    ],
+    ...english['lock'],
   });
 }
 
@@ -307,14 +266,7 @@ function blame(hall) {
   hall.add({
     id: 'blame', object: o, pos: [7.84, -2.1], rot: -Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: -1.85, y: 1.4, z: 0.03 },
-    title: 'git blame', date: 'Line-by-line authorship, all eras',
-    provenance: 'Output reproduced from a typical investigation',
-    short: 'A command that showed who last changed every line. Engineers ran it to find the culprit, and usually found themselves.',
-    long: [
-      'Version control remembered who wrote every line. The command that displayed this was, with brutal honesty, called <code>blame</code>. When something broke, an engineer would run it on the offending line to see who had written it and when.',
-      'The bug here is a single missing character: <code>total = 0</code> assigns zero instead of comparing, so every order is charged nothing. The author, highlighted in red, is "you", two years earlier.',
-      'This was by far the most common outcome. An earlier system, Subversion, offered the same command under the gentler alias <code>praise</code>.',
-    ],
+    ...english['blame'],
   });
 }
 
@@ -347,14 +299,7 @@ function detachedHead(hall) {
   hall.add({
     id: 'detached-head', object: o, pos: [-4.85, -4.83], rot: 1.02, merge: true, keep: [head],
     placard: { left: true },
-    title: 'Detached HEAD', date: 'Marble, after a warning printed by git, 2005 – 2031 CE',
-    provenance: 'Commissioned for this hall. The head has never been reattached.',
-    short: '"You are in \'detached HEAD\' state." Engineers who saw this message were in no danger at all. Almost none of them believed that.',
-    long: [
-      'In the git version control system, <code>HEAD</code> pointed to the commit you were working on, normally the tip of a branch. Checking out an older commit directly lifted HEAD off every branch, and git announced it in a sentence that sounded like a medical emergency.',
-      'Nothing was broken. You could look around, experiment, even commit. But commits made there belonged to no branch, and once you switched away they drifted out of reach, to be quietly collected as garbage some weeks later.',
-      'The cure was a single command that created a branch where you stood. Engineers searched for it every time. The museum\'s bust shows the state faithfully: the head is intact, merely unattached, and could be restored by anyone who remembered how.',
-    ],
+    ...english['detached-head'],
     update(t) {
       head.position.y = 0.57 + Math.sin(t * 0.9) * 0.008;
       head.rotation.y = 0.3 + Math.sin(t * 0.27) * 0.12;
@@ -404,13 +349,6 @@ function stash(hall) {
   for (const [x, z, a] of [[-0.2, 0.06, 0.3], [0.12, -0.05, -0.5]]) put(o, box(0.13, 0.002, 0.076, M.paper), x, legH + H + 0.036, z, 0, a, 0);
   hall.add({
     id: 'stash', object: o, pos: [-6.4, -6.97], rot: 0.67,
-    title: 'The Stash', date: 'Drawers of set-aside work, after git stash, 2007 – 2031 CE',
-    provenance: 'Twenty-four drawers. Three were found open.',
-    short: 'When interrupted, engineers swept their unfinished changes into a hidden drawer, to deal with later. Later rarely came.',
-    long: [
-      'Halfway through a change, an engineer would be asked to fix something urgent elsewhere. Rather than commit half-finished work, they could run <code>git stash</code>, which tucked every uncommitted change out of sight and left a clean desk.',
-      'Stashes were numbered, newest first: <code>stash@{0}</code>, <code>stash@{1}</code>, and so on. Getting one back was easy. Remembering what was in <code>stash@{17}</code>, and why, was not. Excavated machines routinely hold dozens, labelled only "WIP on main".',
-      'Archivists treasure them: an archive of good intentions, each preserved at the exact moment its author was called away.',
-    ],
+    ...english['stash'],
   });
 }

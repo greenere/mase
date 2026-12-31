@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 import { flakyTest as flakyTestActivity } from './activities.js';
 // HALL VI: The Trials (testing, builds and code review)
 import * as THREE from 'three';
@@ -57,14 +58,7 @@ function lgtm(hall) {
   hall.add({
     id: 'lgtm', object: group, pos: [-4.6, -5.17], rot: 1.02,
     placard: { left: true },
-    title: 'LGTM', date: 'Code review approval, c. 2008 – 2031 CE',
-    provenance: 'Stamp and pull request #4812',
-    short: '"Looks good to me." The most common verdict of code review, often applied to changes too large for anyone to read.',
-    long: [
-      'In the code review ritual, no change entered the main codebase until a colleague had read it and approved. Approval was usually written as four letters: <em>LGTM</em>, "looks good to me".',
-      'The custom had a well-known paradox. A ten-line change received forty comments. A ten-thousand-line change, like the one under the stamp, received "LGTM" within minutes, because nobody could hold it in their head and everybody had their own work to do.',
-      'Reviews nonetheless caught real bugs, spread knowledge through teams, and taught juniors the house style. They also slowed everything down, which is why engineers argued about them as fiercely as about tabs.',
-    ],
+    ...english['lgtm'],
   });
 }
 
@@ -93,14 +87,7 @@ function pyramid(hall) {
   o.add(checks);
   hall.add({
     id: 'test-pyramid', object: o, pos: [4.8, -5.01], rot: -0.93,
-    title: 'The Test Pyramid', date: 'Testing doctrine, popularised c. 2009 CE',
-    provenance: 'Model built to the canonical proportions',
-    short: 'Many small, fast tests at the bottom; a few slow, whole-system tests at the top. Most real projects were shaped like an ice cream cone.',
-    long: [
-      'Engineers wrote programs to test their programs. A <em>unit test</em> checked one small piece in isolation and ran in milliseconds; an <em>integration test</em> checked pieces working together; an <em>end-to-end test</em> drove the whole system as a user would, slowly and fragilely.',
-      'The pyramid was the recommended shape for a test suite: thousands of unit tests forming a broad base, fewer integration tests, and only a handful at the expensive tip. In practice many teams had the inverse, an "ice cream cone" of manual and end-to-end tests that took hours to run and failed for reasons unrelated to the code.',
-      'A dedicated school, <em>test-driven development</em>, held that the test should be written before the code. Its adherents were numerous in conference talks and scarce in excavated repositories.',
-    ],
+    ...english['test-pyramid'],
   });
 }
 
@@ -123,14 +110,7 @@ function lavaLamps(hall) {
   }
   hall.add({
     id: 'lava-lamps', object: o, pos: [-4.85, 0.41], rot: 1.3,
-    title: 'Build Status Lamps', date: 'Continuous integration indicators, c. 2004 CE',
-    provenance: 'Recovered from a team area, still plugged in',
-    short: 'A green lamp when the automated build passed, a red one when someone had broken it. The red lamp took a while to heat up, which gave you a few minutes to fix it.',
-    long: [
-      'In <em>continuous integration</em>, a server rebuilt and retested the entire codebase every time anyone changed it. If the build failed, the change that broke it was obvious, and so was its author.',
-      'Teams made the build status visible to everyone. Some used traffic lights, dashboards or sirens; a celebrated early practice used a pair of lava lamps, green for passing and red for broken. Because lava lamps take several minutes to warm up, the engineer responsible had a short grace period to fix things before the red wax began, publicly, to rise.',
-      'The principle, "don\'t break the build", became one of the profession\'s strongest taboos. The museum\'s lamps alternate. Neither the curators nor the lamps know why.',
-    ],
+    ...english['lava-lamps'],
     update(t, dt) {
       const red = Math.sin(t * 0.25) > 0.4;
       lamps.forEach((L, i) => {
@@ -158,14 +138,7 @@ function flakyTest(hall) {
   hall.add({
     action: 'Run the test', widget: flakyTestActivity,
     id: 'flaky', object: group, pos: [4.85, 0.41], rot: -1.3,
-    title: 'The Flaky Test', date: 'Specimen, c. 2018 CE',
-    provenance: 'It passed when we catalogued it. Then it failed.',
-    short: 'A test that sometimes passes and sometimes fails, without any change to the code. Watch it for a while.',
-    long: [
-      'A <em>flaky</em> test gave different results on different runs: green, then red, then green, with nothing changed. The causes were timing, ordering, shared state, the network, the clock, or forces unknown.',
-      'Flaky tests were corrosive. Once engineers learned a red result might be meaningless, they began to ignore red results, including the real ones. The standard remedy was to run the test again, a ritual so common that build systems offered an automatic "retry" button.',
-      'Large organisations maintained quarantines for flaky tests, where they were kept, unrun, for years.',
-    ],
+    ...english['flaky'],
     update(t) {
       if (this.result == null && t < next) return;
       next = t + 0.6 + Math.random() * 2.2;
@@ -210,14 +183,7 @@ function reviewWall(hall) {
   hall.add({
     id: 'review-wall', object: o, pos: [0, -8.84], wall: true, collide: false,
     placard: { wall: true, x: 3.35, y: 1.0, z: 0.03 },
-    title: 'Marginalia', date: 'Code review comments, c. 2008 – 2031 CE',
-    provenance: 'Twelve comments; each attested hundreds of thousands of times',
-    short: 'The comments reviewers left on proposed changes. Some saved projects. Some started feuds.',
-    long: [
-      'Reviews took place on web pages where colleagues could attach comments to individual lines of a proposed change. Over decades a distinct dialect emerged. "nit:" marked an objection too trivial to block approval, though engineers argued about nits for hours. "Let\'s discuss offline" meant the disagreement had become personal.',
-      '"Will fix in a follow-up" is the most frequently broken promise in the archive. The follow-ups were tracked in tickets, which were tracked in backlogs, which are displayed in Hall VII.',
-      'NOTE: Linguists have identified at least nine distinct meanings of "+1", ranging from enthusiastic support to "I have not read this."',
-    ],
+    ...english['review-wall'],
   });
 }
 
@@ -247,14 +213,7 @@ function diff(hall) {
   hall.add({
     id: 'diff', object: o, pos: [-7.84, -3.0], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 1.85, y: 1.4, z: 0.03 },
-    title: 'The Diff', date: 'Unified diff format, 1990 CE onward',
-    provenance: 'A one-character fix, enlarged',
-    short: 'Changes were read as red and green lines: what was removed, what was added. This one adds a single "=".',
-    long: [
-      'Engineers rarely read whole programs. They read <em>diffs</em>: the lines removed, in red with a minus sign, and the lines added, in green with a plus. The <code>diff</code> program dates to 1974; the unified format shown here to 1990.',
-      'This change fixes an <em>off-by-one error</em>, the most common species of bug. The code meant "eighteen or older" but said "older than eighteen", so everyone on their eighteenth birthday was wrongly turned away.',
-      'A one-character change like this could take a day to find and a minute to fix. In review it would receive "LGTM" in seconds, and deservedly.',
-    ],
+    ...english['diff'],
   });
 }
 
@@ -290,14 +249,7 @@ function coverage(hall) {
   hall.add({
     id: 'coverage', object: o, pos: [7.84, -3.0], rot: -Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: -0.85, y: 1.3, z: 0.03 },
-    title: 'Coverage Gauge', date: 'Test coverage metric, c. 1990 – 2031 CE',
-    provenance: 'The needle stops at exactly the required threshold',
-    short: 'The share of code lines that tests had touched. Many teams required 80 percent. The needle tends to stop there.',
-    long: [
-      'Tools measured <em>code coverage</em>: the percentage of lines executed at least once while the tests ran. Managers liked it because it was a number. Many organisations set a mandatory threshold, commonly 80 percent, below which changes could not be merged.',
-      'Engineers learned that coverage measured whether code had been run, not whether it had been checked. Tests could execute every line and assert nothing. As Goodhart\'s law has it: when a measure becomes a target, it ceases to be a good measure.',
-      'The museum\'s gauge has been calibrated to oscillate around the threshold, for authenticity.',
-    ],
+    ...english['coverage'],
     update(t) {
       const v = 0.8 + Math.sin(t * 0.7) * 0.03 + Math.sin(t * 2.3) * 0.01;
       needle.rotation.z = -(Math.PI * 0.75 + v * Math.PI * 1.5) + Math.PI / 2 + Math.PI;
@@ -348,14 +300,7 @@ function suite(hall) {
   const gridTop = cy + PH / 2 - (gridH - gh) / 2 / TH * PH, gridSpan = gh / TH * PH;
   hall.add({
     id: 'suite', orbit: 'full', object: o, pos: [0, -2.82], collide: { radius: 1.2 }, field: false, merge: true, keep: [live],
-    title: 'The Suite', date: 'Monument to an automated test suite, c. 2019 CE',
-    provenance: `Built from a recovered test run: ${n.toLocaleString('en-US')} tests, one failure`,
-    short: 'Every light is one automated test. All of them pass but one, and the one is all anyone will talk about.',
-    long: [
-      'By the 2010s a mature codebase carried thousands of automated tests, each a small program checking that some other part still behaved. Together they were the <em>test suite</em>, and it ran on every proposed change, often for longer than the change had taken to write.',
-      'A single failure blocked the change. Engineers learned to scan a wall of green for one red mark, and then to ask the essential question of their age: is it my fault, or is it flaky? (See the specimen in this hall.)',
-      'The curators rebuilt this monument from a recovered log. The failing test was named <code>test_handles_empty_input</code>. The records show that it was later marked to be skipped "temporarily". It was never switched back on.',
-    ],
+    ...english['suite'],
     update(t) {
       const k = 0.65 + 0.35 * Math.sin(t * 3.1);
       redMat.color.setRGB(2.6 * k, 0.28 * k, 0.2 * k);
@@ -395,14 +340,7 @@ function tdd(hall) {
   const bead = put(ring, sph(0.03, glow(0xffffff, 2.2), 16, 12), 0, R, 0.05);
   hall.add({
     id: 'tdd', object: o, pos: [-6.25, -6.95], rot: 0.55, merge: true, keep: [bead],
-    title: 'Red, Green, Refactor', date: 'Test-driven development, after Kent Beck, 2002 CE',
-    provenance: 'Kinetic sculpture. The light goes round at the pace its devotees recommended.',
-    short: 'Write a test that fails. Make it pass. Tidy up. Repeat. The cycle of test-driven development, turning forever.',
-    long: [
-      '<em>Test-driven development</em>, set out by Kent Beck in a book of 2002, reversed the usual order of work. First you wrote a test for behaviour that did not exist yet and watched it fail: red. Then you wrote just enough code to make it pass: green. Then you cleaned up the code while the test kept you honest: refactor.',
-      'Its practitioners described the rhythm as calming, a loop measured in minutes. Its critics said it produced code shaped to its tests rather than to its users. Both camps wrote books about it, and both books had tests.',
-      'Surveys of the period suggest that far more engineers believed in test-driven development than practised it. The curators note that the same was true of flossing.',
-    ],
+    ...english['tdd'],
     update(t) {
       const a = Math.PI / 2 + t * 0.9;
       bead.position.set(Math.cos(a) * R, Math.sin(a) * R, 0.05);
@@ -436,14 +374,7 @@ function hourglass(hall) {
   put(o, plane(0.5, 0.047, new THREE.MeshBasicMaterial({ map: plate })), 0, 0.6, 0.3115);
   hall.add({
     id: 'long-build', object: o, pos: [6.5, -7.02], rot: -0.61, merge: true, keep: [sand],
-    title: 'The Long Build', date: 'Hourglass, after the wait for a compiler, all eras',
-    provenance: 'Calibrated to one full rebuild of a large C++ project',
-    short: 'Before a change could be tried, the program had to be built. For large programs that took minutes or hours, and engineers learned to fill the time.',
-    long: [
-      'Source code had to be compiled into a runnable program before it could be tested. For a small project this took seconds. For a large one, a web browser, an operating system or a game engine, a full build could take hours, and a whole team waited on it.',
-      'Engineers became connoisseurs of the wait: coffee, a walk, a colleague\'s code to review, or simply announcing "it\'s compiling" to anyone who asked what they were doing.',
-      'Much of the period\'s tooling, from incremental builds to shared build caches to remote farms of build machines, existed to shorten this hourglass. Codebases grew to fill whatever it saved.',
-    ],
+    ...english['long-build'],
     update(t) {
       const f = (t % 120) / 120;
       const su = Math.cbrt(1 - f) * 0.97 + 0.03, sl = 0.25 + 0.75 * Math.cbrt(f);

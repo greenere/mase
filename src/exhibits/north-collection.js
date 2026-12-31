@@ -473,15 +473,15 @@ function cost(h) {
 const room={cz:-42,level:UPPER,wing:true,custom:true,ceilingH:8};
 export const northHalls=[
   {
-    ...room, id:'web', num:12, cx:2, accent:'#82caff', musicZone:'glass',
+    ...room, id:'web', num:12, cx:2, accent:'#82caff', musicZone:'web',
     title:'The Lost Internet', short:'Internet', era:'1990 – 2023 CE',
-    subtitle:'Recover a page in a city slowly going dark.',
+    subtitle:'Language and memory · A city slowly going dark.',
     entry:[0,8.4,0], builder:{build:internet},
   },
   {
-    ...room, id:'workers', num:13, cx:-24, accent:'#ffbf80', musicZone:'oracles',
+    ...room, id:'workers', num:13, cx:-24, accent:'#ffbf80', musicZone:'workers',
     title:'The Invisible Workers', short:'Workers', era:'20th – 21st century CE',
-    subtitle:'The hands behind the calculations, wires and labels.',
+    subtitle:'Judgement and labour · The hands behind the machines.',
     entry:[8.4,0,pi/2], builder:{build:workers},
   },
   {
@@ -491,3 +491,78 @@ export const northHalls=[
     entry:[-8.4,0,-pi/2], builder:{build:cost},
   },
 ];
+
+// Append acquisitions after the room's original sequence to preserve accessions.
+export function archive(h) {
+  if (h.id==='web') {
+    mount(h,'cookies',-4.6,7.74,pi,g=>{
+      dais(g,.74,h.accent);
+      for(let i=0;i<14;i++) {
+        put(g,box(1.1,.67,.028,i%2?M.putty:M.steel),-.22+i*.034,2.12-i*.058,-.42+i*.052);
+        put(g,box(1.1,.039,.03,M.blue),-.22+i*.034,2.42-i*.058,-.42+i*.052);
+      }
+      display(g,.22,1.35,.276,1,.48,lines('#122848','#fff',()=>[t('Your privacy','您的隐私'),t('ACCEPT ALL','全部接受'),'01 / 14']));
+    });
+    mount(h,'unsubscribe',4.6,7.74,pi,g=>{
+      workbench(g,1.5);
+      for(let i=0;i<29;i++) {
+        const y=1.02+i*.028;
+        put(g,box(.78,.025,.36,M.paper),Math.cos(i)*.06,y,0,0,i*.32);
+      }
+      put(g,box(.92,.49,.04,M.beige),0,2.15,0);
+      for (const x of [-.45,.45]) limb(g,[x,2.38,.024],[0,2.1,.024],.01,M.copper);
+      display(g,0,2.02,.023,.74,.13,lines('#f6ecd8','#393131',()=>[t('Unsubscribe','退订')]));
+    });
+  }
+  if (h.id==='workers') {
+    mount(h,'xz',7.74,-4.65,-pi/2,g=>{
+      workbench(g,1.84);
+      for(const [i,x] of [-.42,.42].entries()) {
+        put(g,box(.74,.81,.74,M.wood),x,1.41,0);
+        put(g,box(.155,.84,.755,M.copper),x,1.41,0);
+        put(g,box(.77,.14,.77,M.brass),x,1.49,0);
+        display(g,x,1.42,.39,.63,.31,lines('#ede2c1','#382315',()=>['XZ   5.6.'+i]));
+        put(g,torus(.115,.016,M.brass),x,1.9,.19);
+      }
+    });
+    mount(h,'alt-text',7.74,4.65,-pi/2,g=>{
+      dais(g,.82,h.accent);
+      for(const x of [-.52,0,.52]) {
+        put(g,cyl(.026,.04,.73,M.brass),x,1.22);
+        put(g,rbox(.48,.45,.14,.04,M.frame),x,1.67);
+        put(g,box(.33,.2,.04,M.paper),x,1.67,.085);
+        put(g,box(.12,.055,.04,M.paper),x,1.79,.085);
+        put(g,cyl(.077,.077,.035,M.frame),x,1.67,.12,pi/2);
+        put(g,torus(.065,.007,neon(h.accent,1.3)),x,1.67,.14);
+      }
+    });
+  }
+  if (h.id==='machines') mount(h,'password',-3.75,2.55,2.12,(g,s,keep)=>{
+    dais(g,.69,h.accent);
+    put(g,keyboard({w:1.1,d:.39}),0,.89,.02);
+    const note=put(g,stand(),0,1.56,0,0,0,-.12);
+    put(note,box(.71,.7,.014,M.beige));
+    display(note,0,0,.01,.7,.68,lines('#ffe377','#42311d',()=>[' * * * * * * ']));
+    const back=put(note,stand(),0,0,0,0,pi);
+    display(back,0,0,.01,.7,.68,lines('#ffe377','#42311d',()=>['ext. 404','404','404']));
+    keep.push(note);
+    s.flip=on=>{note.rotation.y=on?pi:0;};
+    s.reset=()=>s.flip(false);
+  });
+  if (h.id==='oracles') mount(h,'sql',-3.75,2.55,2.12,(g,s,keep)=>{
+    put(g,box(1.25,1.48,.94,M.darkWood),0,.74);
+    const drawers=[];
+    for(let i=0;i<3;i++) {
+      const drawer=put(g,stand(),0,.38+.41*i,0);
+      put(drawer,box(1.18,.374,.92,M.wood));
+      put(drawer,box(.44,.14,.05,M.brass),0,0,.48);
+      display(drawer,0,0,.51,.39,.11,lines('#eee6cf','#2a1b19',()=>[['SQL','C','LISP'][i]]));
+      drawers.push(drawer); keep.push(drawer);
+    }
+    s.show=matches=>drawers.forEach((d,i)=>{d.position.z=matches.includes(i)?.26:0;});
+    s.reset=()=>s.show([]);
+    put(g,box(1.2,.43,.067,M.frame),0,1.75);
+    display(g,0,1.75,.037,1.16,.38,lines('#091727','#8afccc',()=>['SELECT title','FROM loans']));
+    return {collide:[1.27,1.03]};
+  });
+}

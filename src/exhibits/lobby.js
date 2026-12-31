@@ -1,4 +1,5 @@
-import { hallText, t, tr } from '../i18n/locale.js';
+import { english } from '../i18n/collection.js';
+import { labelById, hallText, t, tr } from '../i18n/locale.js';
 import { armillary } from '../world/landmarks.js';
 import { greetings } from './activities.js';
 // The Atrium of Origins: the statue, Note G, a Difference Engine fragment, and
@@ -22,12 +23,12 @@ export function build(hall, ctx) {
     c.fillStyle = '#eef8ff';
     c.font = `500 138px ${FONT.title}`;
     c.letterSpacing = '12px';
-    c.fillText(tr('MUSEUM OF ANCIENT'), w / 2, 150);
-    c.fillText(tr('SOFTWARE ENGINEERING'), w / 2, 310, w - 80);
+    c.fillText(labelById('museum_of_ancient'), w / 2, 150);
+    c.fillText(labelById('software_engineering'), w / 2, 310, w - 80);
     c.font = `500 46px ${FONT.display}`;
     c.letterSpacing = '10px';
     c.fillStyle = '#8fd8ff';
-    c.fillText(tr('ORBITAL ARCHIVE · THE HUMAN ERA OF CODE · 1843 – c. 2031 CE'), w / 2, 400, w - 100);
+    c.fillText(labelById('orbital_archive_the_human_era_of_code'), w / 2, 400, w - 100);
   });
   const tm = new THREE.MeshBasicMaterial({ map: title, transparent: true, depthWrite: false, color: new THREE.Color(1, .98, .94) });
   put(g, plane(titleW, titleH, tm), 0, 6.64, -10.18);
@@ -184,16 +185,7 @@ function statue(hall) {
     pos: [0, 0],
     rot: 0.7, field: false, collide: { radius: 2 }, detail: [[-1.5, .55, -1.4], [1.5, 2.45, 1.4]],
     placard: { x: 2.3, z: 1.6, rot: -0.3 },
-    title: 'Homo Programmans',
-    date: 'Marble, after an unknown original, c. 2020 CE',
-    provenance: 'Commissioned for the Atrium, 2791 CE',
-    short: 'The archetypal ancient engineer: seated, hunched, inches from the glass, one hand never far from the coffee.',
-    long: [
-      'This life-size figure reconstructs the working posture of the human software engineer, the most common pose recorded in surviving images of the period: seated, shoulders forward, face lit by the screen.',
-      'Every element of the tableau is attested in the archaeological record. The <em>keyboard</em> (Hall II) was the engineer\'s only instrument. The <em>monitor</em> was where code lived. The <em>mug</em>, found at nearly every excavated workstation, held coffee, which this museum considers a primary input of the profession.',
-      'The sculptor chose to leave the screen blank. We do not know what this engineer was writing. It is the same thing we do not know about almost all of them.',
-      'NOTE: Children frequently ask why the figure does not simply tell the computer what it wants. That is the question this entire museum exists to answer.',
-    ],
+    ...english['statue'],
   });
 }
 
@@ -283,16 +275,7 @@ function noteG(hall) {
   hall.add({
     id: 'note-g', orbit: 'page', object: lect, pos: [-11.6, 2.0], rot: Math.PI / 2,
     detail: [spread.min.toArray(), spread.max.toArray()],
-    title: 'Note G',
-    date: 'Ada Lovelace, 1843 CE',
-    provenance: 'Facsimile; original published in Taylor\'s Scientific Memoirs, London',
-    short: 'Widely regarded as the first published computer program, written for a machine that was never built.',
-    long: [
-      'In 1843 Augusta Ada King, Countess of Lovelace, translated an Italian paper about Charles Babbage\'s proposed Analytical Engine, then added notes three times longer than the paper itself. The last, <em>Note G</em>, contains a table of steps for computing Bernoulli numbers on the engine.',
-      'It is commonly called the first computer program. It had a bug: in step four, two variables appear in the wrong order. The machine it targeted was never built, so the bug was never triggered. Historians consider this the purest form of the software engineering condition: code that has never run, and therefore has never failed.',
-      'Lovelace also saw past arithmetic. The engine, she wrote, "might act upon other things besides number" and might compose music. She was right, about two centuries before it mattered.',
-      'NOTE: Her remark that the engine "has no pretensions whatever to originate any thing" was quoted in debates about machine creativity for almost two hundred years. The visitors of our era may judge it for themselves.',
-    ],
+    ...english['note-g'],
   });
 }
 
@@ -330,15 +313,7 @@ function differenceEngine(hall) {
   put(obj, box(0.96, 1.45, 0.71, M.glass), 0, 0.5 + 0.725, 0);
   hall.add({
     id: 'difference-engine', object: obj, pos: [-5.8, -7.4], rot: 0.55,
-    title: 'Difference Engine, Trial Portion',
-    date: 'Design by Charles Babbage, 1832 CE (reconstruction)',
-    provenance: 'Reconstructed from period drawings',
-    short: 'A column of brass wheels that adds by turning. The machine that Note G\'s engine was meant to surpass.',
-    long: [
-      'Before electricity, computation was mechanical. Babbage\'s Difference Engine was designed to calculate mathematical tables by the method of finite differences, using columns of toothed brass wheels each engraved with the digits 0 to 9.',
-      'Only a small trial portion was ever assembled in his lifetime. A complete engine was finally built from his drawings in 1991, and it worked.',
-      'The wheels on display turn slowly. The engine never needed to be programmed in the later sense; its single algorithm was cast in metal. Software as a separate, rewritable thing would wait for the Analytical Engine, and then for another century.',
-    ],
+    ...english['difference-engine'],
     update(t, dt) { for (let i = 0; i < wheels.length; i++) wheels[i].rotation.y += dt * 0.15 * (1 + (i % 6) * 0.3); },
   });
 }
@@ -351,11 +326,11 @@ function welcomeWall(hall) {
     c.fillStyle = '#8fd8ff'; c.fillRect(0, 0, w, 10);
     c.font = `500 30px ${FONT.display}`;
     c.letterSpacing = '12px';
-    c.fillText(tr('BEFORE THE SYNTHESIS'), 80, 100);
+    c.fillText(labelById('before_the_synthesis'), 80, 100);
     c.letterSpacing = '0px';
     c.fillStyle = '#f2f7fa';
     c.font = `500 74px ${FONT.display}`;
-    c.fillText(tr('They wrote it all by hand.'), 80, 200);
+    c.fillText(labelById('they_wrote_it_all_by_hand'), 80, 200);
     c.font = `${t(33, 43)}px ${FONT.display}`;
     c.fillStyle = 'rgba(214,232,240,0.92)';
     let y = 290;
@@ -372,16 +347,7 @@ function welcomeWall(hall) {
   for (const y of [1.0, 4.5]) put(obj, strip(5, .026, glow(0x8fd8ff, 2.2)), 0, y, 0.07);
   hall.add({
     id: 'welcome', object: obj, pos: [-10.71, -5.66], rot: 1.0, wall: true, collide: false, placard: 'none',
-    title: 'Before the Synthesis', date: 'Welcome to the museum',
-    provenance: 'Museum of Ancient Software Engineering, founded 2791 CE',
-    short: 'An introduction to the collection.',
-    long: [
-      'Welcome. This museum preserves the material culture of human software engineering, from Ada Lovelace\'s Note G (1843) to the last hand-written lines of production code in the early 2030s.',
-      'The archive is built in the shape of the machines it remembers. Ten halls are arranged like the cores of a processor around <strong>the Ring</strong>, a corridor whose floor carries the dates of the field and a line of travelling light. Each hall is devoted to one part of the ancient craft: the machines, the languages, the bugs, the rituals, the late nights. Along the Ring\'s inner glass, opposite each hall, stands one artifact of <strong>the Long Handover</strong>, the parallel story of how the work passed to machines. The Glass Bridge opposite the Atrium leads to <strong>the Core</strong>. Walk across the circular platform to see The Last Line, then take the lift from the middle of the bridge to the upper deck.',
-      'The station keeps a high orbit around Mars. The view south from this atrium looks down on the planet\'s dayside, and Phobos crosses the starboard windows. The lights on the night side are the settlements.',
-      'Approach any artifact and examine it to read the curator\'s notes. Follow the coloured floor line around each gallery and back to the door.',
-      'NOTE: Many of these objects were mass-produced and thrown away by the millions. Their survival is accidental: found in attics, landfill strata and the drawers of retired engineers who could not bring themselves to throw them out.',
-    ],
+    ...english['welcome'],
   });
 }
 
@@ -414,10 +380,10 @@ function directory(hall, ctx) {
     for (let y = 0; y < h; y += 4) { c.fillStyle = 'rgba(140,220,255,0.025)'; c.fillRect(0, y, w, 1); }
     c.fillStyle = '#8fd8ff'; c.fillRect(0, 0, w, 10);
     c.font = `500 26px ${FONT.display}`; c.letterSpacing = '12px';
-    c.fillText(tr('VISITOR GUIDE'), 60, 76);
+    c.fillText(labelById('visitor_guide'), 60, 76);
     c.letterSpacing = '0px';
     c.fillStyle = '#f2f7fa'; c.font = `500 54px ${FONT.display}`;
-    c.fillText(tr('The Station'), 60, 140);
+    c.fillText(labelById('the_station'), 60, 140);
     // the plan, north up: ring, halls as cores, the Core in the middle
     const cx = 436, cy = 503, k = 8.1;
     const P = (x, z) => [cx + x * k, cy + z * k];
@@ -426,14 +392,14 @@ function directory(hall, ctx) {
     poly(ngon(21.25)); c.fillStyle = '#060d16'; c.fill(); c.stroke();
     poly(ngon(9)); c.fillStyle = 'rgba(240,217,168,0.25)'; c.fill(); c.strokeStyle = '#f0d9a8'; c.stroke();
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#f0d9a8'; c.font = `500 20px ${FONT.display}`; c.fillText(tr('THE CORE'), ...P(0, 0));
+    c.fillStyle = '#f0d9a8'; c.font = `500 20px ${FONT.display}`; c.fillText(labelById('the_core'), ...P(0, 0));
     c.strokeStyle = '#ffd186'; c.lineWidth = 4;
     for (const x of [-2,2]) {
       c.beginPath(); c.moveTo(...P(x,9)); c.lineTo(...P(x,21.25)); c.stroke();
     }
     c.fillStyle='#89eeff';
     c.beginPath(); c.arc(...P(bridgeLift.x, bridgeLift.z), 10, 0, 2*Math.PI); c.fill();
-    c.textAlign='left'; c.fillText(tr('LIFT'), ...P(4,bridgeLift.z)); c.textAlign='center';
+    c.textAlign='left'; c.fillText(labelById('lift'), ...P(4,bridgeLift.z)); c.textAlign='center';
     for (const hh of halls) {
       if (hh.level) continue;
       const [px, py] = P(hh.group.position.x, hh.group.position.z);
@@ -443,7 +409,7 @@ function directory(hall, ctx) {
     }
     const [ax, ay] = P(0, 37);
     c.fillStyle = 'rgba(143,216,255,0.3)'; c.fillRect(ax - 60, ay - 40, 120, 80);
-    c.fillStyle = '#8fd8ff'; c.font = `500 18px ${FONT.display}`; c.fillText(tr('YOU ARE HERE'), ax, ay);
+    c.fillStyle = '#8fd8ff'; c.font = `500 18px ${FONT.display}`; c.fillText(labelById('you_are_here'), ax, ay);
     // legend
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     let y = 163;
@@ -454,7 +420,7 @@ function directory(hall, ctx) {
       y += 56;
     }
     c.fillStyle = 'rgba(190,214,226,0.8)'; c.font = `22px ${FONT.display}`;
-    c.fillText(tr('Take the Glass Bridge lift to XI. Continue north for XII–XIV.'), 60, h - 40);
+    c.fillText(labelById('lift_to_xi_north_wing_n1_n3'), 60, h - 40);
   });
   const k = new THREE.Group();
   put(k, box(3.9, 2.84, 0.06, M.frame), 0, 2.55, 0.03);
@@ -462,14 +428,7 @@ function directory(hall, ctx) {
   for (const y of [1.1, 4.0]) put(k, strip(3.9, .026, glow(0x8fd8ff, 2.2)), 0, y, 0.07);
   hall.add({
     id: 'directory', object: k, pos: [10.71, -5.66], rot: -1.0, wall: true, collide: false, placard: 'none',
-    title: 'Visitor Guide', date: 'Plan of the station',
-    short: 'Where everything is.',
-    long: [
-      'The archive is laid out like a processor. Ten halls sit around the Ring like the cores of a chip around its bus, arranged chronologically and by theme. Walk the Ring clockwise from the gate to visit them in order.',
-      'Walk straight out of the Atrium and across the Ring to the Glass Bridge. Continue over the circular platform to reach The Last Line in the Core.',
-      'On your way back, select the platform halfway across the bridge to rise to Hall XI. Its four chapters trace machine engineering through 2847. Follow the blue line north to The Lost Internet. The two galleries on either side tell the stories of the workers and the accidents.',
-      'Press <kbd>M</kbd> or tap the map to open the museum guide. Choose <strong>Tours</strong> for a short route through related objects, or <strong>Views</strong> to take a photograph.',
-    ],
+    ...english['directory'],
   });
 }
 
@@ -496,14 +455,6 @@ function helloRosetta(hall) {
   hall.add({
     action: 'Translate a greeting', widget: greetings, merge: true,
     id: 'rosetta', object: s, pos: [5.8, -7.4], rot: -0.55,
-    title: 'The Rosetta Stone of Hello, World',
-    date: 'Composite stele, inscriptions 1972 – 2015 CE',
-    provenance: 'Assembled by the museum from attested texts',
-    short: 'The same greeting in five tongues. Nearly every ancient engineer\'s first program printed these two words.',
-    long: [
-      'The first program written in almost any ancient language did one thing: it printed <code>hello, world</code>. The tradition is usually traced to Brian Kernighan\'s tutorial for the B language (1972) and to <em>The C Programming Language</em> (1978), whose first example is carved at the top of this stele.',
-      'Below it, the same message in Lisp, COBOL, Python and JavaScript. Like the original Rosetta Stone, the repeated text let later scholars align and decode languages whose grammar had otherwise been lost.',
-      'For a human learning a new language, seeing those two words appear was proof that the whole toolchain worked: editor, compiler, linker, operating system. It was a small greeting at the start of a long conversation.',
-    ],
+    ...english['rosetta'],
   });
 }

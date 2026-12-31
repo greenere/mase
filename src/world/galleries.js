@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { strip, deckStrip, lightRing } from './strips.js';
 import { M, glow, neon } from './materials.js';
 import { box, cyl, put, tube, bench, torus, limb, sph } from './props.js';
-import { periodRooms } from './period-rooms.js';
+import { periodRooms, roomArchitecture } from './period-rooms.js';
 import { canvasTexture, rng } from './textures.js';
 
 const mat = (color, roughness = .72) => new THREE.MeshStandardMaterial({ color, roughness });
@@ -17,6 +17,7 @@ export function furnish(h) {
   const warm = glow(0xffe1af, 1.25);
   const trim = mat(h.accent, .42);
   const ink = neon(h.accent, .62);
+  roomArchitecture(h);
   canopy(h);
   const rail = (x, y, z, w, height, depth, m) => put(g, box(w, height, depth, m), x, y, z);
   const pendant = (x, z, y, r, metal) => {

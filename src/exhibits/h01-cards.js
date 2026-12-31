@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 import { coreMemory as coreMemoryActivity } from './activities.js';
 // HALL I: The Age of Cards & Iron (1890-1975)
 import * as THREE from 'three';
@@ -58,14 +59,7 @@ function mainframe(hall) {
   hall.add({
     id: 'mainframe', orbit: 'full', object: o, merge: true, pos: [0, -3.12],
     placard: { x: 1.65, z: .85 },
-    title: 'The Mainframe', date: 'Processor cabinets and operator console, c. 1965 CE',
-    provenance: 'Insurance company basement, sealed c. 1979',
-    short: 'A whole organisation\'s computing, in one air-conditioned room. Its lamps showed the bits as they changed.',
-    long: [
-      'In the mainframe era, a company or a university owned one computer. It filled a room with raised floors and its own air-conditioning, cost millions, and was tended by operators in a priesthood of shifts. Programmers rarely touched it. They submitted jobs, and waited.',
-      'The console\'s lamps displayed the machine\'s registers in binary as it ran. Experienced operators could tell from the flicker whether a program was working or stuck in a loop, and some could debug by flipping the switches beneath the lamps, one bit at a time.',
-      'The idea of a computer for one person was, at the time, absurd. The idea that a person might carry one in a pocket was not yet even a joke.',
-    ],
+    ...english['mainframe'],
     update(t, dt) {
       acc += dt;
       if (acc < 0.12) return;
@@ -85,14 +79,7 @@ function giantCard(hall) {
   hall.add({
     id: 'punched-card', object: o, pos: [0, -8.84], wall: true, collide: false,
     placard: { wall: true, x: 1.85, y: 1.2, z: 0.03 },
-    title: 'The Punched Card', date: '80-column format, 1928 – c. 1985 CE',
-    provenance: 'Enlarged facsimile; a FORTRAN statement, column-accurate',
-    short: 'One line of code per card. A program was a stack of these, carried in a box and handed to an operator.',
-    long: [
-      'Before screens, programs were written on stiff paper cards, one line per card, each character encoded as a pattern of rectangular holes in one of 80 columns. The format was standardised by IBM in 1928 and outlived almost everything around it: many later text terminals were 80 characters wide because the cards had been.',
-      'This card holds a single FORTRAN statement: <code>DO 10 I = 1, 100</code>, the start of a loop. FORTRAN reserved columns 1 to 5 for a label, column 6 to mark a continuation, 7 to 72 for the statement, and 73 to 80 for a sequence number, so that a dropped deck could be put back in order.',
-      'An engineer would punch the deck, hand it to an operator, and come back hours later, sometimes the next morning, for a printout. A single misplaced comma meant doing it all again. The phrase "Do not fold, spindle or mutilate", printed on cards mailed to the public, became one of the first catchphrases of the computer age.',
-    ],
+    ...english['punched-card'],
     action: 'Punch a card', widget: punchWidget,
   });
 }
@@ -137,14 +124,7 @@ function cardDeck(hall) {
   hall.add({
     id: 'card-deck', object: group, pos: [-4.65, -5.05], rot: 1.04,
     placard: { left: true },
-    title: 'A Program, in a Box', date: 'Card deck and tray, c. 1965 CE',
-    provenance: 'University computing centre, sub-basement deposit',
-    short: 'About 2,000 lines of code. Note the felt-pen stripe drawn diagonally across the top edge.',
-    long: [
-      'A substantial program in the card era was a physical load: a box of two thousand cards weighed about five kilograms. Engineers carried their software across campus in trays like this one and queued to submit it.',
-      'The coloured diagonal stripes across the top edge are a folk technique of the period. If the deck was dropped, and decks were dropped, the stripe let its owner restore the order by eye. Sequence numbers in columns 73 to 80 were the formal backup.',
-      'Two cards stand slightly proud of the rest. We believe these are corrections, punched later and slipped in by hand: the ancestor of the "patch".',
-    ],
+    ...english['card-deck'],
   });
 }
 
@@ -170,14 +150,7 @@ function hamiltonStack(hall) {
   put(o, plane(0.22, 0.08, new THREE.MeshBasicMaterial({ map: tag, transparent: true })), 0.42, 1.74, 0.0);
   hall.add({
     id: 'hamilton-stack', object: o, pos: [6.08, -6.8], rot: -0.74,
-    title: 'The Stack of Hamilton', date: 'Apollo guidance software listings, 1969 CE (reconstruction)',
-    provenance: 'Reconstructed from a widely reproduced photograph',
-    short: 'Printed source code for the Apollo guidance computer, stacked as tall as the engineer who led its writing.',
-    long: [
-      'A famous photograph from 1969 shows Margaret Hamilton, director of the software engineering division at the MIT Instrumentation Laboratory, standing beside a stack of printed program listings as tall as herself. This reconstruction reproduces the stack at that scale.',
-      'The software flew to the Moon. During Apollo 11\'s descent the guidance computer became overloaded and raised alarms 1201 and 1202; because the software had been designed to shed low-priority tasks and keep the critical ones running, the landing continued.',
-      'Hamilton is often credited with popularising the term <em>software engineering</em>, insisting that building software deserved the same rigour as any other engineering discipline. In the 1960s that was a radical claim.',
-    ],
+    ...english['hamilton-stack'],
   });
 }
 
@@ -217,14 +190,7 @@ function coreMemory(hall) {
   hall.add({
     action: 'Write a byte', widget: coreMemoryActivity, merge: true,
     id: 'core-memory', object: group, pos: [-4.9, 0.43], rot: 1.3,
-    title: 'Magnetic Core Memory', date: 'Woven plane, c. 1960 – 1975 CE',
-    provenance: 'Mainframe salvage, Midwestern strata',
-    short: 'Each tiny ring holds one bit. Every one was threaded onto its wires by hand.',
-    long: [
-      'For two decades, the working memory of computers was literally woven. Tiny ferrite rings, or <em>cores</em>, were threaded onto a grid of fine copper wires; magnetising a ring clockwise or anticlockwise stored a 1 or a 0. This plane holds 576 bits, less than a single line of this text.',
-      'The threading was done by hand, largely by women in factories, under magnifying glasses. For the Apollo missions a related technique, <em>core rope memory</em>, wove the software itself into the hardware: a wire passing through a core meant 1, a wire passing around it meant 0. A program, once woven, could not be patched.',
-      'Core memory kept its contents with the power off. Engineers of the period still said "core dump" for a snapshot of a crashed program\'s memory, decades after the cores themselves had gone.',
-    ],
+    ...english['core-memory'],
   });
 }
 
@@ -284,14 +250,7 @@ function flowchartTemplate(hall) {
   hall.add({
     id: 'flowchart', orbit: 'page', object: group, pos: [4.75, 0.43], rot: -1.28,
     placard: { left: true },
-    title: 'Flowcharting Template', date: 'Green acrylic stencil, 1960s – 1980s CE',
-    provenance: 'Found in a desk drawer with three pencils and a slide rule',
-    short: 'Programs were designed on paper first, as boxes and diamonds, before a single card was punched.',
-    long: [
-      'Machine time was precious and human time was cheap, so programs were planned on paper. Engineers drew <em>flowcharts</em>: rectangles for steps, diamonds for decisions, ovals for start and stop, connected by arrows. Plastic stencils like this one, given away by computer manufacturers, kept the shapes standard.',
-      'The drawing beneath reads a card, doubles a number until it passes 100, and prints it. It loops. It is, in its small way, an algorithm.',
-      'Later generations abandoned flowcharts for being too slow to change, then reinvented them many times under other names.',
-    ],
+    ...english['flowchart'],
   });
 }
 
@@ -341,15 +300,7 @@ function patchPanel(hall) {
   hall.add({
     id: 'patch-panel', object: o, pos: [-7.84, -2.2], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 2.15, y: 1.45, z: 0.03 },
-    title: 'Programming by Cable', date: 'Plugboard after ENIAC, 1945 CE (reconstruction)',
-    provenance: 'Reconstruction from photographs of the Moore School',
-    short: 'The first electronic computers were programmed by rewiring them. Changing the program took days.',
-    long: [
-      'ENIAC, switched on in 1945, had no stored program at all. To make it solve a new problem, its operators set thousands of switches and plugged hundreds of cables between its panels, a process that could take days and was planned on paper for weeks before.',
-      'Six mathematicians programmed ENIAC. Their names were Kathleen McNulty, Jean Jennings, Betty Snyder, Marlyn Wescoff, Frances Bilas and Ruth Lichterman.',
-      'Forty years after the public unveiling, a student named Kathy Kleiman noticed a curious omission in a photograph. The men were named. The women were not. When she asked who they were, somebody told her they were models. She spent fifteen years piecing together their work.',
-      'Within a few years the stored-program idea moved instructions into memory, and programming moved from cables to symbols. One word survived the move: a <em>patch</em>, once a cord re-plugged on a board like this or a piece of tape over a wrongly punched hole, came to mean any small fix to a program.',
-    ],
+    ...english['patch-panel'],
   });
 }
 
@@ -387,14 +338,7 @@ function tapeDrive(hall) {
   put(o, plane(0.45, 0.056, new THREE.MeshBasicMaterial({ map: name, transparent: true })), 0, 1.86, 0.362);
   hall.add({
     id: 'tape-drive', object: o, pos: [7.25, -3], rot: -Math.PI / 2,
-    title: 'Reel-to-Reel Tape Drive', date: 'Nine-track magnetic tape unit, c. 1964 – 1985 CE',
-    provenance: 'Data centre decommissioning, Atlantic coast',
-    short: 'Where the data lived. Its reels jerking back and forth became the period\'s visual shorthand for "computer".',
-    long: [
-      'Half-inch magnetic tape stored the bulk of the world\'s data for three decades. A reel held tens of megabytes; reading a record meant spooling to it, so programs were written to process data in one sequential pass, like a song played from start to finish.',
-      'Tape drives had vacuum columns, the two dark slots below the reels, which held loops of slack tape so the reels could start and stop violently without snapping it. In films, the twitching reels became shorthand for a thinking machine.',
-      'Tape outlived its era. Large organisations kept archival backups on tape cartridges well into the 2020s, which is why this museum holds so much of what it does.',
-    ],
+    ...english['tape-drive'],
     update(t, dt) {
       const s = Math.sin(t * 0.7) > 0.2 ? 1 : Math.sin(t * 2.3) * 0.4;
       reels[0].rotation.y += dt * 3 * s;
@@ -439,14 +383,7 @@ function keypunch(hall) {
   hall.add({
     seating: { object: stool, width: .49, depth: .46, pitch: -.36, title: 'Sit at the keypunch' },
     id: 'keypunch', object: o, pos: [6.52, 2.42], rot: -2.58,
-    title: 'The Keypunch', date: 'Card punch station, after the IBM 029, 1964 CE',
-    provenance: 'Reconstruction; keyboard layout as attested',
-    short: 'The first "editor". Each keystroke punched a column of holes, permanently. There was no backspace.',
-    long: [
-      'Code was written at a keypunch: a desk with a keyboard that fed blank cards from a hopper, punched one column per keystroke, and stacked the finished cards on the other side.',
-      'There was no undo. A wrong key ruined the card, which was thrown away and retyped. Keypunch rooms were loud, hot and, at university computing centres, open all night, because machine time was rationed and students took the slots nobody else wanted.',
-      'The drum in the window held a program card that controlled tab stops and field skips: a program for writing programs. It is among the earliest editor configurations on record.',
-    ],
+    ...english['keypunch'],
     sound: 'typing',
   });
 }
@@ -524,14 +461,7 @@ function tabulator(hall) {
   }
   hall.add({
     id: 'tabulator', object: o, pos: [-6.15, -7.02], rot: 0.53,
-    title: 'The Tabulator', date: 'Hollerith electric tabulating machine, 1890 CE (reconstruction)',
-    provenance: 'Reconstruction after the machines of the U.S. Census Office',
-    short: 'The first punched-card machine counted a nation. Every card was a person; every dial, a running total.',
-    long: [
-      'The 1880 United States census took most of a decade to tabulate by hand. For 1890 the Census Office used a machine designed by Herman Hollerith, a former census clerk. Each resident became one punched card, the position of every hole recording a fact: sex, age, birthplace, occupation.',
-      'A clerk laid each card in the press and pulled the handle. Spring-loaded pins passed through the holes into small cups of mercury, closing circuits; the matching dials advanced by one, a bell rang to confirm the count, and a lid on the sorting box sprang open to show where the card should go. A skilled clerk handled thousands of cards a day.',
-      'Hollerith\'s company became part of a 1911 merger that renamed itself International Business Machines in 1924. The punched card stayed the medium of computing for most of the century that followed: every other card in this hall descends from these.',
-    ],
+    ...english['tabulator'],
     sound: 'bell',
   });
 }

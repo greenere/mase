@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 import { pipeline as pipelineActivity } from './activities.js';
 // HALL II: The Glowing Glass (terminals, editors, the command line)
 import * as THREE from 'three';
@@ -50,14 +51,7 @@ function teletype(hall) {
   put(o, tape, -0.37, 0.98, 0.3, -1.2, 0, 0);
   hall.add({
     id: 'teletype', object: o, pos: [-5.6, -5.35], rot: 0.84,
-    title: 'Teletype', date: 'Teleprinter terminal, after the ASR-33, 1963 CE',
-    provenance: 'Recovered with 40 metres of unread paper tape',
-    short: 'A typewriter wired to a computer. Its abbreviation, TTY, outlived it by seventy years.',
-    long: [
-      'The first interactive terminals had no screens at all. A teleprinter typed the computer\'s replies onto a roll of paper at ten characters per second, with a racket that filled the room. Programs could also be saved by punching them onto the paper tape at its side.',
-      'Commands from this era were short because typing them was slow: <code>ls</code>, <code>cp</code>, <code>rm</code>. Error messages were terse for the same reason. Later systems kept the brevity long after the paper was gone.',
-      'Unix, born on such machines, called every terminal a <code>tty</code>. Engineers in the 2030s, typing into glowing windows on silent glass, were still opening "ttys", and few knew why.',
-    ],
+    ...english['teletype'],
     sound: 'typing',
   });
 }
@@ -85,14 +79,7 @@ function vtTerminal(hall) {
   put(o, mug(M.whitePlastic, 'UNIX'), 0.48, 0.74, 0.1);
   hall.add({
     id: 'terminal', object: o, pos: [0, -2.95],
-    title: 'The Video Terminal', date: 'Green-phosphor display terminal, c. 1978 CE',
-    provenance: 'Telephone company research lab, upper strata',
-    short: 'A screen and a keyboard, and nothing else. The real computer was elsewhere, down a wire.',
-    long: [
-      'The video terminal replaced paper with a glowing screen of 80 columns by 24 rows. It was not itself a computer: every keystroke travelled down a cable to a shared machine in another room, which sent characters back to be drawn in green or amber phosphor.',
-      'The interface that grew up on these screens, the <em>command line</em>, proved astonishingly durable. A visitor from 1978 would have recognised the terminal windows open on almost every engineer\'s screen in 2030: a prompt, a blinking cursor, terse commands, terse replies.',
-      'The screen shows the oldest ritual of the craft: write a file, compile it, run it, and see <code>hello, world</code>. It is, after eight centuries, still connected to something.',
-    ],
+    ...english['terminal'],
     action: 'Use the terminal', widget: shellWidget,
     update(t) { cursor.visible = (t % 1.06) < 0.53; },
   });
@@ -268,14 +255,7 @@ function ide(hall) {
   put(o, mug(M.blue), 0.6, 0.74, 0.22);
   hall.add({
     id: 'ide', object: o, pos: [5.5, -5.56], rot: -0.75,
-    title: 'The Integrated Development Environment', date: 'Workstation, c. 2015 CE',
-    provenance: 'Recovered from an office tower, 31st floor',
-    short: 'Editor, compiler, debugger and file browser in one window. It underlined your mistakes in red and guessed the rest of your words.',
-    long: [
-      'By the late twentieth century, the separate tools of the trade had been merged into a single program: the <em>integrated development environment</em>. It coloured code by meaning, listed files at the side, ran tests at the touch of a key, and underlined errors as you typed.',
-      'Note the popup beneath the red wavy line. The engineer has typed <code>getCustmer</code>; the IDE has offered <code>getCustomer()</code>. This feature, called autocomplete, was the first time a machine finished a programmer\'s sentences. It could only suggest names that already existed. Within a few years its descendants would suggest entire programs.',
-      'Every developer chose a colour scheme. A large majority chose dark backgrounds, citing eye strain, focus, or the simple fact that they worked at night.',
-    ],
+    ...english['ide'],
   });
 }
 
@@ -312,27 +292,13 @@ function editorWars(hall) {
   ]);
   hall.add({
     id: 'vi', detail, object: vi.o, pos: [-4.8, 0.42], rot: 1.32,
-    title: 'vi', date: 'Modal text editor, 1976 CE · descendants to 2031',
-    provenance: 'Faction relic; one of a pair',
-    short: 'You could not type in it until you pressed "i". Many entered. Not all left.',
-    long: [
-      'Choosing a text editor was, for many ancient engineers, closer to a religious affiliation than a tool preference. The two great faiths were <em>vi</em> and <em>Emacs</em>, both born in 1976, and the <em>Editor Wars</em> between their followers ran, mostly good-naturedly, for fifty years.',
-      'vi, written by Bill Joy, was <em>modal</em>: keys issued commands by default, and you pressed <code>i</code> to insert text and <code>Esc</code> to stop. Its improved successor Vim could be found on almost every server on Earth. Its devotees edited text at bewildering speed without touching a mouse.',
-      'Newcomers were famous for being unable to leave it. A single question on a popular programming site, asking how to exit the Vim editor, was viewed more than a million times. The answer is <code>:q</code>.',
-    ],
+    ...english['vi'],
     action: 'Try vi', widget: vimWidget,
   });
   hall.add({
     id: 'emacs', detail, object: em.o, pos: [4.8, 0.42], rot: -1.32,
     placard: { left: true },
-    title: 'Emacs', date: 'Extensible text editor, 1976 CE · GNU Emacs from 1984',
-    provenance: 'Faction relic; one of a pair',
-    short: 'An editor you could reprogram from inside itself. Its users read mail, played games and managed their lives within it.',
-    long: [
-      'Emacs, created by Richard Stallman and others at MIT, took the opposite path from vi. It had no modes; instead, commands were chords of modifier keys, such as <code>Ctrl-x Ctrl-s</code> to save. Rivals joked that its name stood for "Escape Meta Alt Control Shift".',
-      'Its true power was that it was written largely in its own dialect of Lisp, and users could rewrite any part of it while it ran. Devotees extended it to read email, browse the web, organise their schedules and play Tetris. Opponents described it as a great operating system lacking only a decent text editor.',
-      'The two plinths face each other. The museum has received complaints from members of both factions about the arrangement.',
-    ],
+    ...english['emacs'],
   });
 }
 
@@ -402,14 +368,7 @@ function modelM(hall) {
   tube(top, pts, 0.0025, M.blackPlastic, 160);
   hall.add({
     id: 'keyboard', object: group, pos: [6.38, 2.45], rot: -2.53,
-    title: 'The Clicking Slab', date: 'Buckling-spring keyboard, after the IBM Model M, 1985 CE',
-    provenance: 'Still functional. It will outlive the museum.',
-    short: 'The engineer\'s only instrument. Each key had a spring that buckled with a loud, satisfying click.',
-    long: [
-      'For the whole of the human era, code entered the world through fingers on keys. Engineers typed for eight, ten, fourteen hours a day, and many grew devoted to particular keyboards.',
-      'This type used a buckling spring under each key that snapped with an audible click, giving unmistakable feedback. The originals weighed over two kilograms and were nearly indestructible; enthusiasts were still using forty-year-old specimens in the 2020s, to the dismay of everyone sharing their office.',
-      'A whole culture of <em>mechanical keyboards</em> followed, with collectors debating switch types and the sound of their keystrokes. Repetitive strain injury of the wrists was the profession\'s characteristic ailment.',
-    ],
+    ...english['keyboard'],
     sound: 'typing',
   });
 }
@@ -447,14 +406,7 @@ function pipeline(hall) {
     action: 'Trace the pipeline', widget: el => pipelineActivity(el, stages),
     id: 'pipeline', object: o, merge: true, pos: [-0.6, -8.21], wall: true, collide: false,
     placard: { wall: true, x: 5.4, y: 1.05, z: 0.03 },
-    title: 'The Pipeline', date: 'Unix pipes, 1973 CE',
-    provenance: 'Sculpture after a command typed in an estimated billion variations',
-    short: 'Small programs, each doing one thing, joined end to end with a vertical bar. Text flows left to right.',
-    long: [
-      'In 1973, at Doug McIlroy\'s urging, Ken Thompson added <em>pipes</em> to Unix overnight. The output of one program could now flow directly into the input of the next, joined by the <code>|</code> character.',
-      'This sculpture renders one such pipeline in copper. It reads a web server\'s log, keeps the lines for pages not found, cuts out the address, sorts, counts duplicates, sorts by count and keeps the top five. Seven tiny programs, none of which knew about the others, answering a question none of them was built for.',
-      'The idea became a philosophy: write programs that do one thing well, and that work together, and that handle text, because text is a universal interface. Engineers composed such one-line spells daily for sixty years. The top result in the output basin was, as it so often was, a missing icon.',
-    ],
+    ...english['pipeline'],
     update(t) {
       for (let i = 0; i < n; i++) {
         const f = ((t * 0.12 + i / n) % 1);
@@ -501,14 +453,7 @@ function floppies(hall) {
   hall.add({
     id: 'floppies', object: o, pos: [7.84, -2.45], rot: -Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: -1.35, y: 1.45, z: 0.03 },
-    title: 'The Save Icon\'s Ancestors', date: 'Floppy disks, 1971 – c. 2010 CE',
-    provenance: 'Shoebox deposit, suburban attic',
-    short: 'Removable magnetic disks. The smallest held 1.44 megabytes. Its silhouette meant "save" for decades after it vanished.',
-    long: [
-      'Floppy disks carried software and documents between machines for nearly forty years. The 8-inch disk held about 80 kilobytes at first; the hard-cased 3½-inch disk of the 1980s held 1.44 megabytes, less than a single photograph from a later telephone.',
-      'Programs were sold on stacks of them. Installing a large one meant feeding in disk after disk on request, and if disk 14 of 23 was bad, starting over.',
-      'The 3½-inch disk became the universal icon for <em>save</em> in software interfaces, and remained so for decades after the object itself had disappeared. Children of the 2020s, shown a real one, reportedly asked why someone had 3D-printed the save icon.',
-    ],
+    ...english['floppies'],
     sound: 'floppy',
   });
 }
@@ -557,13 +502,6 @@ function manScroll(hall) {
   hall.add({
     id: 'man-page', object: o, pos: [-7.84, -2.42], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 0.85, y: 1.45, z: 0.03 },
-    title: 'The Manual Page', date: 'man ls, first edition 1971 CE; this text c. 2020',
-    provenance: 'Printed in full; abridged by the curators at option 58',
-    short: 'Every command came with a manual, reached by typing "man". The page for listing files runs to some sixty options.',
-    long: [
-      'Unix shipped with its own documentation, divided into numbered sections and read at the terminal by typing <code>man</code> followed by a command\'s name. The format barely changed in fifty years: NAME, SYNOPSIS, DESCRIPTION, OPTIONS, BUGS, SEE ALSO.',
-      'The page shown here documents <code>ls</code>, which lists the files in a directory. It is one of the simplest programs in existence, and accumulated about sixty options. Most engineers used three of them.',
-      'Manual pages were precise, complete and widely avoided. The museum\'s collection of unread manuals continues in Hall VIII.',
-    ],
+    ...english['man-page'],
   });
 }

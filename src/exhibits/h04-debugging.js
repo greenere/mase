@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 import { midnight } from './activities.js';
 // HALL IV: The Hunt (debugging)
 import * as THREE from 'three';
@@ -57,14 +58,7 @@ function firstBug(hall) {
   put(top, plane(0.29, 0.39, pm(right)), 0.15, 0.027, 0, -Math.PI / 2, 0, 0.0);
   hall.add({
     id: 'first-bug', orbit: 'page', object: group, pos: [-4.7, -5.12], rot: 1.1,
-    title: 'The First Bug', date: 'Harvard Mark II logbook, 9 September 1947 CE (facsimile)',
-    provenance: 'Original preserved in a national museum of the period',
-    short: '"First actual case of bug being found." A moth, taped into the logbook of a relay computer.',
-    long: [
-      'On 9 September 1947, operators of the Harvard Mark II, an electromechanical computer, traced a malfunction to Relay #70 in Panel F. Wedged inside was a moth. They removed it, taped it into the logbook, and wrote: "First actual case of bug being found."',
-      'The joke depended on the word already being in use. Engineers had called defects "bugs" since at least the 1870s; Thomas Edison used it in his letters. What the moth gave the profession was its founding story, and Grace Hopper, who worked on the Mark II team, told it for the rest of her life.',
-      'From then on, every error in every program was a bug, and removing them was <em>debugging</em>. By most estimates it consumed more of an engineer\'s working life than writing code did.',
-    ],
+    ...english['first-bug'],
   });
 }
 
@@ -112,15 +106,7 @@ function duck(hall) {
   hall.add({
     id: 'duck', orbit: 'full', object: o, pos: [0, -2.72], rot: -0.45, merge:true, keep:[d],
     detail: [[-.355, 1.03, -.29], [.37, 1.62, .29]],
-    title: 'Rubber Duck', date: 'Debugging companion, popularised 1999 CE',
-    provenance: 'Found on approximately one desk in five',
-    short: 'Explain your code to the duck, line by line, and the bug will reveal itself. The duck never needed to answer.',
-    long: [
-      '<em>Rubber duck debugging</em> was described in a 1999 book on programming practice: an engineer carried a rubber duck and, when stuck, explained the code to it, line by line. Somewhere in the explanation, the error became obvious.',
-      'It worked. Forcing yourself to say out loud what each line does exposes the gap between what you meant and what you wrote. Colleagues were often used for the same purpose, and frequently said nothing either.',
-      'The museum\'s duck is available for consultation. It is an excellent listener.',
-      'NOTE: Some scholars argue that the duck was the first non-human member of a software team. The museum takes no position.',
-    ],
+    ...english['duck'],
     action: 'Talk to the duck',
     widget(el,ctx) {
       const cancel = duckWidget(el,ctx,() => { nod = .86; });
@@ -237,14 +223,7 @@ function stackTrace(hall) {
   hall.add({
     id: 'stack-trace', object: o, pos: [-7.84, -2.4], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 0.95, y: 1.45, z: 0.03 },
-    title: 'The Stack Trace', date: 'Printed in full, c. 2019 CE',
-    provenance: 'One exception from one request on one afternoon',
-    short: 'When a program crashed it listed every function it had been inside. The useful line was usually the first. Or the forty-third.',
-    long: [
-      'When a program failed, it often printed a <em>stack trace</em>: the chain of function calls it had been in at the moment of death, innermost first. Engineers learned to read them the way trackers read footprints.',
-      'Modern systems were built from so many layers of frameworks that a single error produced a scroll like this one, two metres of machinery the engineer had never written. The art was finding the two or three lines, here printed in blue, that belonged to your own code.',
-      'Note the final line: <code>... 147 more</code>. The scroll is abridged. The full text, the curators estimate, would reach the floor of the hall below.',
-    ],
+    ...english['stack-trace'],
   });
 }
 
@@ -275,15 +254,7 @@ function y2k(hall) {
     action: 'Turn the clock', widget: (el, ctx, ex) => midnight(el, n => { ex.clock = n == null ? null : clocks[n]; }),
     id: 'y2k', object: o, pos: [0, -8.84], wall: true, collide: false,
     placard: { wall: true, x: 2.55, y: 1.35, z: 0.03 },
-    title: 'The Millennium Bug', date: 'Y2K, 1 January 2000 CE',
-    provenance: 'Split-flap display, reconstructed',
-    short: 'Programs stored years as two digits to save memory. At midnight on 31 December 1999, the year "99" would become "00": 1900.',
-    long: [
-      'In the 1960s and 70s memory was expensive, so programs recorded years as two digits: <code>99</code> for 1999. Engineers assumed their code would be replaced long before the century turned. It was not. By the late 1990s, banks, power grids, airlines and governments were running on software that would believe, at midnight, that it was the year 1900.',
-      'The repair effort, called Y2K remediation, was one of the largest coordinated engineering projects in history. Retired COBOL programmers were brought back to read code they had written thirty years earlier. Estimates of the worldwide cost run to hundreds of billions of dollars.',
-      'Midnight came, and almost nothing happened. The public concluded the danger had been exaggerated. The engineers concluded that this was what success looked like. It was a lesson the profession would learn repeatedly: when maintenance works, nobody notices.',
-      'NOTE: A similar problem awaits clocks that count seconds from 1970 in 32 bits. They overflow on 19 January 2038. The museum\'s records of that date are incomplete.',
-    ],
+    ...english['y2k'],
     update(t) { const want = this.clock ?? ((t % 6) > 4.2 ? b : a); if (mat.emissiveMap !== want) { mat.emissiveMap = want; mat.needsUpdate = true; } },
   });
 }
@@ -312,14 +283,7 @@ function printDebugging(hall) {
   hall.add({
     id: 'print', object: o, pos: [7.84, -3.0], rot: -Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: -1.65, y: 1.4, z: 0.03 },
-    title: 'Here, Here 2, HERE??', date: 'Print-statement debugging, 1950s – 2031 CE',
-    provenance: 'Composite of lines recovered from production code',
-    short: 'The most widely used debugging tool was not a debugger. It was printing a message and seeing whether it appeared.',
-    long: [
-      'Sophisticated debuggers existed for almost the whole era. Most engineers, most of the time, did something simpler: they added a line that printed a message, ran the program, and looked to see whether the message appeared. If "here" printed and "here 2" did not, the bug was between them.',
-      'The messages grew more emotional as the night went on. Archaeologists find them fossilised in production code everywhere, left behind by engineers who swore they would remove them before committing.',
-      'The final line on this panel is the most common comment in the corpus. It is almost never followed by the removal of anything.',
-    ],
+    ...english['print'],
   });
 }
 
@@ -349,14 +313,7 @@ function worksOnMyMachine(hall) {
   put(pc, seal, 0, 0.3, 0.24);
   hall.add({
     id: 'works-on-my-machine', object: o, pos: [4.72, -5.1], rot: -1.1,
-    title: 'Works on My Machine', date: 'Certification seal and workstation, c. 2005 CE',
-    provenance: 'The machine in question',
-    short: 'The engineer\'s classic defence. The code ran perfectly here; elsewhere, it did not.',
-    long: [
-      'Software behaved differently on different computers: other versions of libraries, other settings, other files lying around. A program that ran flawlessly on its author\'s machine could fail at once on a colleague\'s, or in production.',
-      '"Works on my machine" was the engineer\'s reflexive reply to a bug report, and became the profession\'s most famous excuse. Teams printed mock certificates like this one, half as a joke, half as a warning.',
-      'The eventual solution was to stop shipping code and start shipping machines: the whole environment, packed into a <em>container</em>. Visitors will find the containers in Hall IX.',
-    ],
+    ...english['works-on-my-machine'],
   });
 }
 
@@ -378,15 +335,7 @@ function heisenbug(hall, ctx) {
   const v = new THREE.Vector3(), dir = new THREE.Vector3(), eye = new THREE.Vector3();
   hall.add({
     id: 'heisenbug', keepCase: true, object: group, pos: [-4.88, 0.41], rot: 1.27,
-    title: 'Heisenbug', date: 'Specimen, c. 1985 – 2031 CE',
-    provenance: 'Observed only indirectly',
-    short: 'A bug that disappears when you try to look at it. Try looking directly at this one.',
-    long: [
-      'Named after the physicist Werner Heisenberg, a <em>heisenbug</em> was a defect that vanished or changed when someone tried to study it. Adding a print statement, attaching a debugger or simply running the program more slowly altered its timing just enough to hide the fault.',
-      'They lived mostly in programs that did several things at once, where the order of events changed from run to run. Engineers spent weeks hunting them, and often fixed them by accident.',
-      'Their relatives included the <em>Bohrbug</em>, solid and reproducible; the <em>Mandelbug</em>, so complex it seemed chaotic; and the <em>Schrödinbug</em>, which only began to fail after someone read the code and realised it never should have worked.',
-      'NOTE: The specimen in this case is real. It is simply shy.',
-    ],
+    ...english['heisenbug'],
     update(t, dt, ex) {
       ctx.player.eye(eye); ctx.player.dir(dir);
       bug.getWorldPosition(v);
@@ -430,14 +379,7 @@ function breakpoint(hall) {
   o.add(slab);
   hall.add({
     id: 'breakpoint', object: o, pos: [4.87, 0.48], rot: -1.3,
-    title: 'The Breakpoint', date: 'Interactive debuggers, 1960s – 2031 CE',
-    provenance: 'Relief after a debugging session, line 43',
-    short: 'Click beside a line, and the program would freeze there so you could look inside. The red dot meant "stop here".',
-    long: [
-      'A <em>debugger</em> let an engineer run a program one step at a time and inspect every variable along the way. The fundamental gesture was the <em>breakpoint</em>: a mark beside a line, drawn as a red dot, that told the machine to pause when it got there.',
-      'Here the program has stopped at line 43, marked by the yellow arrow, just before subtracting a coupon. An engineer would now hover over <code>sum</code>, discover it was a string rather than a number, and say something unprintable.',
-      'Stepping through code line by line was slow, absorbing work. Some engineers loved it. Many preferred to print "here" (see the opposite wall).',
-    ],
+    ...english['breakpoint'],
   });
 }
 
@@ -474,14 +416,7 @@ function offByOne(hall) {
   put(o, plane(0.78, 0.073, new THREE.MeshStandardMaterial({ map: code, transparent: true, roughness: 0.4, metalness: 0.6 })), -0.45, base + 0.002, 0.17, -Math.PI / 2, 0, 0);
   hall.add({
     id: 'off-by-one', object: o, pos: [-6, -7.2], rot: 0.48,
-    title: 'The Off-by-One', date: 'Fencepost error, a specimen found in every era',
-    provenance: 'Built to specification. The specification was wrong by one.',
-    short: 'A fence of ten sections needs eleven posts. Engineers miscounted boundaries like this so often that the mistake had its own name.',
-    long: [
-      'Build a straight fence 100 metres long with a post every 10 metres and you need 11 posts, not 10. This trap, the <em>fencepost error</em>, was the most common counting mistake in programming, and it had a cousin in every loop: start at 0 or at 1? Stop before the last item, or on it?',
-      'Most languages counted from zero, so the tenth item of a list was item 9. Writing <code>&lt;=</code> where <code>&lt;</code> was meant reached one item past the end. In some languages that was an error; in others the program quietly read whatever happened to lie next in memory, which was how several of the period\'s worst security flaws began.',
-      'Engineers liked to say that there were only two hard problems in computer science: cache invalidation, naming things, and off-by-one errors.',
-    ],
+    ...english['off-by-one'],
   });
 }
 
@@ -539,13 +474,6 @@ function coreDump(hall) {
   o.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, side: THREE.DoubleSide })));
   hall.add({
     id: 'core-dump', object: o, pos: [6.35, -7.23], rot: -0.48,
-    title: 'Core Dump', date: 'Memory of a crashed program, printed in full, c. 1975 CE (re-creation)',
-    provenance: 'One crash, one cart of paper',
-    short: 'When a program crashed, the system wrote out everything in its memory for an engineer to study. The name came from memory woven of magnetic cores.',
-    long: [
-      'The words <code>Segmentation fault (core dumped)</code> meant that a program had touched memory it did not own and had been stopped on the spot. As it died, the operating system saved a snapshot of its memory: the <em>core dump</em>.',
-      'The name outlived the technology. Main memory had once been woven from tiny magnetic rings, the cores of Hall I, and a "dump" was a complete printout of it, which engineers read page by page in hexadecimal, hunting for the one wrong number among millions.',
-      'Later dumps went to files rather than paper, and debuggers learned to read them, but the method stayed the same: an autopsy of a program, performed after the fact, usually by someone who had been asleep when it died.',
-    ],
+    ...english['core-dump'],
   });
 }

@@ -1,42 +1,46 @@
-import { isChinese, tr } from './locale.js';
+import { t, tr } from './locale.js';
 
-// Format changing values produced by the interactive exhibits. Literal labels
-// and descriptions share the same lookup as the rest of the museum.
-export function activityText(key) {
-  if (!isChinese()) return key;
-  const label = tr(key);
-  if (label !== key) return label;
-  let m;
-  if ((m = /^Stage (\d+) of (\d+)$/.exec(key))) return '第 ' + m[1] + ' 步，共 ' + m[2] + ' 步';
-  if ((m = /^Pipe to (\w+)$/.exec(key))) return '传给 ' + m[1];
-  if ((m = /^(\d+) columns$/.exec(key))) return m[1] + ' 列';
-  if ((m = /^(\d+) tokens?$/.exec(key))) return m[1] + ' 个词元';
-  if ((m = /^(\d+) min$/.exec(key))) return m[1] + ' 分钟';
-  if ((m = /^Threshold (\d+) · Crate (\d+) is cooling unnecessarily\.$/.exec(key))) {
-    return '阈值 ' + m[1] + ' · 第 ' + m[2] + ' 号箱子不需要冷藏。';
-  }
-  if ((m = /^Passed\. Both versions return (.+)\. Try another list\.$/.exec(key))) {
-    return '通过。两个版本都返回 ' + m[1] + '。再换一组数试试。';
-  }
-  if (key.endsWith('Interviewer: "Great. Now can you make it scale to a billion users?"')) {
-    return key.slice(0, key.lastIndexOf('Interviewer:')) + '面试官说：“很好。现在能让它支持十亿用户吗？”';
-  }
-  if ((m = /^Allowed per year · ([\d.]+) (seconds|minutes)\. (?:Promise broken|([\d.]+)% of your budget remains)\.$/.exec(key))) {
-    return '全年可停机 ' + m[1] + (m[2] === 'seconds' ? ' 秒。' : ' 分钟。') +
-      (m[3] ? '还剩 ' + m[3] + '% 的额度。' : '已超出承诺的时限。');
-  }
-  if ((m = /^(.+?) (moved to|to) (In progress|Review|Done)\.?$/.exec(key))) {
-    return m[2] === 'to' ? '将“' + tr(m[1]) + '”移至“' + tr(m[3]) + '”' :
-      '“' + tr(m[1]) + '”已移至“' + tr(m[3]) + '”。';
-  }
-  if ((m = /^(.+) done$/.exec(key))) return tr(m[1]) + '已完成';
-  if ((m = /^Night shift\s+\/\s+(\d+ \/ \d+) stamps$/.exec(key))) return '夜班   /   ' + m[1] + ' 枚印章';
-  if ((m = /^(.+)  (Relay|Orchard|Clock) stamp earned\.$/.exec(key))) {
-    return activityText(m[1]) + '  获得“' + tr(m[2]) + '”印章。';
-  }
-  if ((m = /^(\d+ \/ 4) sap\. (.+)$/.exec(key))) return '树液 ' + m[1] + '。' + activityText(m[2]);
-  if ((m = /^Still needed · (.+)$/.exec(key))) return '仍缺少 · ' + m[1].split(', ').map(tr).join('、');
-  if ((m = /^(Ship|Berth)(\s+\/.+)$/.exec(key))) return (m[1] === 'Ship' ? '船' : '泊位') + m[2];
-  if (key.startsWith('Pilot 12 ')) return key.replace('Pilot', '领航员').replace('Ship', '船').replace('Berth', '泊位');
-  return key;
+// Dynamic copy travels as an ID with its original values. No parsing of
+// rendered strings, especially text that may have come from a visitor.
+const formats = {
+  stage: (i,n)=>t('Stage '+i+' of '+n,'第 '+i+' 步，共 '+n+' 步'),
+  pipe: name=>t('Pipe to ','传给 ')+name,
+  columns: n=>n+t(' columns',' 列'),
+  tokens: n=>n+t(n===1?' token':' tokens',' 个词元'),
+  minutes: n=>n+t(' min',' 分钟'),
+  threshold: n=>t('Threshold '+n+' · Crate '+n+' is cooling unnecessarily.','阈值 '+n+' · 第 '+n+' 号箱子不需要冷藏。'),
+  passed: value=>t('Passed. Both versions return '+value+'. Try another list.','通过。两个版本都返回 '+value+'。再换一组数试试。'),
+  interview: lines=>lines+'\n\n'+t('Interviewer: "Great. Now can you make it scale to a billion users?"','面试官说：“很好。现在能让它支持十亿用户吗？”'),
+  budget: (limit,used)=>{
+    const duration=limit<1?(limit*60).toFixed(1)+t(' seconds',' 秒'):limit.toFixed(2)+t(' minutes',' 分钟');
+    const left=(100-used/limit*100).toFixed(1);
+    return t('Allowed per year · ','全年可停机 ')+duration+t('. ','。')+
+      (used>limit?t('Promise broken.','已超出承诺的时限。'):t(left+'% of your budget remains.','还剩 '+left+'% 的额度。'));
+  },
+  moved: (name,to)=>t(name+' moved to '+to+'.','“'+tr(name)+'”已移至“'+tr(to)+'”。'),
+  move: (name,to)=>t(name+' to '+to,'将“'+tr(name)+'”移至“'+tr(to)+'”'),
+  done: name=>tr(name)+t(' done','已完成'),
+  shift: tally=>t('Night shift   /   ','夜班   /   ')+tally+t(' stamps',' 枚印章'),
+  stamp: (result,name)=>activityText(result)+t('  '+name+' stamp earned.','  获得“'+tr(name)+'”印章。'),
+  sap: (cost,result)=>t(cost+' / 4 sap. ','树液 '+cost+' / 4。')+activityText(result),
+  missing: items=>t('Still needed · ','仍缺少 · ')+items.map(tr).join(t(', ','、')),
+  wheel: (i,n)=>(i?t('Berth','泊位'):t('Ship','船'))+'   /   '+n+(i?'   +2':'   +1'),
+  clocks: (a,b)=>t('Pilot 12   ·   Ship '+a+'   ·   Berth '+b,'领航员 12   ·   船 '+a+'   ·   泊位 '+b),
+};
+export const msg = (id,...args)=>({id,args});
+export const activityText = value=>typeof value==='object'?formats[value.id](...value.args):tr(String(value));
+
+const bindings = new WeakMap();
+export function present(el,value,attr) {
+  const draw=()=>{
+    const text=activityText(value);
+    if (attr) el.setAttribute(attr,text);
+    else el.textContent=text;
+  };
+  bindings.set(el,draw);
+  el.dataset.message=attr||'text';
+  draw();
+}
+export function refreshMessages(root) {
+  for (const el of root.querySelectorAll('[data-message]')) bindings.get(el)?.();
 }

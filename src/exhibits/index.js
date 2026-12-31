@@ -16,7 +16,7 @@ import * as habitat from './h10-habitat.js';
 import * as learning from './h11-ai.js';
 import * as finale from './finale.js';
 import * as ring from './ring.js';
-import { northHalls, stack, dependencyTree, annex } from './north-collection.js';
+import { northHalls, archive, stack, dependencyTree, annex } from './north-collection.js';
 
 
 export const HALLS = [
@@ -149,4 +149,5 @@ export function buildHall(hall, ctx) {
   if (hall.id === 'hunt') stack(hall);
   if (hall.id === 'branching') dependencyTree(hall);
   if (hall.id === 'ai') annex(hall);
+  archive(hall);
 }

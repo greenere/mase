@@ -2,7 +2,7 @@
 // against the end wall, leaving the aisle and both inspection arcs clear.
 import * as THREE from 'three';
 import { M, glow, neon } from './materials.js';
-import { put, plane, box, cyl, limb, tube, torus, atlasLabel, lightPool } from './props.js';
+import { put, plane, box, cyl, limb, tube, torus, label, atlasLabel, lightPool } from './props.js';
 import { strip, lightRing } from './strips.js';
 import { canvasTexture, FONT, rng } from './textures.js';
 
@@ -197,6 +197,152 @@ function lateOffice(h) {
       put(g,box(.044,.81,.05,M.darkMetal),s*1.1,5.6,z);
       if(s<0) put(g,box(2.55,.143,.33,M.trim),0,5.16,z);
       put(g,strip(2.34,.115,diffusers),0,5.08,z+s*.077);
+    }
+  }
+}
+
+// The remaining galleries keep their existing rear-wall exhibits and brass
+// walking loops. Build into the overhead space and the blank left wall,
+// opposite the quote. Keep the central sightline open from the airlock.
+export function roomArchitecture(h) {
+  const g=h.group;
+  const glowLine=neon(h.accent,.92);
+  const panel=(w,height,m,x,y,z)=>put(g,box(w,height,.08,m),x,y,z);
+  const rail=(x,y,z,length,m)=>put(g,box(.085,.1,length,m),x,y,z);
+  const back=(x,y,z,r,m)=>put(g,cyl(r,r,.08,m,32),x,y,z,pi/2);
+  switch(h.id) {
+    case 'cards': {
+      // A run of belt-driven tabulators, with flanged reels and flywheels.
+      for(const s of sides) {
+        rail(5.1*s,5.23,-2.7,11.5,M.brass);
+        for(const z of [-7.6,-3.9,-.2,3]) {
+          const x=5.1*s;
+          for(const dx of [-.24,.24]) put(g,cyl(.59,.59,.035,M.brass,32),x+dx,5.16,z,0,0,pi/2);
+          put(g,cyl(.46,.46,.45,M.darkWood,32),x,5.16,z,0,0,pi/2);
+          put(g,cyl(.13,.13,.64,M.steel),x,5.16,z,0,0,pi/2);
+        }
+        for(const dy of [-.46,.46]) put(g,box(.38,.023,10.6,M.beige),5.1*s,5.16+dy,-2.3);
+        for(const dx of [-1,1]) {
+          const x=s*5.45+dx;
+          back(x,4.08,-8.49,.83,M.frame);
+          put(g,torus(.71,.062,M.brass),x,4.08,-8.4);
+          for(let i=0;i<6;i++) put(g,box(1.39,.047,.065,M.copper),x,4.08,-8.39,0,0,pi*i/6);
+          back(x,4.08,-8.31,.2,M.brass);
+        }
+      }
+      break;
+    }
+    case 'tongues': {
+      // A grove of pale ribs forks towards the language tree.
+      for(const s of sides) for(const z of [-7.3,-4.7,-2.1,.5,3.1]) {
+        const foot=[s*6.98,3.77,z];
+        for(const dz of [-1,1]) {
+          tube(g,[foot,[s*6.36,4.24,z],[s*5.14,5.2,z+dz*.76],[s*2.9,5.79,z+dz*.98]],.082,M.shell,12);
+          limb(g,[s*2.9,5.79,z+dz*.98],[s*1.38,5.8,z+dz*.98],.022,glowLine);
+        }
+        limb(g,foot,[7.93*s,3.77,z],.086,M.steel);
+        put(g,cyl(.12,.07,.42,glowLine,6),s*6.98,3.58,z);
+      }
+      break;
+    }
+    case 'hunt': {
+      // A darkroom contact sheet. Follow a single missing line through the frames.
+      const film=canvasTexture(1536,256,(c,w,height)=>{
+        c.fillStyle='#100c13'; c.fillRect(0,0,w,height);
+        const rand=rng(1947);
+        for(let i=0;i<8;i++) {
+          const x=i*192;
+          c.fillStyle=i===5?'#64261b':'#222c38';c.fillRect(x+6,28,180,200);
+          c.fillStyle='#efdcc5';
+          for(let j=0;j<8;j++)for(const y of [6,236]) c.fillRect(x+6+j*24,y,13,13);
+          for(let j=0;j<11;j++) {
+            const len=54+Math.floor(rand()*6)*11;
+            if(j===6 && i===5) continue;
+            c.fillStyle=j===6?'#ff8844':'#83999f';c.fillRect(x+21,48+j*15,len,6);
+          }
+        }
+      });
+      put(g,plane(10.8,1.8,new THREE.MeshBasicMaterial({map:film})), -7.82,4.33,-2.5,0,pi/2);
+      for(const s of sides) rail(s*5.42,5.67,-2.6,11.8,M.frame);
+      for(const z of [-6.7,-3.9,-1.1,1.7]) for(const s of sides) {
+        const x=5.42*s;
+        put(g,cyl(.18,.44,.64,M.frame,20),x,5.28,z,.18,0,-s*.37);
+        put(g,cyl(.39,.39,.06,glow(0xff754b,1.25)),x-s*.13,4.99,z-.06,.18,0,-s*.37);
+      }
+      break;
+    }
+    case 'branching': {
+      // A railway junction with diverging sleepers and return tracks.
+      for(const s of sides) {
+        for(const offset of [-.28,.28]) {
+          tube(g,[[s*3.5+offset,5.57,3.4],[s*3.5+offset,5.56,.8],[s*6+offset,4.85,-2.6],[s*6+offset,4.85,-6.8],[s*4.6+offset,4.2,-8.48]],.048,M.steel,38);
+        }
+        for(let i=0;i<16;i++) {
+          panel(.92,.06,M.brass,s*6,4.77,-2.7-i*.26);
+          if(i%5===0) put(g,cyl(.05,.05,1.2,M.frame),s*6,5.39,-2.7-i*.26);
+        }
+        for(let i=0;i<3;i++) {
+          const x=s*(4.55+i*.85);
+          panel(.59,1.24,M.darkMetal,x,4.38,-.41);
+          back(x,4.65,-.32,.18,i?M.steel:glowLine);
+          back(x,4.13,-.32,.18,i?neon('#86e5e1',.87):M.steel);
+          limb(g,[x,4.98,-.41],[x,6,-.41],.03,M.steel);
+        }
+      }
+      break;
+    }
+    case 'trials': {
+      // The build lab has suspended, numbered test bays. One cell is red.
+      for (const s of sides) for(let i=0;i<4;i++){
+        const z=1.9-i*2.9;
+        put(g,box(4.28,.17,2.45,M.shell),s*5.1,5.64,z);
+        for(let j=0;j<6;j++) {
+          const x=s*(3.51+j*.64);
+          put(g,box(.58,.1,2.14,M.frame),x,5.51,z);
+          put(g,box(.4,.06,1.81,i===1&&j===3&&s<0?neon('#ff5c46',1.1):glow('#c8efff',.76)),x,5.42,z);
+        }
+        panel(3.94,.45,M.putty,s*5.1,5.29,z+1.22);
+        put(g,label('QA  /  0'+(i+1+(s>0?4:0)),1.78,.3,{color:'#1b3040',size:72,w:480,h:88}),s*5.1,5.28,z+1.275);
+      }
+      break;
+    }
+    case 'oracles': {
+      // Upper stacks and a brass rolling ladder above the old reading desks.
+      const book=[M.darkWood,M.beige,M.red,M.blue,M.green,M.fabric];
+      const rand=rng(1988);
+      for(let j=0;j<5;j++){
+        const y=3.12+j*.46;
+        put(g,box(.48,.055,11.7,M.darkWood),-7.63,y,-2.5);
+        for(let i=0;i<83;i++) {
+          const height=.27+rand()*.14;
+          put(g,box(.26,height,.127,book[Math.floor(rand()*6)]),-7.58,y+.025+height/2,i*.139-8.21);
+        }
+      }
+      rail(-7.18,5.37,-2.5,11.64,M.brass);
+      for(const z of [-6.5,1.6]){
+        for (const dz of [-.32,.32]) limb(g,[-7.18,5.37,z+dz],[-6.51,3.07,z+dz],.044,M.brass);
+        for(let i=0;i<8;i++) put(g,box(.09,.046,.64,M.wood),-6.56-i*.08,3.26+i*.28,z);
+      }
+      for(const z of [-6,-3,0,3])for(const s of sides)
+        tube(g,[[s*7.26,4.98,z],[s*6.55,5.48,z],[s*4.32,5.72,z],[0,5.72,z]],.12,M.darkWood,12);
+      break;
+    }
+    case 'machines': {
+      // Server-room air handlers facing the cable trays, a cold aisle between.
+      for(const s of sides) {
+        rail(s*2.25,5.76,-2.44,12.2,M.steel);
+        for(const z of [-7.1,-4.25,-1.4,1.45]) {
+          const x=s*5.13;
+          put(g,box(2.66,.6,2.62,M.darkMetal),x,5.57,z);
+          for(let i=0;i<14;i++) put(g,box(2.35,.04,.052,M.steel),x,5.24,z-1.1+i*.17);
+          put(g,strip(2.44,.036,glowLine),x,5.39,z+1.32);
+          for(const dx of [-.84,.84]) {
+            back(x+dx,5.65,z+1.34,.19,M.frame);
+            for(let i=0;i<4;i++) put(g,box(.32,.04,.03,M.steel),x+dx,5.65,z+1.4,0,0,i*pi/4);
+          }
+        }
+      }
+      break;
     }
   }
 }

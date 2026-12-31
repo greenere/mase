@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 import { kanban as kanbanActivity } from './activities.js';
 // HALL VII: Ceremonies of the Sprint (process, meetings, estimation)
 import * as THREE from 'three';
@@ -62,14 +63,7 @@ function kanban(hall) {
     action: 'Move the notes', widget: kanbanActivity, merge: true,
     id: 'kanban', object: o, pos: [0, -8.84], wall: true, collide: false,
     placard: { wall: true, x: 2.85, y: 0.95, z: 0.03 },
-    title: 'The Board', date: 'Kanban board, sprint 47, c. 2017 CE',
-    provenance: 'Recovered intact; the sticky notes had to be re-glued',
-    short: 'Work as paper squares moving left to right. The middle column, as on almost every surviving board, is full.',
-    long: [
-      'Teams tracked their work on boards divided into columns: things to do, things in progress, things in review, things done. Each task was a sticky note, later a virtual card in a <em>ticketing system</em>, and moving a card to "DONE" was one of the small pleasures of the job.',
-      'The method came from Toyota\'s factory floors, where <em>kanban</em> cards limited how much work was in flight. Software teams adopted the board and frequently ignored the limit: note "WIP LIMIT: 3" written above a column containing nine cards, including "Dark mode" twice.',
-      'The "DONE" column on boards of this period is consistently the emptiest. Archaeologists debate whether work was rarely finished, or rarely moved once finished.',
-    ],
+    ...english['kanban'],
   });
 }
 
@@ -107,14 +101,7 @@ function standup(hall) {
   hall.add({
     id: 'standup', orbit: 'full', object: o, pos: [0, -2.73], collide: { radius: 1.65 },
     placard: { x: 2.0, z: 1.3 },
-    title: 'The Daily Standup', date: 'Marble group, after a scene repeated every weekday, 2001 – 2031 CE',
-    provenance: 'Commissioned for this hall',
-    short: 'Every morning, the team stood in a circle so the meeting would stay short. It did not stay short.',
-    long: [
-      'Scrum gave developers fifteen minutes each working day to check their progress and adjust their plans. Many teams stood in a circle and took turns answering three questions. What did I do yesterday? What will I do today? What is blocking me?',
-      'On the calendar entry at their feet, somebody has crossed out fifteen and written forty. Status reports became problem-solving sessions and problem-solving sessions became debates. “Let’s take that offline” was the ritual phrase for ending a digression. It was said several times per meeting.',
-      'The sculptor has shown half of the team holding coffee. Our research suggests this is an underestimate.',
-    ],
+    ...english['standup'],
   });
 }
 
@@ -141,14 +128,7 @@ function waterfall(hall) {
   block(o, 0.5, 0.04, 0.8, water, 1.35, 0, 0);
   hall.add({
     id: 'waterfall', object: o, pos: [-5.05, 0.5], rot: 1.32,
-    title: 'The Waterfall', date: 'Sequential development model, 1970 – c. 2005 CE',
-    provenance: 'Fountain built to the classic diagram',
-    short: 'Requirements, then design, then code, then testing, each phase flowing down into the next, never back up.',
-    long: [
-      'For decades large software projects were run like construction projects: first gather every requirement, then design the whole system, then write all the code, then test it, then maintain it. Each phase finished before the next began, like water falling down a staircase.',
-      'The diagram is usually traced to a 1970 paper by Winston Royce. Royce in fact presented it as an example of what not to do, warning that it was "risky and invites failure", and recommended iteration. Generations of managers read the diagram and skipped the text.',
-      'Waterfall projects routinely discovered at the testing stage, years in, that the requirements had been wrong. Its failures produced the rebellion displayed on the twin tablets across the hall.',
-    ],
+    ...english['waterfall'],
     update(t) { waterTex.offset.y = -t * 0.6; },
   });
 }
@@ -184,14 +164,7 @@ function manifesto(hall) {
   hall.add({
     id: 'manifesto', orbit: 'page', object: o, pos: [4.9, 0.42], rot: -1.31,
     placard: { left: true },
-    title: 'The Agile Manifesto', date: 'Snowbird, Utah, February 2001 CE',
-    provenance: 'Text as published; tablets after a later, reverent tradition',
-    short: 'Seventeen engineers at a ski lodge wrote four sentences that reorganised how the world built software.',
-    long: [
-      'In February 2001, seventeen software practitioners met at a ski resort in Utah to find common ground among their "lightweight" methods. They produced a one-page <em>Manifesto for Agile Software Development</em>: four values, each preferring something over something else, and twelve principles.',
-      'Its central idea was to build software in short cycles, showing working results to customers early and changing course as you learned, rather than following a plan drawn up years before. Within two decades it was the official method of most of the industry.',
-      'Success brought its own irony. "Agile" became a certification business, with consultants, frameworks, ceremonies and tools: an elaborate process, built on a document whose first line valued individuals over processes and tools. Several of the original signatories said so, loudly.',
-    ],
+    ...english['manifesto'],
   });
 }
 
@@ -215,14 +188,7 @@ function planningPoker(hall) {
   });
   hall.add({
     id: 'planning-poker', object: group, pos: [5.5, -5.86], rot: -0.84,
-    title: 'Planning Poker', date: 'Estimation deck, c. 2002 – 2031 CE',
-    provenance: 'Deck of thirteen, including the coffee card',
-    short: 'Each engineer secretly chose a card estimating a task\'s difficulty. The numbers grew further apart as they grew larger.',
-    long: [
-      'Estimating how long software would take was the profession\'s great unsolved problem. One ritual for it was <em>planning poker</em>: each team member chose a card in secret, all revealed together, and the highest and lowest explained themselves.',
-      'Estimates were in <em>story points</em>, a deliberately abstract unit of effort that was, officially, not time. Everyone converted them into time anyway. The values follow a rough Fibonacci sequence, because uncertainty grows with size; the difference between 1 and 2 matters, the difference between 40 and 41 is fiction.',
-      'The "?" card meant "I have no idea." The coffee cup meant "I need a break." Field reports suggest the coffee card was played more often than 13.',
-    ],
+    ...english['planning-poker'],
   });
 }
 
@@ -253,14 +219,7 @@ function gantt(hall) {
   hall.add({
     id: 'gantt', object: o, pos: [-7.84, -2.66], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 2.45, y: 1.3, z: 0.03 },
-    title: 'The Master Plan', date: 'Gantt chart, version 14, c. 1998 CE',
-    provenance: 'Pinned to a project room wall for nineteen months',
-    short: 'A twelve-month plan, with a red line marking today: month nineteen.',
-    long: [
-      'Project managers drew schedules as <em>Gantt charts</em>: horizontal bars for each task across a calendar. The charts were clear, persuasive and almost always wrong.',
-      'Software was notoriously hard to schedule. In 1975 Fred Brooks set down what became <em>Brooks\'s law</em>: "adding manpower to a late software project makes it later", because newcomers must be taught by the very people who are already behind. He also observed that the bearing of a child takes nine months, no matter how many women are assigned.',
-      'Engineers had their own rule, attributed to Tom Cargill of Bell Labs: the first 90 percent of the code accounts for the first 90 percent of the development time; the remaining 10 percent accounts for the other 90 percent.',
-    ],
+    ...english['gantt'],
   });
 }
 
@@ -288,14 +247,7 @@ function burndown(hall) {
   hall.add({
     id: 'burndown', object: o, pos: [7.84, -2.58], rot: -Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: -1.65, y: 1.3, z: 0.03 },
-    title: 'Burndown', date: 'Sprint 47, c. 2017 CE',
-    provenance: 'Printed for a retrospective meeting',
-    short: 'The work remaining in a two-week sprint, day by day. It was supposed to slope gently down. It did not.',
-    long: [
-      'Agile teams worked in <em>sprints</em>, typically two weeks long, and tracked remaining work on a <em>burndown chart</em>. The ideal line descends steadily to zero on the final day.',
-      'The real line here is characteristic of the corpus: flat for days, rising as new work is discovered, then plunging vertically on the last afternoon as unfinished tasks are moved to the next sprint, an act the period called "descoping".',
-      'Each sprint ended with a <em>retrospective</em>, in which the team discussed what had gone wrong and agreed to improve. The next chart, in most surviving archives, looks the same.',
-    ],
+    ...english['burndown'],
   });
 }
 
@@ -327,14 +279,7 @@ function backlog(hall) {
   put(o, plane(0.6, 0.056, new THREE.MeshBasicMaterial({ map: counter })), 0, 0.36, 0.4015);
   hall.add({
     id: 'backlog', object: o, pos: [-5.55, -6.33], rot: 0.75,
-    title: 'The Backlog', date: 'Every unfinished request of one team, c. 2018 CE',
-    provenance: 'Exported from the team\'s tracker in full and printed one ticket to a card',
-    short: 'Every idea, request and bug report a team had promised to get to. It only ever grew.',
-    long: [
-      'Teams kept a <em>backlog</em>: an ordered list of everything they might build, fix or investigate. Each sprint they took a few items from the top. Everyone else, all day, added new ones.',
-      'Items near the bottom were rarely read again. Some backlogs held thousands of tickets older than the engineers assigned to them. Now and then a manager declared "backlog bankruptcy", closed everything more than a year old, and felt lighter for about a week.',
-      'This column holds a single team\'s backlog, as recovered. The older tickets, at the bottom, have yellowed. The curators stopped printing when the column reached the height of the hall\'s lights.',
-    ],
+    ...english['backlog'],
   });
 }
 
@@ -374,13 +319,6 @@ function speakerphone(hall) {
   for (const s of [1, -1]) put(o, plane(0.24, 0.07, tm), -0.18, top + 0.032, -0.2 + s * 0.017, s * -0.5, s < 0 ? Math.PI : 0, 0);
   hall.add({
     id: 'speakerphone', object: o, pos: [6.4, 2.4], rot: -2.52,
-    title: 'The Conference Call', date: 'Three-legged speakerphone, c. 1995 – 2020 CE',
-    provenance: 'Recovered from the middle of a meeting-room table, still muted',
-    short: 'Teams spread across cities met through this device several times a day. Its most-used phrase was "Sorry, you go ahead."',
-    long: [
-      'This triangular speakerphone sat at the centre of meeting-room tables for a quarter of a century, so that colleagues in other offices could join by telephone. Its three microphones heard every corner of the room equally badly.',
-      'The calls had a liturgy of their own: "Who just joined?", "Can everyone see my screen?", "I think you\'re on mute", "Sorry, you go ahead", "Let\'s take this offline". Researchers have catalogued dozens of such formulae, most of them still in use when the devices were retired.',
-      'Many meetings recurred chiefly because they were already in the calendar. A saying of the period held that most of them could have been an email. The museum has recovered the email. It could have been nothing.',
-    ],
+    ...english['speakerphone'],
   });
 }

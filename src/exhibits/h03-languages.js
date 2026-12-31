@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 import { tabWidth } from './activities.js';
 // HALL III: The Tongues (programming languages and their quarrels)
 import * as THREE from 'three';
@@ -56,15 +57,7 @@ function wallOfTongues(hall) {
   hall.add({
     id: 'tongues', object: o, pos: [0, -8.84], wall: true, collide: false,
     placard: { wall: true, x: 3.4, y: 1.0, z: 0.03 },
-    title: 'The Wall of Tongues', date: '15 of nearly 9,000 recorded languages, 1957 – 2015 CE',
-    provenance: 'Inscriptions chosen by the curators; selection hotly disputed',
-    short: 'Each tablet bears a language, its year of birth, its makers, and a line in its own dialect.',
-    long: [
-      'Humans never agreed on how to talk to machines. Over seventy years they designed close to nine thousand programming languages, each meant to fix what the last got wrong. Fifteen of the most influential are carved here.',
-      'Languages had cultures. FORTRAN belonged to physicists, COBOL to banks, C to the builders of operating systems, Perl to system administrators who wanted to finish before lunch. JavaScript, written in ten days in 1995, ran in every web browser and so became, by accident, the most used language on Earth.',
-      'Engineers identified with their languages, and argued about them with a passion historians struggle to explain. Choosing the wrong one for a project could doom it; choosing the fashionable one could doom it faster.',
-      'NOTE: Visitors frequently ask the museum to add their own ancestor\'s favourite language. The curators keep a list. It is very long.',
-    ],
+    ...english['tongues'],
   });
 }
 
@@ -85,14 +78,7 @@ function semicolon(hall) {
   o.add(s);
   hall.add({
     id: 'semicolon', object: o, pos: [-4.75, -5.06], rot: 1.09,
-    title: 'The Semicolon', date: 'Black marble, after the statement terminator, 1958 – 2031 CE',
-    provenance: 'Commissioned for this hall',
-    short: 'The most consequential punctuation mark in history. Omitting one could stop an entire program from being built.',
-    long: [
-      'In the dominant family of languages descended from ALGOL and C, every statement ended with a semicolon. Forgetting one produced an error, and because compilers often noticed only on the following line, the error message pointed at the wrong place.',
-      '<code>error: expected \';\' before \'}\' token</code> may be the most frequently displayed sentence in the history of software. Generations of students lost their first hours of programming to it.',
-      'Later languages fought back. Python abolished the semicolon. JavaScript made it optional and inserted it automatically, by rules so subtle that engineers argued about them for twenty-five years. Pranksters replaced semicolons in colleagues\' code with the Greek question mark, which looks identical and is not.',
-    ],
+    ...english['semicolon'],
   });
 }
 
@@ -134,14 +120,7 @@ function tabsSpaces(hall) {
   hall.add({
     action: 'Balance the scale', widget: tabWidth,
     id: 'tabs-spaces', object: o, pos: [4.75, -5.18], rot: -0.95,
-    title: 'Tabs versus Spaces', date: 'Balance, c. 1970 – 2031 CE',
-    provenance: 'The scale has never settled',
-    short: 'One Tab key against four presses of the space bar. The debate over how to indent code was never resolved.',
-    long: [
-      'Code was indented to show its structure, and engineers could not agree on how: with the Tab character, or with spaces, usually four, sometimes two, occasionally eight.',
-      'The two sides fought for half a century. Python\'s style guide favoured spaces; the Go language\'s formatter enforced tabs. A 2017 analysis of a large developer survey found that those who used spaces reported higher salaries than those who used tabs, which settled nothing and enraged everyone.',
-      'Some teams resolved the matter by installing tools that reformatted every file automatically, so nobody had to decide. This is widely regarded as the first case of engineers delegating a decision to a machine because they could not bear to make it themselves.',
-    ],
+    ...english['tabs-spaces'],
     update(t) {
       const a = this.tabWidth ? Math.sign(this.tabWidth - 4) * 0.12 : Math.sin(t * 0.45) * 0.1;
       beam.rotation.z = a;
@@ -158,15 +137,7 @@ function nullCase(hall) {
   put(top, box(0.12, 0.004, 0.12, new THREE.MeshStandardMaterial({ color: 0x2a2b2e, roughness: 0.5 })), 0, 0.002, -0.05);
   hall.add({
     id: 'null', keepCase: true, object: group, pos: [-4.85, 0.46], rot: 1.3,
-    title: 'The Null Reference', date: 'ALGOL W, 1965 CE',
-    provenance: 'Case intentionally empty',
-    short: 'This case contains nothing. Programs that touched it crashed. Its inventor called it his billion-dollar mistake.',
-    long: [
-      'The case is not empty by accident. It holds <code>null</code>: a reference that points to nothing at all.',
-      'Tony Hoare introduced the null reference into the ALGOL W language in 1965 "simply because it was so easy to implement". In 2009 he apologised for it publicly, calling it his billion-dollar mistake, a figure most engineers considered an underestimate.',
-      'Any program that tried to use what a null reference pointed at would crash, with an error that became the most familiar in the trade: <code>NullPointerException</code>, <code>segmentation fault</code>, <code>undefined is not a function</code>. Later languages added elaborate systems to make null impossible, which engineers circumvented immediately.',
-      'NOTE: Please do not tap the glass. The last visitor who reached inside is said to have been dereferenced.',
-    ],
+    ...english['null'],
   });
 }
 
@@ -196,14 +167,7 @@ function parenJar(hall) {
   hall.add({
     id: 'parens', object: o, pos: [4.85, 0.46], rot: -1.3,
     placard: { left: true },
-    title: 'Jar of Closing Parentheses', date: 'Lisp, 1958 CE onward',
-    provenance: 'Collected from the ends of Lisp programs',
-    short: 'Lisp wrote everything in nested brackets. Programs commonly ended in long runs of closing parentheses, collected here.',
-    long: [
-      'Lisp, created by John McCarthy in 1958, is the second-oldest high-level language still in use. Its programs and its data were written in the same form: lists in parentheses, nested inside other lists. Code could therefore write and rewrite code, an idea decades ahead of its time.',
-      'The cost was punctuation. A Lisp function frequently ended in a run like <code>)))))))</code>, and detractors expanded its name to "Lots of Irritating Superfluous Parentheses". Devotees replied that their editors balanced the brackets for them, and that the rest of the world simply had not understood yet.',
-      'Lisp ideas, such as garbage collection and functions as values, quietly entered almost every later language. The parentheses, mostly, did not.',
-    ],
+    ...english['parens'],
   });
 }
 
@@ -221,14 +185,7 @@ function regexFrieze(hall) {
   hall.add({
     id: 'regex', object: o, pos: [-7.84, -2.0], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 1.0, y: 1.3, z: 0.03 },
-    title: 'The Undeciphered Inscription', date: 'Regular expression, c. 2000 – 2031 CE',
-    provenance: 'Found, in variants, in millions of programs',
-    short: 'A pattern for recognising an email address. Most engineers who used it could not read it.',
-    long: [
-      '<em>Regular expressions</em> were a tiny language for describing patterns in text, embedded inside almost every other language. Simple ones were elegant: <code>\\d+</code> means "one or more digits".',
-      'Complex ones were not. This frieze reproduces part of a widely circulated expression for validating email addresses, copied from program to program for decades. Few who pasted it understood it, and it still did not match every valid address.',
-      '"Some people, when confronted with a problem, think: I know, I\'ll use regular expressions. Now they have two problems." The remark, made by Jamie Zawinski in 1997, was quoted by engineers for the rest of the era, usually while writing a regular expression.',
-    ],
+    ...english['regex'],
   });
 }
 
@@ -253,14 +210,7 @@ function esoteric(hall) {
   put(o, new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.66, 0.25), [stone, stone, stone, stone, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }), stone]), 0, 0.3 + 0.83, 0);
   hall.add({
     id: 'esoteric', object: o, pos: [7.25, -3.0], rot: -Math.PI / 2,
-    title: 'Esoteric Tongues', date: 'Brainfuck (1993), LOLCODE (2007), Whitespace (2003)',
-    provenance: 'Stele of jokes, taken seriously by their authors',
-    short: 'Languages designed to be absurd. All three inscriptions print a greeting. The last is written entirely in invisible characters.',
-    long: [
-      'Not every language was meant to be useful. Engineers also built <em>esoteric</em> languages, as jokes, puzzles and art. Their existence suggests that programming was, for many of its practitioners, a form of play.',
-      'The first inscription is in Brainfuck, which has only eight commands, each a single symbol. The second is LOLCODE, modelled on the captions of internet cat pictures. The third is in Whitespace, whose programs consist only of spaces, tabs and line breaks; the curators assure visitors that the blank space in brackets is a complete, working program.',
-      'The most extreme, Malbolge (1998), was designed to be nearly impossible to write in. Its first working program was not written by a human at all: it was found two years later by a search program. Historians now regard this as an omen.',
-    ],
+    ...english['esoteric'],
   });
 }
 
@@ -404,15 +354,7 @@ function familyTree(hall) {
   hall.add({
     id: 'family-tree', orbit: 'full', object: o, pos: [0, -2.78], collide: { radius: 1.62 }, field: false, merge: true, keep: [tree],
     placard: { x: 1.76, z: 1.38 },
-    title: 'The Family Tree of Tongues', date: 'Lineage sculpture, 28 languages, 1957 – 2016 CE',
-    provenance: 'Assembled from the languages\' own accounts of their ancestry',
-    short: 'Height is time. Every line is an influence: a language borrowing the ideas, the syntax or the mistakes of an older one.',
-    long: [
-      'Programming languages were not invented from nothing. Each borrowed from its predecessors, and engineers traced their lineages as carefully as any royal house. This sculpture follows twenty-eight of the most influential, rising from 1957 at the base to 2016 at the crown.',
-      'Two great roots carry most of the weight. ALGOL, designed by an international committee around 1960, passed its block structure to Pascal, C and, through them, to nearly every mainstream language that followed. LISP, from 1958, seeded the functional family: Scheme, ML, Haskell and, by marriage, JavaScript.',
-      'The branches cross constantly. Java took its syntax from C++ and its manners from Smalltalk. JavaScript borrowed the look of Java and the soul of Scheme. TypeScript, a later graft, added the type system its parent had refused for seventeen years.',
-      'NOTE: The tree turns slowly so that every name passes the visitor in turn. Several factions have petitioned the museum to place their language higher. Height is time, and time is not negotiable.',
-    ],
+    ...english['family-tree'],
     action: 'Trace a language', widget: explore,
     update(t,dt,ex,{ player }) {
       if (facing === null) tree.rotation.y += dt*.035;
@@ -449,15 +391,7 @@ function gotoSign(hall) {
   for (const y of [1.58, 1.88, 2.16]) put(o, box(0.09, 0.035, 0.07, M.darkMetal), 0, y, 0.02);
   hall.add({
     id: 'goto', object: o, pos: [-6.45, -7], rot: 0.45,
-    title: 'Go To Statement Considered Harmful', date: 'Street sign, after a letter by Edsger W. Dijkstra, March 1968 CE',
-    provenance: 'Origin unknown; the curators suspect a student union',
-    short: 'One statement let a program jump to any line it liked. Dijkstra argued that it turned code into a maze, and a generation of languages took the sign to heart.',
-    long: [
-      'Early languages had a statement called <code>GOTO</code>, which sent the program to any other line. It was simple and powerful, and programs built from it grew into tangles their own authors could not follow. Engineers called the result <em>spaghetti code</em>.',
-      'In March 1968 the <em>Communications of the ACM</em> printed a letter from Edsger W. Dijkstra arguing that "the quality of programmers is a decreasing function of the density of go to statements in the programs they produce." The editor, Niklaus Wirth, gave it the headline on this sign.',
-      'The letter helped launch <em>structured programming</em>: loops, conditions and functions instead of jumps. "Considered harmful" became a genre of its own, attached to hundreds of later essays on everything from global variables to meetings, and eventually to an essay titled "\'Considered Harmful\' Essays Considered Harmful".',
-      'GOTO never quite died. It lived on in C and in the operating systems written in it, where engineers used it, a little sheepishly, to clean up after errors.',
-    ],
+    ...english['goto'],
   });
 }
 
@@ -504,13 +438,6 @@ function helloWorld(hall) {
   }
   hall.add({
     id: 'hello-world', object: group, pos: [6.48, 2.53], rot: -2.53,
-    title: 'hello, world', date: 'Opening pages of a 1978 programming manual (facsimile)',
-    provenance: 'Lent by the Atrium, which keeps the stone version',
-    short: 'The first program almost every engineer wrote: two words printed to the screen, to prove that everything worked.',
-    long: [
-      'The tradition began in Bell Labs tutorials written by Brian Kernighan in the early 1970s. It was fixed in place by the 1978 book <em>The C Programming Language</em>, by Kernighan and Dennis Ritchie, whose first example printed <code>hello, world</code>: lower case, with a comma.',
-      'For half a century, learning any new language began the same way. If the greeting appeared, the tools were installed, the files were in the right place and the machine was listening. Engineers with thirty years of experience still wrote it first, out of habit and out of caution.',
-      'Collections of the program in hundreds of languages were among the first comparative studies of the field. The Atrium holds the museum\'s own, carved in stone.',
-    ],
+    ...english['hello-world'],
   });
 }

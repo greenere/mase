@@ -1,3 +1,5 @@
+import { msg, present } from '../i18n/activities.js';
+import { english } from '../i18n/collection.js';
 // Three maintenance jobs preserved as working models from the outer settlements.
 import * as THREE from 'three';
 import { M, neon } from '../world/materials.js';
@@ -63,15 +65,9 @@ export function relay(hall) {
   }
   pose();
   hall.add({
-    id:'long-patch', idleGlow:.18, title:'The Eight-Year Patch', date:'Pair of courier sails, 2521 CE',
+    id:'long-patch', idleGlow:.18, ...english['long-patch'],
     object:o, pos:[3.74,7.12], rot:-.45, collide:{radius:.94}, merge:true, keep:packets,
-    accent:apricot, spot:false, provenance:'Scale model from the Larkspur relay school',
-    short:'The engineer who sent the first packet had retired by the time the reply came back.',
-    long:[
-      'The two lights stand for ports four light-years apart. A pilot could wake in either port with a map written in the other’s alphabet. For a while, the sign for a safe berth in one meant a flooded shaft in the other.',
-      'Both ports had to learn to read the new maps while ships carrying the old ones were still in flight. Each pulse here stands for four years of waiting. The pale return pulse was the last pilot confirming she had arrived.',
-      'We found a dent in the blue sail. For forty years pupils had been pressing it to hurry the reply.',
-    ],
+    accent:apricot, spot:false,
     update(t,dt){ if (sent === null && dt) { phase = (phase+dt*.13)%1; pose(); } },
     action:'Dispatch a patch',
     widget(el,ctx,ex){
@@ -143,15 +139,9 @@ export function orchard(hall) {
     boughs.push(bush);
   }
   hall.add({
-    id:'compiler-orchard', idleGlow:.18, orbit: 'full', title:'The Compiler Orchard', date:'Winter cutting, 2673 CE',
+    id:'compiler-orchard', idleGlow:.18, orbit: 'full', ...english['compiler-orchard'],
     object:o,pos:[-3.12,6.98],rot:.5,merge:true,keep:boughs,collide:{radius:1.06},
-    accent:mint,spot:false,provenance:'Pelagos tidal archive, moon of a wandering planet',
-    short:'Each spring the harbour grew its software again. This cutting still knows the names of the boats.',
-    long:[
-      'After Pelagos lost its star, the harbour stored its programs in the veins of salt leaves. A bud grew along the path of a calculation. The pattern of the veins told the next bud where to begin.',
-      'A winter cutting could carry four measures of sap through the dark. The original gardeners saved the tides and the heating schedule. When the boats returned, the harbour addressed each of them as “vessel”.',
-      'Look for the green graft. A child noticed that the tide table and the heat pump both counted the same turning of the moon. Sharing that one calculation left room for every boat’s name.',
-    ],
+    accent:mint,spot:false,
     update(t,dt){ if(dt) boughs.forEach((b,i)=>{b.rotation.z=.038*Math.sin(.78*t+i*2);}); },
     action:'Keep a cutting',
     widget(el,ctx,ex){
@@ -172,8 +162,8 @@ export function orchard(hall) {
           b.setAttribute('aria-pressed',String(chosen.has(i)));
           boughs[i].scale.setScalar(!chosen.size || chosen.has(i) ? 1 : .58);
         });
-        task.status(cost+' / 4 sap. '+(cost>4?'Too much. The estuary graft shares one calculation.':
-          ok?'In spring the harbour greets the first boat by name. Welcome home, Linnet.':'Still needed · '+missing.join(', ')),ok);
+        task.status(msg('sap',cost,cost>4?'Too much. The estuary graft shares one calculation.':
+          ok?'In spring the harbour greets the first boat by name. Welcome home, Linnet.':msg('missing',missing)),ok);
       }
       draw();
       return ()=>boughs.forEach(b=>b.scale.setScalar(1));
@@ -210,15 +200,9 @@ export function clock(hall) {
   function pose() { wheels.forEach((w,i)=>{w.rotation.z=-phases[i]*tau/12;}); }
   pose();
   hall.add({
-    id:'common-second',idleGlow:.28,title:'A Second in Common',date:'Synchroniser, 2816 CE',
+    id:'common-second',idleGlow:.28,...english['common-second'],
     object:o,pos:[-5.95,13.1],rot:pi,merge:true,keep:[...wheels,glass],collide:{radius:.9},
-    accent:violet,spot:false,provenance:'Return berth 6, high Mars orbit',
-    short:'For one second a year a ship, a passenger and a very slow mind could hear each other laugh.',
-    long:[
-      'The amber hand belonged to a human pilot. The blue belonged to her ship. The violet hand kept time for the thinker grown into the rock of the berth. One of its thoughts took most of the winter.',
-      'The three had known each other for a century in letters. When they asked for a conversation, the clockmakers gave them a single second in which their answers would arrive together.',
-      'Only the opening of that conversation survives. Somebody had been saving a joke for ninety-three years. They all started to tell it at once.',
-    ],
+    accent:violet,spot:false,
     update(t,dt){ if(dt) glass.rotation.z=t*.23; },
     action:'Set the clocks',
     widget(el,ctx,ex){
@@ -226,9 +210,9 @@ export function clock(hall) {
       const buttons=[1,2].map(i=>task.button('',()=>{phases[1]=(phases[1]+1)%12; if(i===2) phases[2]=(phases[2]+2)%12; draw();}));
       function draw(){
         pose();
-        buttons.forEach((b,i)=>{b.textContent=['Ship','Berth'][i]+'   /   '+(phases[i+1]||12)+(i?'   +2':'   +1');});
+        buttons.forEach((b,i)=>present(b,msg('wheel',i,phases[i+1]||12)));
         const ok=phases.every(p=>!p);
-        task.status(ok?'The clocks agree. For one second the whole dock fills with laughter.':'Pilot 12   ·   Ship '+(phases[1]||12)+'   ·   Berth '+(phases[2]||12),ok);
+        task.status(ok?'The clocks agree. For one second the whole dock fills with laughter.':msg('clocks',phases[1]||12,phases[2]||12),ok);
       }
       draw();
       return ()=>{ phases[1]=9;phases[2]=8;pose(); };

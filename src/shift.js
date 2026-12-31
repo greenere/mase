@@ -1,3 +1,4 @@
+import { msg, present } from './i18n/activities.js';
 import { t } from './i18n/locale.js';
 
 // A ticket belongs to this browser. Only the three solved station IDs are kept.
@@ -36,8 +37,8 @@ export function shiftTask(el, ctx, ex, prompt) {
       ctx.audio.play('success');
     }
     const current = stations.find(s => s.id === ex.id);
-    view.querySelector('h3').textContent = 'Night shift   /   ' + score() + ' stamps';
-    report.textContent = message + (solved ? '  ' + current.name + ' stamp earned.' : '');
+    present(view.querySelector('h3'),msg('shift',score()));
+    present(report,solved?msg('stamp',message,current.name):message);
     end.replaceChildren();
     if (!stamped(ex.id)) return;
     const next = stations.find(s => !stamped(s.id));

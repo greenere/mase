@@ -1,3 +1,5 @@
+import { msg, present } from '../i18n/activities.js';
+import { english } from '../i18n/collection.js';
 // HALL X: Habitat of the Engineer (desks, interviews, the fuel of code)
 import * as THREE from 'three';
 import { M, screenMat } from '../world/materials.js';
@@ -124,15 +126,7 @@ function cubicle(hall) {
     },
     id: 'cubicle', object: o, pos: [0, -3.14], collide: [2.7, 2.1],
     placard: { x: 1.75, z: 1.2 },
-    title: 'The Workstation', date: 'Habitat diorama, c. 2016 CE',
-    provenance: 'Reconstructed from 212 excavated desks',
-    short: 'Where the code was written: two screens, one chair, several mugs, and a geological record of sticky notes.',
-    long: [
-      'This diorama reconstructs the typical habitat of a mid-period software engineer, assembled from the contents of over two hundred excavated desks. Every object is statistically representative.',
-      'Note the two monitors: one for code, one for the chat program through which colleagues interrupted, asking whether a task was "a 1 or a 2 pointer". Note the cold coffee, the energy drinks (one fallen), the headphones, worn to signal that the wearer must not be disturbed. Note the rubber duck (see Hall IV) and the sticky note bearing a password, an ancient security practice universally condemned and universally observed.',
-      'The comment on the left screen, <code># TODO: this is O(n^2), fix before launch</code>, survives in the excavated source code. The launch happened. The fix did not.',
-      'NOTE: Many engineers, especially after 2020, worked from home. Their habitats were similar, with the addition of a cat walking across the keyboard.',
-    ],
+    ...english['cubicle'],
   });
 }
 
@@ -173,14 +167,7 @@ function whiteboard(hall) {
   for (const [x, c] of [[-0.2, 0x1f3f8f], [0, 0xb3261e], [0.2, 0x222222]]) put(o, cyl(0.012, 0.012, 0.13, new THREE.MeshStandardMaterial({ color: c }), 10), x, 0.785, 0.05, 0, 0, Math.PI / 2);
   hall.add({
     id: 'interview', object: o, pos: [-4.96, 0.5], rot: 1.32,
-    title: 'The Whiteboard Interview', date: 'Hiring ritual, c. 1995 – 2030 CE',
-    provenance: 'Whiteboard from an interview room, not erased',
-    short: 'To join the profession, candidates solved puzzles in marker pen while strangers watched.',
-    long: [
-      'Engineers were hired through a peculiar ordeal. Candidates stood at a whiteboard and solved algorithm puzzles by hand, without a computer, explaining their thinking aloud while interviewers took notes. Few would ever face such puzzles in the actual job.',
-      'The board preserves two classics. <em>Invert a binary tree</em> became infamous in 2015 when a celebrated author of widely used software remarked publicly that he had been rejected for failing to do it at a whiteboard. <em>FizzBuzz</em>, a simple counting exercise, was used to filter out applicants who could not program at all, and filtered out a surprising number.',
-      'Candidates prepared for months, working through hundreds of practice problems. A whole industry of books and websites served them. The interviewers, by most accounts, had to look up the answers too.',
-    ],
+    ...english['interview'],
     action: 'Try FizzBuzz', widget: fizzWidget,
   });
 }
@@ -192,7 +179,7 @@ function fizzWidget(el, ctx) {
     const n = Math.max(1, Math.min(300, Number(el.querySelector('#fz-n').value) || 30));
     const lines = [];
     for (let i = 1; i <= n; i++) lines.push(i % 15 === 0 ? 'FizzBuzz' : i % 3 === 0 ? 'Fizz' : i % 5 === 0 ? 'Buzz' : String(i));
-    out.textContent = lines.join('\n') + '\n\nInterviewer: "Great. Now can you make it scale to a billion users?"';
+    present(out,msg('interview',lines.join('\n')));
     ctx.audio.play('success');
   });
 }
@@ -216,14 +203,7 @@ function coffee(hall) {
   hall.add({
     id: 'coffee', object: o, pos: [4.85, 0.62], rot: -1.32,
     placard: { left: true },
-    title: 'The Fuel', date: 'Espresso machine, office kitchen, c. 2014 CE',
-    provenance: 'Seized from a break room after nine years of continuous service',
-    short: 'Every excavated engineering floor has one. Analysis of the residue suggests it ran almost without pause.',
-    long: [
-      'Coffee was so central to the profession that historians treat it as a raw material. A remark made about mathematicians, that they were devices for turning coffee into theorems, was cheerfully adopted by programmers about code.',
-      'Offices competed for engineers partly by the quality of their coffee machines, alongside free snacks, table tennis and beanbags. The machine on display, from a mid-sized company, is estimated to have brewed over 200,000 cups before it was retired.',
-      'Late in the era, a great deal of software was also written on tea, energy drinks and, in some regions, a fermented beverage called kombucha. The curators have chosen not to display the kombucha.',
-    ],
+    ...english['coffee'],
   });
 }
 
@@ -255,14 +235,7 @@ function uniform(hall) {
   put(g, plane(0.07, 0.045, new THREE.MeshStandardMaterial({ map: badge })), 0, 1.04, 0.14);
   hall.add({
     id: 'uniform', object: o, pos: [-5.5, -5.83], rot: 0.91,
-    title: 'The Uniform', date: 'Hooded sweatshirt, headphones and badge, c. 2012 CE',
-    provenance: 'Dress form; garments assembled from three cities',
-    short: 'Engineers had no official dress. Nonetheless, they all wore this.',
-    long: [
-      'Software engineering prided itself on having no dress code, and as a result developed one of the most recognisable uniforms of the period: the hooded sweatshirt, worn with jeans, sneakers and large noise-cancelling headphones.',
-      'The hood signalled informality and, when raised, deep concentration. The headphones served as a <em>do not disturb</em> sign in open-plan offices, a workplace design that put engineers in large shared rooms and was widely studied for its effect on concentration.',
-      'The badge, worn on a lanyard, opened doors and was frequently left at home. Engineers who forgot theirs were escorted to their own desks as visitors.',
-    ],
+    ...english['uniform'],
   });
 }
 
@@ -298,14 +271,7 @@ function laptop(hall) {
   put(top, box(0.2, 0.03, 0.14, M.darkWood), 0, 0.015, 0.02);
   hall.add({
     id: 'laptop', object: group, pos: [5.5, -6.72], rot: -0.82,
-    title: 'The Sticker Shield', date: 'Laptop with stickers, c. 2018 CE',
-    provenance: 'Lid presented outward, as its owner intended',
-    short: 'Engineers covered their laptop lids in stickers: languages, tools, conferences, jokes. It was a coat of arms.',
-    long: [
-      'In the later period most engineers worked on laptops, identical aluminium slabs issued by their employers. To tell them apart, and to declare allegiances, they covered the lids in stickers collected at conferences, meet-ups and open-source projects.',
-      'A lid was read like heraldry: which languages its owner used, which tools they favoured, which events they had attended, which jokes they found funny. A penguin indicated loyalty to Linux; a lambda, a taste for functional programming; <code>rm -rf</code>, a certain recklessness.',
-      'When a laptop was returned at the end of a job, the stickers had to be scraped off. Some engineers kept the lids instead.',
-    ],
+    ...english['laptop'],
   });
 }
 
@@ -333,14 +299,7 @@ function titles(hall) {
   hall.add({
     id: 'titles', object: o, pos: [0, -8.84], wall: true, collide: false,
     placard: { wall: true, x: 3.4, y: 1.25, z: 0.03 },
-    title: 'Titles of the Guild', date: 'Job titles, 1940s – 2031 CE',
-    provenance: 'Brass name plates from office doors and email signatures',
-    short: 'The profession renamed itself every decade. The original "computers" were people.',
-    long: [
-      'The first <em>computers</em> were not machines but people, very often women, employed to perform calculations by hand. When electronic machines took over the arithmetic, the word moved to the machines, and the people who instructed them became <em>programmers</em>.',
-      'Titles multiplied as the field grew: analysts and engineers, webmasters and full-stack developers, reliability engineers and staff engineers. Each new title marked a new specialty, a new layer of the stack, or a recruiter in need of attention.',
-      'The last two plates record titles found only in job advertisements. The museum has been unable to verify the existence of either.',
-    ],
+    ...english['titles'],
   });
 }
 
@@ -391,14 +350,7 @@ function pingPong(hall) {
   put(o, sph(0.02, M.whitePlastic, 16, 12), 0.3, Ht + 0.02, 0.45);
   hall.add({
     id: 'ping-pong', object: o, pos: [5.48, -3.1], rot: -Math.PI / 2,
-    title: 'The Ping-Pong Table', date: 'Workplace amenity, c. 2000 – 2022 CE',
-    provenance: 'Recovered from a start-up office, the net still taut',
-    short: 'Technology companies competed for engineers with free food, beanbags and table tennis. Many engineers swear that the real architecture decisions were made here.',
-    long: [
-      'In the boom years, technology firms lured engineers with perks: free meals, games rooms, nap pods and above all the ping-pong table, which became a symbol of the industry\'s picture of itself as young, playful and generous.',
-      'Economists noticed that sales of ping-pong tables to technology companies rose and fell with the sector\'s fortunes, and in 2016 a newspaper reported a slump in table sales as a sign that the boom was cooling. When hiring slowed, the tables were quietly sold.',
-      'Engineers did play, often while their code was building. Many credit the table with friendships, ideas and at least one repetitive strain injury.',
-    ],
+    ...english['ping-pong'],
   });
 }
 
@@ -443,14 +395,7 @@ function pizza(hall) {
   for (const s of [1, -1]) put(t, plane(0.2, 0.05, tm), 0.25, 0.023, 0.24 + s * 0.012, s * -0.5, s < 0 ? Math.PI : 0, 0);
   hall.add({
     id: 'hackathon', object: o, pos: [6.56, 2.46], rot: -2.53,
-    title: 'Hackathon Remains', date: 'Pizza boxes and cans, c. 2015 CE',
-    provenance: 'Excavated at dawn. The last slice was untouched.',
-    short: 'Teams gathered to build something from nothing in a day or two, fuelled by pizza and caffeine. One slice was always left.',
-    long: [
-      'A <em>hackathon</em> was a short, intense event, often a weekend, in which engineers formed small teams and built a working prototype of anything they liked. Companies held them to spark ideas; universities and cities held them for prizes and recruits.',
-      'Sleep was optional and food was free. The menu was almost always pizza, eaten at keyboards, followed by drinks with more caffeine than flavour. The final demonstrations were often given on no sleep at all, of software that worked only as long as nobody clicked in the wrong place.',
-      'Some well-known products began as hackathon projects. Most were abandoned on the Monday, along with the last slice.',
-    ],
+    ...english['hackathon'],
   });
 }
 
@@ -516,13 +461,6 @@ function videoCall(hall) {
   hall.add({
     id: 'video-call', object: o, pos: [-7.84, -2.7], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 1.65, y: 1.3, z: 0.03 },
-    title: 'The Grid of Faces', date: 'Video meeting, c. 2020 – 2031 CE',
-    provenance: 'Screen recovered with the meeting still in progress',
-    short: 'From 2020, much of the profession worked from home and met through a grid of small windows. The most-spoken sentence of the era was "You\'re on mute."',
-    long: [
-      'In 2020 a pandemic closed offices around the world, and software teams moved, almost overnight, into kitchens and spare rooms. Meetings, stand-ups, interviews and even farewell parties became grids of faces on a screen.',
-      'The format grew its own manners. Cameras were on, or pointedly off. Backgrounds were tidied, blurred or replaced with a beach. Children, pets and delivery drivers appeared without warning. Everyone learned to say "you\'re on mute", and nearly everyone was told it.',
-      'Many engineers never went back to the office. The distributed team, once a curiosity, became the habitat that this hall\'s cubicle had been for the generation before.',
-    ],
+    ...english['video-call'],
   });
 }

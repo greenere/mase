@@ -1,4 +1,4 @@
-import { tr } from './i18n/locale.js';
+import { labelById, tr } from './i18n/locale.js';
 import { marsLounge, glassWalk } from './world/decks.js';
 
 // Both exterior cameras orbit the same point just above the lower deck.
@@ -159,7 +159,7 @@ export class PhotoMode {
     this.live = false;
     this.pending = true;
     $('shutter').disabled = true;
-    $('photo-tip').textContent = tr('Developing…');
+    $('photo-tip').textContent = labelById('developing');
   }
 
   // Called directly after the compositor draws the next frame. The WebGL
@@ -172,10 +172,11 @@ export class PhotoMode {
       if (session !== this.session) return;
       if (!blob) {
         this.reset();
-        $('photo-tip').textContent = tr('Could not create the photo. Try again.');
+        $('photo-tip').textContent = labelById('could_not_create_the_photo_try_again');
         return;
       }
       this.url = URL.createObjectURL(blob);
+      this.onCapture?.();
       $('photo-preview').src = this.url;
       $('photo-preview').hidden = $('photo-review').hidden = false;
       $('photo-controls').hidden = true;

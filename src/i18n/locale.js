@@ -1,5 +1,5 @@
 import { collection } from './collection.js';
-import { words } from './words.js';
+import { words, messages } from './words.js';
 
 const key = 'mase-language';
 let chinese = false;
@@ -8,6 +8,7 @@ const listeners = new Set();
 
 export const isChinese = () => chinese;
 export const t = (en, zh) => chinese ? zh : en;
+export const labelById = id => t(...messages[id]);
 export const tr = en => chinese && Object.hasOwn(words, en) ? words[en] : en;
 export function onLanguage(render) {
   listeners.add(render);
@@ -20,9 +21,9 @@ export function switchLanguage() {
 }
 
 export const halls = {
-  web: ['失落的互联网','互联网','在一座逐渐熄灯的城市里，寻回一个网页。','','1990 至 2023 年'],
-  workers: ['看不见的人','幕后的人','计算、编织、标注，给机器帮过忙的手。','','20 至 21 世纪'],
-  cost: ['错误的代价','错误的代价','五起真实事故与那些本可被听见的信号。','','1962 至 2012 年'],
+  web: ['失落的互联网','互联网','语言与记忆 · 在逐渐熄灯的城市里寻回一页。','','1990 至 2023 年'],
+  workers: ['看不见的人','幕后的人','判断与劳动 · 计算、编织、标注，给机器帮过忙的手。','','20 至 21 世纪'],
+  cost: ['犯错的代价','犯错的代价','五起真实事故与那些本可被听见的信号。','','1962 至 2012 年'],
   lobby: ['起源中庭', '中庭', '', '抵达', '人类手写代码的年代，1843 年至约 2031 年'],
   corridor: ['环廊', '环廊', '', '沿光带顺时针参观', '十座展厅，一场人和机器的漫长争论'],
   cards: ['卡片与钢铁的年代', '卡片与钢铁', '穿孔卡、跳线与手工编织的记忆', '最早的程序员接线、打孔、穿磁环。程序是一件拿在手里、也可能掉在地上的东西。', '这里保存着第一个机器时代的卡片、电缆和手织存储器。一个错字就可能耗去一整天。'],

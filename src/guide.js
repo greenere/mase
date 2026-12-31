@@ -1,4 +1,5 @@
-import { t, tr, record, zhRecord, hallText, zhHall, onLanguage } from './i18n/locale.js';
+import { t, tr, labelById, record, zhRecord, hallText, zhHall, onLanguage } from './i18n/locale.js';
+import { showPassport } from './passport.js';
 import { words } from './i18n/words.js';
 import { stamped, tally } from './shift.js';
 import { UPPER, chapters, bridgeLift, glassWalk, marsLounge } from './world/decks.js';
@@ -28,8 +29,9 @@ export function destination(h, ex, ctx) {
 }
 
 export class Guide {
-  constructor({ museum, player, ui }, travel, dismiss, visitView) {
+  constructor({ museum, player, ui, passport }, travel, dismiss, visitView) {
     this.museum = museum;
+    this.passport = passport;
     this.player = player;
     this.ui = ui;
     this.travel = travel;
@@ -38,10 +40,11 @@ export class Guide {
     this.dialog.querySelector('.close').onclick = dismiss;
     this.dialog.oncancel = e => { e.preventDefault(); dismiss(); };
     this.dialog.onclick = e => { if (e.target === this.dialog) dismiss(); };
-    this.tabs = ['Halls', 'All artifacts', 'Tours', 'Views'].map(text => {
+    this.tabs = Object.entries({halls:'Halls',all_artifacts:'All artifacts',tours:'Tours',views:'Views',passport:'Passport'}).map(([id,text]) => {
       const button = document.createElement('button');
       button.dataset.tab = text;
-      button.textContent = tr(text);
+      button.dataset.label=id;
+      button.textContent = labelById(id);
       if (text === 'Views') button.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true"><use href="#camera-icon"/></svg>');
       button.onclick = () => { $('search').value = ''; this.list(text); };
       $('routes').append(button);
@@ -49,7 +52,7 @@ export class Guide {
     });
     onLettering(() => { if (this.dialog.open) this.map(); });
     onLanguage(() => {
-      for (const button of this.tabs) button.lastChild.data = tr(button.dataset.tab);
+      for (const button of this.tabs) button.lastChild.data = labelById(button.dataset.label);
       if (!this.dialog.open) return;
       this.list(this.tab);
     });
@@ -103,7 +106,7 @@ export class Guide {
       t('Start in the Atrium and follow the light clockwise.', '从中庭出发，顺着光带顺时针参观。');
     $('position').textContent = tr(scenic ? 'Choose a view to open the camera.' :
       touring ? 'Choose a tour. Use Next to travel between stops.' :
-      this.level ? 'Beyond the four chapters, follow the blue line north to Halls XII–XIV.' : position);
+      this.level ? 'What We Inherited · Follow the blue line north to N1–N3.' : position);
     $('search').placeholder = tr(scenic ? 'Search scenic views' : touring ? 'Search tours and stops' : 'Search halls and artifacts');
     $('search').setAttribute('aria-label', $('search').placeholder);
     const q = $('search').value.trim().toLowerCase().replace(/^on-?calls?$/, 'on call');
@@ -112,6 +115,11 @@ export class Guide {
     list.replaceChildren();
     const matches = (...keys) => keys.some(key => key && (key + ' ' + (words[key] || '')).toLowerCase().includes(q));
     this.tours ??= buildTours(this.museum.exhibits);
+    $('search').hidden = tab==='Passport';
+    if (tab==='Passport' || tab==='All artifacts') {
+      $('position').textContent = this.passport.seen.size+' / '+this.museum.exhibits.length+t(' artifacts viewed',' 件展品已看过');
+    }
+    if (tab==='Passport') return showPassport(this,list,views);
     if (halls && !q) {
       const route = this.tours.find(tour => this.level ? tour.north : tour.firstVisit);
       const start = document.createElement('button');
@@ -121,7 +129,7 @@ export class Guide {
       image.alt = '';
       image.src = 'assets/views/' + route.image + '.jpg';
       const label = document.createElement('span'), tag = document.createElement('em'), detail = document.createElement('small');
-      tag.textContent = (this.level ? t('North galleries · ', '北侧展翼 · ') : t('First visit · ', '初次参观 · ')) +
+      tag.textContent = (this.level ? t('What We Inherited · ', '我们继承了什么 · ') : t('First visit · ', '初次参观 · ')) +
         route.stops.length + t(' stops', ' 站');
       detail.textContent = tr(route.summary);
       label.append(tag, tr(route.title), detail);
@@ -155,7 +163,8 @@ export class Guide {
           const { stops, title, summary, image, color } = tour;
           if (!matches(title, summary, ...stops.flatMap(({ work }) => [work.title, work.hall.title, zhRecord(work).title, zhHall(work.hall).title]))) continue;
           const first = tour.shift ? stops.slice(0,-1).find(s => !stamped(s.work.id)) || stops[0] : stops[0];
-          const label = add(image, tr(title), tr(summary), color, () => this.ui.visit(first.work, tour));
+          const summaryText=tr(summary)+(this.passport.completed.has(tour.id)?t(' · Completed',' · 已走完'):'');
+          const label = add(image, tr(title), summaryText, color, () => this.ui.visit(first.work, tour));
           const count = document.createElement('em');
           count.textContent = (tour.shift ? tally() + ' · ' : '') + stops.length + t(' stops · ', ' 站 · ') + tr(stops.every(s => s.work.hall.level) ? 'Upper deck' :
             stops.some(s => s.work.hall.level) ? 'Both decks' : 'Main deck');
@@ -164,9 +173,9 @@ export class Guide {
       } else {
         for (const view of views) {
           const h = this.museum.halls.find(hall => hall.id === view.hall);
-          const location = view.orbit ? tr('Station exterior') : hallText(h).title;
+          const location = view.orbit ? labelById('station_exterior') : hallText(h).title;
           if (!matches(view.name, h?.title, h && zhHall(h).title, view.orbit ? 'Station exterior' : '', 'photo camera 拍照 相机')) continue;
-          add(view.id, tr(view.name), location + ' · ' + tr('Photo mode'), h?.accent || '#ffc980', () => this.visitView(h, view));
+          add(view.id, tr(view.name), location + ' · ' + (this.passport.photos.has('view/'+view.id) ? t('Photographed','已拍照') : labelById('photo_mode')), h?.accent || '#ffc980', () => this.visitView(h, view));
         }
       }
       if (!list.childElementCount) list.textContent = tr(touring ? 'No matching tours.' : 'No matching views.');
@@ -194,7 +203,7 @@ export class Guide {
         return button;
       };
       if (halls && hallMatch) {
-        const status = !this.seen.has(h) ? '' : h === this.here ? t(' · Here now', ' · 当前位置') : t(' · Visited', ' · 已参观');
+        const status = !this.passport.rooms.has(h.id) ? '' : this.seen.size && h === this.here ? t(' · Here now', ' · 当前位置') : t(' · Visited', ' · 已参观');
         add(copy.title, (copy.subtitle || copy.era) + status);
         if (h.id === 'ai' && !q) {
           for (const chapter of chapters) {
@@ -204,7 +213,7 @@ export class Guide {
         }
       }
       if (halls && h.id === 'ai' && matches('Mars Observation Lounge')) {
-        const lounge = add(tr('Mars Observation Lounge'), tr('Upper deck · South windows'));
+        const lounge = add(labelById('mars_observation_lounge'), labelById('upper_deck_south_windows'));
         lounge.onclick = () => this.travel(h, null, marsLounge);
         lounge.classList.toggle('here', this.player.rig.position.z > 16 && this.player.rig.position.x < 5 && this.here === h);
       }
@@ -213,11 +222,13 @@ export class Guide {
           if (ex.hall !== h) continue;
           const item = zhRecord(ex);
           if (!hallMatch && !matches(ex.title, ex.short, ex.date, ex.cat, ex.id, ex.chapter?.title, item.title, item.short, item.date)) continue;
-          add(record(ex).title, tr(ex.chapter?.title) || copy.title, ex);
+          const status = this.passport.saved.has(ex.id) ? t(' · Saved',' · 已收藏') :
+            this.passport.seen.has(ex.id) ? t(' · Viewed',' · 已看过') : '';
+          add(record(ex).title, (tr(ex.chapter?.title) || copy.title)+status, ex);
         }
       }
     }
-    if (!list.childElementCount) list.textContent = tr('No matches. Try another title or topic.');
+    if (!list.childElementCount) list.textContent = labelById('no_matches_try_another_title_or_topic');
     list.scrollTop = 0;
   }
 }

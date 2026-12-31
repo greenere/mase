@@ -1,4 +1,4 @@
-import { t, tr, onLanguage, hallText, record, workName, hallNumber } from './i18n/locale.js';
+import { labelById, t, tr, onLanguage, hallText, record, workName, hallNumber } from './i18n/locale.js';
 import { bindActivity } from './i18n/interface.js';
 import { UPPER, bridgeLift, chapters, routeColor } from './world/decks.js';
 import { FONT, detailTextures, onLettering } from './world/textures.js';
@@ -72,7 +72,7 @@ export class UI {
       $('p-tour').querySelector('strong').textContent = t('Tour · ', '路线 · ') + tr(tour.title);
       $('p-tour').querySelector('p').textContent = tr(tour.stops[i].note);
     }
-    $('neighbors').setAttribute('aria-label', tour ? t('Stops on ', '导览站点 · ') + tr(tour.title) : tr('Artifacts in this gallery'));
+    $('neighbors').setAttribute('aria-label', tour ? t('Stops on ', '导览站点 · ') + tr(tour.title) : labelById('artifacts_in_this_gallery'));
     this.previous = tour ? works[i-1] : ex.sign ? works.at(-1) : works.at(i-1);
     this.next = tour ? works[i+1] : works[(i+1) % works.length];
     const label = (id, hint, title) => {
@@ -81,14 +81,14 @@ export class UI {
       $(id).querySelector('small').textContent = hint;
       $(id).querySelector('strong').textContent = title;
     };
-    label('prev', this.previous ? 'Previous' : 'Guide', this.previous ? record(this.previous).title : tr('All tours'));
+    label('prev', this.previous ? 'Previous' : 'Guide', this.previous ? record(this.previous).title : labelById('all_tours'));
     if (tour?.lounge && !this.next) {
       label('next', t('By the window', '窗边'), t('Sit by Mars', '坐看火星'));
     } else {
       label('next', tour ? this.next ? 'Next stop' : 'End tour' : i + 1 === works.length ? 'Back to first' : 'Next',
-        this.next ? record(this.next).title : tr('Return to gallery'));
+        this.next ? record(this.next).title : labelById('return_to_gallery'));
     }
-    $('p-index').textContent = ex.sign ? tr('Intro') : String(i + 1).padStart(2, '0') + ' / ' + String(works.length).padStart(2, '0');
+    $('p-index').textContent = ex.sign ? labelById('intro') : String(i + 1).padStart(2, '0') + ' / ' + String(works.length).padStart(2, '0');
     $('neighbors').style.setProperty('--progress', (i + 1) / works.length * 100 + '%');
   }
 
@@ -101,7 +101,7 @@ export class UI {
       const action = ex.seat || ex.lift || ex.view;
       const label = (action ? '' : t('Examine · ', '查看 · ')) + workName(ex);
       if ($('prompt-text').textContent !== label) {
-        tap.textContent = action ? workName(ex) : tr('Examine');
+        tap.textContent = action ? workName(ex) : labelById('examine');
         $('prompt-text').textContent = label;
       }
       p.classList.toggle('hidden', touch);
@@ -120,6 +120,11 @@ export class UI {
     showDisplay(ex, false);
     this.releaseDetails = detailTextures(ex.model);
     this.current = ex;
+    this.passport = ctx.passport;
+    $('bookmark').onclick = () => {
+      this.passport.toggle(ex.id);
+      this.bookmark();
+    };
     this.panelOpen = true;
     this.tour = tour;
     this.describe(ex, tour);
@@ -137,11 +142,21 @@ export class UI {
     this.setPrompt(null);
   }
 
+  bookmark() {
+    const el=$('bookmark');
+    el.hidden=!!this.current.sign;
+    const saved=this.passport.saved.has(this.current.id);
+    el.setAttribute('aria-pressed', String(saved));
+    el.title=saved?t('Remove bookmark','取消收藏'):t('Save to passport','收藏到护照');
+    el.setAttribute('aria-label',el.title);
+  }
+
   describe(ex, tour) {
+    this.bookmark();
     const h = ex.hall;
     const copy = record(ex);
     this.setNeighbors(ex);
-    const section = ex.sign ? tr('Introduction') : tr(ex.chapter?.title) || hallText(h).title;
+    const section = ex.sign ? labelById('introduction') : tr(ex.chapter?.title) || hallText(h).title;
     $('p-hall').textContent = h.num ? `${hallNumber(h.roman)} · ${section}` : hallText(h).title;
     $('ring-return').hidden = !!tour || !ex.series;
     if (ex.series) {
@@ -149,7 +164,14 @@ export class UI {
       $('ring-return').onclick = () => this.visit(this.museum.exhibits.find(item => item.id === 'handover'));
     }
     $('panel').style.setProperty('--hall', ex.accent || h.accent || '#7fe3ff');
-    $('p-title').textContent = copy.title;
+    const title = $('p-title');
+    const phrases = {
+      '「你好，世界」罗塞塔石碑': ['「你好，世界」','罗塞塔石碑'],
+      '到这了，到这了 2，到这了？？': ['到这了，','到这了 2，','到这了？？'],
+      'Therac-25 放射治疗机': ['Therac-25 ', '放射治疗机'],
+    }[copy.title];
+    if (phrases) title.replaceChildren(...phrases.map(s => Object.assign(document.createElement('span'), {textContent:s})));
+    else title.textContent = copy.title;
     $('p-date').textContent = copy.date;
     const link = $('related-work');
     const clue = !tour && related[ex.id];
@@ -159,7 +181,7 @@ export class UI {
       const work = clue && this.museum.exhibits.find(item => item.id === clue[0]);
       link.querySelector('small').textContent = work
         ? t('Related object · ', '关联馆藏 · ') + work.cat : t('South windows', '南侧舷窗');
-      link.querySelector('strong').textContent = work ? record(work).title : tr('Mars Observation Lounge');
+      link.querySelector('strong').textContent = work ? record(work).title : labelById('mars_observation_lounge');
       link.querySelector('span').textContent = work ? t(clue[1], clue[2]) : t('We’ve saved you a seat by the window.', '窗边给你留了座。');
       link.onclick = () => work ? this.visit(work) : this.visitLounge();
     }
@@ -176,8 +198,7 @@ export class UI {
       else p.innerHTML = para;
       body.appendChild(p);
     }
-    if (ex.source) {
-      const [name, href] = ex.source;
+    for (const [name, href] of [ex.source, ...(ex.references ?? [])].filter(Boolean)) {
       const ref = document.createElement('a');
       Object.assign(ref, { href, target:'_blank', rel:'noopener noreferrer',
         textContent:t('Archive · ', '查阅资料 · ') + name });
@@ -286,8 +307,8 @@ export class UI {
         g.fillStyle=chapters[i].color; g.fillText('0'+(i+1),x,y);
       }
       g.font=`500 10px ${FONT.display}`;
-      g.fillStyle='#c8c8ee'; g.fillText(tr('Glass Walk'),157,205);
-      g.fillStyle='#ffcf9c'; g.fillText(tr('Mars lounge'),51,205);
+      g.fillStyle='#c8c8ee'; g.fillText(labelById('glass_walk'),157,205);
+      g.fillStyle='#ffcf9c'; g.fillText(labelById('mars_lounge'),51,205);
     }
     const [x,z] = this.mapXY(bridgeLift.x,bridgeLift.z,level);
     g.beginPath();
@@ -319,7 +340,7 @@ export class UI {
       g.fillStyle = '#a9f3ff';
       g.textAlign = 'left';
       g.textBaseline = 'middle';
-      g.fillText(tr('Lift'), lx + 10, ly);
+      g.fillText(labelById('lift_2'), lx + 10, ly);
       g.restore();
       for (const ex of this.museum.exhibits) {
         if (ex.hall.level !== level) continue;

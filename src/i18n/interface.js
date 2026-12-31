@@ -1,6 +1,6 @@
-import { t, tr, onLanguage, switchLanguage } from './locale.js';
+import { labelById, t, tr, onLanguage, switchLanguage } from './locale.js';
 import { words } from './words.js';
-import { activityText } from './activities.js';
+import { refreshMessages } from './activities.js';
 
 // Capture the page's literal labels once, before any live counters, form
 // values or exhibition text exist. Keep the original nodes and their events.
@@ -28,7 +28,7 @@ export function setupLanguage() {
   }
   const render = () => {
     document.documentElement.lang = t('en', 'zh-CN');
-    document.title = tr('Museum of Ancient Software Engineering');
+    document.title = labelById('museum_of_ancient_software_engineering');
     for (const update of renderers) update();
   };
   render();
@@ -49,7 +49,8 @@ export function bindActivity(root) {
       const original = source.get(node) ?? node.data;
       const key = original.trim();
       if (!key) continue;
-      const value = original.replace(key, () => activityText(key));
+      if (node.parentElement.dataset.message==='text') continue;
+      const value = original.replace(key, () => tr(key));
       if (node.data !== value) {
         source.set(node, original);
         node.data = value;
@@ -62,13 +63,14 @@ export function bindActivity(root) {
         if (!node) continue;
         const previous = source.get(node);
         const original = previous?.value === node.value ? previous.original : node.value;
-        const value = activityText(original);
+        if (el.dataset.message===attr) continue;
+        const value = tr(original);
         if (node.value !== value) { source.set(node, { original, value }); node.value = value; }
       }
     }
     observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label', 'title', 'placeholder'] });
   }
   render();
-  const unsubscribe = onLanguage(render);
+  const unsubscribe = onLanguage(() => { refreshMessages(root); render(); });
   return () => { observer.disconnect(); unsubscribe(); };
 }

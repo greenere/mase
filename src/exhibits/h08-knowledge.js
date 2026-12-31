@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 import { centerDiv } from './activities.js';
 import { maintainer } from './maintainer.js';
 // HALL VIII: The Oracles (books, manuals, Q&A sites, the search)
@@ -100,14 +101,7 @@ function bookshelf(hall) {
   hall.add({
     id: 'bookshelf', object: o, pos: [0, -8.6], collide: [4.5, 0.45],
     placard: { x: 2.6, z: 0.55 },
-    title: 'The Shelf of the Ancients', date: 'Technical library, 1968 – 2025 CE',
-    provenance: 'Assembled from the shelves of twelve retired engineers',
-    short: 'Thick books owned by many and finished by few. The spines alone were a form of professional identity.',
-    long: [
-      'Before knowledge moved online, and for long after, engineers learned from books, and filled their office shelves with them. Some were foundational: Knuth\'s <em>The Art of Computer Programming</em>, begun in 1962 and still in progress sixty years later, was revered and very rarely read cover to cover.',
-      'Others were practical guides to a single language, obsolete within five years, which is why archaeologists find so many of them in the same strata. Titles promising mastery of a language in 21 days, or 24 hours, were especially common.',
-      'A shelf like this one signalled who you were. Visitors to an engineer\'s desk read the spines the way earlier generations read diplomas on a wall.',
-    ],
+    ...english['bookshelf'],
   });
 }
 
@@ -152,14 +146,7 @@ function oracle(hall) {
     action: 'Center a div', widget: centerDiv, merge: true,
     id: 'oracle', object: o, pos: [0, -2.4], beam: false,
     placard: { x: 1.55, z: 0.9 },
-    title: 'The Oracle', date: 'Question-and-answer site, 2008 – c. 2025 CE',
-    provenance: 'Screen preserved at one of the most visited pages of its time',
-    short: 'Engineers typed their error into a search box, and an oracle answered. Usually someone had asked before.',
-    long: [
-      'For a generation, the first step in solving any programming problem was to search for it. The searches led, overwhelmingly, to great public question-and-answer sites, the most famous of which opened in 2008. There, strangers answered each other\'s questions, and votes pushed the best answers to the top, marked with a green tick.',
-      'At their peak these sites were consulted millions of times a day. Entire careers were built on knowing how to phrase a search and which answer to trust. The answers were copied, line for line, into programs everywhere, sometimes including their bugs.',
-      'They had their customs. New questions were often closed as duplicates of old ones; answers became outdated while their votes did not; the question shown here, how to centre one box inside another on a web page, was asked, answered and re-asked for twenty years. Traffic to the oracles collapsed in the mid-2020s, when engineers began asking machines instead. The machines had learned from the oracles.',
-    ],
+    ...english['oracle'],
   });
 }
 
@@ -193,14 +180,7 @@ function twinKeys(hall) {
   }
   hall.add({
     id: 'twin-keys', object: o, pos: [-5.25, -5.77], rot: 0.83,
-    title: 'The Twin Keys', date: 'Copy and paste, 1973 CE onward',
-    provenance: 'Keycaps enlarged; originals worn smooth',
-    short: 'Copy, then paste. Two keystrokes that built a remarkable share of the world\'s software.',
-    long: [
-      'Copy and paste was invented for text editing at Xerox PARC in the 1970s by Larry Tesler and colleagues, and by the 1990s the shortcuts Ctrl+C and Ctrl+V were worn smooth on keyboards everywhere.',
-      'For programmers they were essential tools. Code was copied from the oracles, from documentation, from colleagues, from the program\'s own other files. Studies of large codebases routinely found that a substantial fraction of code consisted of near-duplicates.',
-      'Copying was efficient and dangerous: a bug copied ten times had to be fixed ten times, and usually was fixed nine. The discipline even had a principle against it, Don\'t Repeat Yourself, which engineers repeated to each other constantly.',
-    ],
+    ...english['twin-keys'],
   });
 }
 
@@ -224,14 +204,7 @@ function manual(hall) {
   put(top, box(0.31, 0.095, 0.4, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.05 })), 0, 0.045, 0, 0, 0.2, 0);
   hall.add({
     id: 'manual', orbit: 'page', object: group, pos: [4.76, -5.1], rot: -1.02,
-    title: 'The Manual', date: 'Volume 3 of 7, c. 1991 CE',
-    provenance: 'Found in its original shrink-wrap',
-    short: 'Remarkably well preserved. Analysis of the spine suggests it was never opened.',
-    long: [
-      'Commercial software once shipped with printed manuals, sometimes several thick volumes per product, describing every command and option. They were comprehensive, carefully written and, as this specimen demonstrates, frequently ignored.',
-      'Engineers had a blunt acronym for the advice to consult them, <em>RTFM</em>: "read the manual", with an intensifier. It was most often directed at others.',
-      'The manual is still in its shrink-wrap. The curators considered opening it for display, and decided to respect the wishes of its original owner.',
-    ],
+    ...english['manual'],
   });
 }
 
@@ -253,14 +226,7 @@ function modem(hall) {
   const on = new THREE.Color(0xff4030), off = new THREE.Color(0x331010);
   hall.add({
     id: 'modem', object: group, pos: [-4.88, 0.4], rot: 1.32,
-    title: 'The Modem', date: 'Dial-up modem, 56 kbit/s, c. 1998 CE',
-    provenance: 'Recovered with a CD offering "500 free hours"',
-    short: 'It connected a computer to the network through a telephone line, by singing to it. Examine it to hear the song.',
-    long: [
-      'Before permanent connections, computers reached the internet by telephone. A <em>modem</em> (modulator-demodulator) turned data into sound and sent it down the line to another modem, which turned it back. At best it carried 56 kilobits per second, slow enough to watch a picture load line by line.',
-      'Each connection began with a handshake: the dial tones of the number, then a sequence of whistles, chirps and hisses as the two machines negotiated speed and error correction. A generation of engineers could recite it from memory.',
-      'While the modem was online, the household telephone was engaged. Many an early open-source project was written in the small hours, when nobody needed to make a call.',
-    ],
+    ...english['modem'],
     sound: 'modem',
     update(t) { leds.forEach((l, i) => l.material.color.copy(((i === 0 || i === 3) || Math.sin(t * (3 + i) + i) > 0.6) ? on : off)); },
   });
@@ -282,14 +248,7 @@ function searchBar(hall) {
   hall.add({
     id: 'search', object: o, pos: [-7.84, -2.18], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 3.4, y: 1.45, z: 0.03 },
-    title: 'The Search', date: 'Error message pasted into a search engine, c. 2020 CE',
-    provenance: 'Enlarged; the original query was typed at 01:12',
-    short: 'Copy the error, paste it into the search box, press Enter. The most common debugging technique of the 21st century.',
-    long: [
-      'When a program failed with an error message, the practised engineer\'s first move was to copy the message, paste it into a web search engine, and read what came back. Somebody, somewhere, had almost always seen it before.',
-      'The query shown is one of the most frequently searched errors of its age, produced when a JavaScript program tries to use a list that does not yet exist. The answer was nearly always the same, and nearly always searched again the next time.',
-      'Being good at searching was an unspoken professional skill. Engineers joked that their real job title was "professional searcher", and that the senior ones simply knew which words to leave out.',
-    ],
+    ...english['search'],
     update(t) { cur.visible = (t % 1.1) < 0.55; },
   });
 }
@@ -316,14 +275,7 @@ function wiki(hall) {
   hall.add({
     id: 'wiki', object: o, pos: [7.84, -3.0], rot: -Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: -1.3, y: 1.3, z: 0.03 },
-    title: 'The Internal Wiki', date: 'Team documentation page, edited 9 years before excavation',
-    provenance: 'Company intranet, recovered from backup tape',
-    short: 'Every organisation kept internal documentation. Every page of it was out of date.',
-    long: [
-      'Organisations recorded how their systems worked on internal <em>wikis</em>: editable web pages, written by engineers in rare moments of conscientiousness. The pages were accurate on the day they were written and decayed from then on.',
-      'This page, recommending a version that no longer exists and a colleague who no longer works there, is typical. Newcomers followed such instructions on their first day, failed, and learned the real procedure by asking someone. The person they asked usually promised to update the page.',
-      'Engineers summarised the situation in a proverb: the only thing worse than no documentation is wrong documentation. Both were plentiful.',
-    ],
+    ...english['wiki'],
   });
 }
 
@@ -363,14 +315,7 @@ function busFactor(hall) {
   put(top, box(0.016, 0.022, 0.004, M.red), 0.3 + 0.012, 0.075, -0.06, 0, -1.2, 0);
   hall.add({
     id: 'bus-factor', object: group, pos: [6.34, -6.93], rot: -0.65,
-    title: 'The Bus Factor', date: 'Scale model, after a measure of risk, c. 1998 – 2031 CE',
-    provenance: 'Bus at 1:24. The figure is not to scale; she was, by every account, larger than life.',
-    short: 'How many people could be hit by a bus before a project stalled, because nobody left understood it? For a startling number of systems, the answer was one.',
-    long: [
-      'Engineers measured a team\'s fragility with a grim question: how many of its members could disappear before no one left understood the system? The answer was its <em>bus factor</em>. A bus factor of one meant that everything rested on a single head.',
-      'Low bus factors were everywhere. Billing systems, build scripts and the configuration of whole data centres lived in the memory of one long-serving engineer, who could not take a holiday without leaving a phone number. Much of the open-source software the world depended on was kept alive by one or two volunteers in their spare time.',
-      'The remedies were documentation, pairing and review, all of which competed with shipping. A kinder name, the "lottery factor", in which the indispensable engineer leaves rich rather than injured, never quite caught on.',
-    ],
+    ...english['bus-factor'],
   });
 }
 
@@ -426,13 +371,6 @@ function lanyards(hall) {
   });
   hall.add({
     id: 'lanyards', object: o, pos: [4.9, 0.45], rot: -1.31,
-    title: 'Lanyards of the Pilgrimage', date: 'Conference badges, c. 2011 – 2019 CE',
-    provenance: 'One engineer\'s collection, found on a hook behind a door',
-    short: 'Engineers travelled to conferences to hear talks, trade knowledge and collect free T-shirts. The badges were kept long after the talks were forgotten.',
-    long: [
-      'Each year, tens of thousands of engineers gathered at conferences devoted to a language, a tool or a practice. They listened to talks, crowded around speakers afterwards, and carried ideas home to their teams faster than any book could.',
-      'Much of the real exchange happened between sessions, in corridors and queues for coffee, which engineers called the <em>hallway track</em>. The talks were filmed and published, and attendees fully intended to watch the ones they had missed.',
-      'Pilgrims returned with lanyards, stickers, tote bags and T-shirts printed with company logos. Several excavated households hold more conference T-shirts than any other garment, a finding the Habitat hall does not dispute.',
-    ],
+    ...english['lanyards'],
   });
 }

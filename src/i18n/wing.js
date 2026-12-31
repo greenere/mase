@@ -147,12 +147,14 @@ entry('handoff',['The Volunteer Maintainer','接手的志愿者'],['A spare key,
 const accident = ['Interpretive model based on the historical record','本馆根据历史记录制作的示意模型'];
 entry('mariner',['Mariner 1','水手一号'],['Venus mission, 1962 CE','金星探测任务，1962 年'],accident,[
   ['The rocket began an unsafe turn. Range safety destroyed it less than five minutes after launch.', '火箭转向，偏离安全航线。发射不到五分钟，靶场安全人员下令将其销毁。'],
+  ['On 22 July 1962 the first American attempt to reach Venus ended over the Atlantic. Mariner 2 was still on the ground. It would make the trip in December.', '1962 年 7 月 22 日，美国首次飞往金星的尝试在大西洋上空告终。当时水手二号还在地面。那年十二月，它飞过了金星。'],
   ['A problem with the tracking signal exposed a missing smoothing operation in the guidance logic. Small variations in the data could now call for large corrections.', '跟踪信号出现问题，制导逻辑里漏掉的平滑处理随之暴露。数据里微小的波动也可能引发大幅修正。'],
   ['Retellings reduced the loss to a single punctuation mark. The two paths on this instrument show a measurement and the trend a controller needed to see.', '后来人们常把损失归结为一个标点符号。仪器上的两条线，一条是测量值，另一条是控制系统需要看见的趋势。'],
 ],null,['NASA','https://www.nasa.gov/history/60-years-ago-mariner-1-launch-attempt-to-venus/']);
 
 entry('therac',['Therac-25','Therac-25 放射治疗机'],['Radiation therapy accidents, 1985 – 1987 CE','放射治疗事故，1985 至 1987 年'],['Empty treatment room, symbolic installation','空置的治疗室，纪念装置'],[
   ['Patients coming for treatment received massive radiation overdoses. People were injured and some died.', '前来接受治疗的患者遭受了严重过量的辐射。有人受伤，有人因此去世。'],
+  ['From June 1985 to January 1987, researchers documented six accidents involving massive overdoses. Six counts the accidents. Each began as an ordinary appointment.', '从 1985 年 6 月到 1987 年 1 月，研究者记录了六起严重过量照射事故。六是事故的起数。每一起的开始，都只是一次平常的预约。'],
   ['Investigators described failures in software, safeguards, testing and the sharing of incident reports. Operators had little help interpreting the machine’s terse messages.', '研究者记录了软件、安全防护、测试和事故通报等多方面的缺陷。面对机器简短难懂的提示，操作人员能得到的帮助很少。'],
   ['Patients described what they felt. Their accounts were evidence about the machine. They deserved to be heard immediately.', '患者说出了自己的感受。这些叙述就是关于机器运行情况的证据。他们本该在第一时间得到倾听。'],
 ],null,['Leveson & Turner','https://escholarship.org/uc/item/5dr206s3']);
@@ -160,17 +162,52 @@ entry('therac',['Therac-25','Therac-25 放射治疗机'],['Radiation therapy acc
 entry('ariane',['Ariane 5 · Flight 501','阿丽亚娜 5 号 501 次飞行'],['First flight, 1996 CE','首次飞行，1996 年'],accident,[
   ['Two inertial reference units carried the same software. Both stopped providing valid guidance data.', '两套惯性基准装置运行着相同的软件。两套装置都停止了提供有效的制导数据。'],
   ['A value related to horizontal velocity exceeded the range of a signed 16-bit integer during conversion. An assumption inherited from Ariane 4 no longer held on the new trajectory.', '转换时，一个与水平速度有关的数值超出了 16 位有符号整数的范围。沿用自阿丽亚娜 4 号的假设，在新的飞行轨迹上失效了。'],
+  ['On 4 June 1996, about 37 seconds into the ignition sequence, the launcher lost its guidance. All four Cluster satellites were lost with it.', '1996 年 6 月 4 日，点火程序启动约 37 秒后，火箭失去制导。同行的四颗星簇计划卫星全部损失。'],
   ['The duplicated equipment could withstand the loss of one unit. The assumption had been copied too.', '配备两套装置，本可承受其中一套的损失。那条假设也被复制了一份。'],
 ],null,['ESA','https://www.esa.int/esapub/bulletin/bullet87/inbrie87.htm']);
 
 entry('orbiter',['Mars Climate Orbiter','火星气候探测者号'],['Mars orbit insertion, 1999 CE','火星入轨，1999 年'],accident,[
   ['It was supposed to be here.', '它本该在这里。'],
   ['One ground system reported thruster impulses in pound-force seconds. The navigation team expected newton seconds. Over the journey, the difference distorted the estimated path.', '一套地面系统以磅力秒报告推进器的冲量。导航团队按牛顿秒读取。一路上，偏差不断累积，估算的轨道渐渐失准。'],
+  ['On 23 September 1999 the orbiter approached Mars. The planned low point was roughly 140 kilometres above the surface. One later estimate put it at 57 kilometres.', '1999 年 9 月 23 日，探测器接近火星。按计划，最近时离地面约 140 千米。事后的一项估算给出的高度是 57 千米。'],
   ['Contact was lost as the spacecraft passed behind Mars. The investigation examined the interface and the opportunities to catch the discrepancy along the way.', '探测器绕到火星背面时失去了联系。调查人员回看了系统接口，也回看了沿途那些本来可以察觉异常的时刻。'],
 ],['Compare the units','对照单位'],['NASA','https://llis.nasa.gov/lesson/641']);
 
 entry('knight',['Knight Capital','骑士资本'],['Market open, 1 August 2012 CE','2012 年 8 月 1 日开盘'],accident,[
   ['Seven servers received the new software. An eighth kept the old version. All eight received orders.', '七台服务器收到了新软件。第八台保留着旧版本。八台都收到了订单。'],
   ['A reused flag activated obsolete code on the remaining machine. For roughly 45 minutes the firm sent a flood of unintended orders into the market.', '一个重新启用的标志位在那台机器上触发了废弃的代码。约 45 分钟里，大量非预期订单从公司涌入市场。'],
+  ['Before opening, an automated system had sent 97 emails. Nobody had designated them as alerts. Then 212 customer orders became more than four million orders. The firm lost over $460 million.', '开盘前，自动系统发出了 97 封邮件。没有人把它们列为警报。随后，212 笔客户委托变成了四百多万笔订单。公司损失超过 4.6 亿美元。'],
   ['The space between the two clock hands marks the time it took people to stop them.', '两根指针之间划出的，是人们让这一切停下来花的时间。'],
 ],null,['SEC','https://www.sec.gov/newsroom/press-releases/2013-222']);
+
+works.ariane.references = [['ESA · Cluster','https://www.esa.int/articles/about-us/directorates/science/cluster-overview']];
+works.orbiter.references = [['JPL · 1999','https://www.jpl.nasa.gov/universe/archive/un9910.pdf']];
+
+const satire = ['Museum satire, fictional interface','本馆创作的讽刺作品，界面为虚构'];
+entry('cookies',['The Cookie Consent Banner','同意使用 Cookie'],['Fourteen menus, c. 2020 CE','十四层菜单，约 2020 年'],satire,[
+  ['Human beings valued privacy so highly that they would click fourteen times to keep it. To give it away took one click.', '人类极其珍视隐私。为了保住它，肯连点十四下。交出去只要点一下。'],
+  ['A cookie let a site recognise a returning browser. It could keep bread in a shopping basket or help an advertiser notice where else the customer had been.', 'Cookie 能让网站认出回来访问的浏览器。它能让面包留在购物篮里，也能帮广告商留意顾客还去过哪里。'],
+  ['Our conservators found a fifteenth menu. It asked them to rate the first fourteen.', '修复师还发现了第十五层菜单。它请人给前十四层打分。'],
+],['Manage preferences','管理偏好']);
+entry('unsubscribe',['The Unsubscribe Button','退订按钮'],['Mailing list, early 21st century CE','邮件列表，21 世纪初'],satire,[
+  ['Below the company address, below the legal notice, below the reasons you were receiving this email, a pale grey word offered freedom.', '在公司地址下面、法律声明下面、您收到此邮件的原因下面，有一个浅灰色的词，许诺自由。'],
+  ['Our first archivist successfully unsubscribed 437 times. We have all 437 confirmation emails.', '本馆首任档案员成功退订了 437 次。437 封确认邮件均存于本馆。'],
+],['Open the last email','打开最后一封邮件']);
+entry('xz',['The XZ Incident','XZ 事件'],['Two release boxes, March 2024 CE','两份发行包，2024 年 3 月'],['Symbolic reconstruction. The neighbouring letters are fictional.','象征性复原。相邻展品中的信件为虚构。'],[
+  ['Another volunteer offered to help maintain a small, widely used compression tool. Over time the contributor earned permission to publish releases.', '又有人自愿帮忙维护一件小小的压缩工具。许多系统都在用它。随着时间推移，这名贡献者获得了发布新版本的权限。'],
+  ['In March 2024 a backdoor was discovered in XZ Utils releases 5.6.0 and 5.6.1. The packages had passed through a trusted pair of hands. So had years of entirely ordinary work.', '2024 年 3 月，人们在 XZ Utils 5.6.0 和 5.6.1 两个发行版中发现了后门。经手这些发行包的人曾经备受信任，也做过多年平常的工作。'],
+  ['Our catalogue once filed this under “The danger of accepting help”. The maintainer of the catalogue has since retired. Nobody has had time to replace her.', '本馆曾将此事归档于「接受帮助的危险」。后来，目录的维护者退休了。一直没人抽得出空接手。'],
+],null,['XZ Utils','https://tukaani.org/xz-backdoor/']);
+entry('password',['The Password Under the Keyboard','键盘底下的密码'],['Adhesive paper, undated','便签纸，年代不详'],satire,[
+  ['The instruction said never to share the password. There were three shifts and one account.', '守则规定，密码不得与人共用。值班有三个班次，账号只有一个。'],
+  ['Our replica contains no password. On the reverse, in three different hands, somebody has written the number of the colleague to call when the note goes missing.', '复原件上没有密码。背面用三种笔迹写着同一个电话号码。便签丢了就打给这位同事。'],
+],['Turn the note over','翻到背面']);
+entry('sql',['The Catalogue That Answers','会回答的目录'],['SQL and System R, 1970s CE','SQL 与 System R，20 世纪 70 年代'],['Fictional lending records, after IBM System R','本馆虚构的借阅档案，取材于 IBM System R'],[
+  ['A librarian asked for the names of overdue books. She did not specify which drawer to open first.', '图书管理员想知道哪些书逾期了。她没有指定先拉开哪个抽屉。'],
+  ['With SQL, a reader could describe the rows they wanted. In the System R research project the database chose a way to find them. The same question could take different paths as the catalogue grew.', '使用 SQL，读者只需描述想找的记录。在 System R 研究项目里，数据库负责选择查询路径。随着馆藏增加，同一个问题可以走不同的路。'],
+  ['One detail still bothers the librarian. The due date on the last card is blank. Is the book late?', '管理员至今仍有个疑问。最后一张卡片的归还日期空着。那本书算逾期吗？'],
+],['Query the catalogue','查询目录'],['IBM Research','https://research.ibm.com/publications/access-path-selection-in-a-relational-database-management-system']);
+entry('alt-text',['A Button Read Aloud','被读出来的按钮'],['Screen reader and image button, 21st century CE','读屏软件与图片按钮，21 世纪'],['Museum demonstration of an accessible name','本馆制作的无障碍名称示例'],[
+  ['Three buttons bore the same picture of a camera. Heard through a screen reader they were entirely different.', '三个按钮画着同一台相机。用读屏软件听起来，它们却完全不同。'],
+  ['For a picture used as a control, a few words can say what pressing it will do. Someone had to choose those words. A picture of a camera might take a photograph, open an album or turn on a video call.', '当图片用作控件，寥寥几个字就能说明按下去会怎样。这几个字需要有人斟酌。同一幅相机图案，可能是拍照、打开相册，也可能是发起视频通话。'],
+],['Compare the labels','比较按钮名称'],['W3C · WAI','https://www.w3.org/WAI/tutorials/images/functional/']);

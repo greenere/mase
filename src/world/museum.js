@@ -239,7 +239,7 @@ export class Museum {
   }
 }
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'N1', 'N2', 'N3'];
 
 export class Hall {
   constructor(museum, def) {
@@ -391,12 +391,13 @@ export class Hall {
     this.group.add(holder);
     holder.updateMatrixWorld(true);
     const wc = holder.localToWorld(ctr.clone()); // where this exhibit's light gathers
+    const idle = def.idleGlow ?? (this.id === 'ai' && def.id !== 'attention-loom' ? .26 : undefined);
     // glow materials flagged with userData.aura (plinth strips, capsule rings) wake with the rest
     obj.traverse((o) => {
       if (!o.isMesh || Array.isArray(o.material)) return;
       const m = o.material;
       const lamp = m.userData.reflectStrip !== undefined || (m.isMeshBasicMaterial && !m.map && !m.transparent);
-      const a = m.userData.aura ?? (lamp ? def.idleGlow : undefined);
+      const a = m.userData.aura ?? (lamp ? idle : undefined);
       if (a !== undefined && !o.geometry.attributes.aCenter) aura(o, wc, a);
     });
 

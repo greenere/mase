@@ -1,4 +1,5 @@
-import { t, tr, onLanguage } from '../i18n/locale.js';
+import { english } from '../i18n/collection.js';
+import { labelById, t, tr, onLanguage } from '../i18n/locale.js';
 // Act I closes in the Core.
 import { cascade } from '../world/landmarks.js';
 import * as THREE from 'three';
@@ -117,15 +118,7 @@ function lastLine(hall) {
     detail: [[-.202, 1.004, -.14], [.202, 1.271, .18]],
     placard: { x: 1.1, z: 0.9 },
     cat: 'MASE ∞.01',
-    title: 'The Last Line', date: 'A commit, c. 2031 CE',
-    provenance: 'Repository of a small utilities library, excavated intact',
-    short: 'Scholars believe this to be among the last lines of production code written entirely by a human hand. It fixes an off-by-one error.',
-    long: [
-      'Nobody knows exactly when the last line of production software was written by hand. The transition was gradual: first the machines suggested words, then lines, then whole functions, then whole systems. Human-written code became rarer, then quaint, then historical.',
-      'This commit, from a small open-source library, is the latest that researchers can attribute with confidence to an unassisted human. It is a one-character fix to a loop that ran one step too far, the oldest and most common bug in the museum. The engineer who wrote it found it, presumably, the way engineers always had: by staring at it late at night until it made sense.',
-      'The museum invites you to add a line of your own. It will be kept on this machine, in your browser, the way the ancients kept everything: locally, and without a backup.',
-      'NOTE: The human galleries end here. To meet the engineers who inherited the work, take the lift halfway across the Glass Bridge.',
-    ],
+    ...english['last-line'],
     action: 'Leave a line', widget: (el, ctx) => {
       el.innerHTML = `<p class="last-word">At 11:47 on a Friday night, someone deleted an equals sign. The loop stopped where it should.</p>
         <div class="last-diff"><del>− for (i = 0; i &lt;= n; i++)</del><ins>+ for (i = 0; i &lt; n; i++)</ins></div>
@@ -137,7 +130,7 @@ function lastLine(hall) {
       const show = () => {
         const entries = loadLines().map(v => `${v.sha}  ${v.text}`);
         if (visitLines) entries.unshift(t('Kept for this visit only.', '仅在本次参观中保留。'));
-        log.textContent = entries.join('\n') || tr('Saved only in this browser.');
+        log.textContent = entries.join('\n') || labelById('saved_only_in_this_browser');
       };
       const commit = () => {
         const inp = el.querySelector('#ll-in');
@@ -184,15 +177,7 @@ function dedication(hall) {
     detail: [[-3.25, 5.7, 1.9], [3.25, 6.5, 3.82]], reach: 8,
     update(t) { band.rotation.y = t * 0.05; },
     cat: 'MASE ∞.02',
-    title: 'Dedication', date: 'Inscribed at the founding of the museum, 2791 CE',
-    provenance: 'Marble, Atrium workshops',
-    short: 'To every engineer who stayed late to fix it.',
-    long: [
-      'This museum is dedicated to the tens of millions of people who, over roughly two hundred years, wrote the world\'s software by hand.',
-      'Most of their names are lost. Their work is not. It runs, much of it, still: rewritten and translated and absorbed into the systems that replaced it, but recognisably theirs. The loops, the guards against null, the retries, the comments that said <em>do not remove this line</em>.',
-      'They were often tired and often wrong. They were also patient, inventive and funny, and they built something no generation before them could have imagined. Thank you for visiting.',
-      'NOTE: The band of light above the Core was inscribed at the founding of the museum. It turns once every two minutes, about as long as it took an ancient engineer to read an error message and decide not to.',
-    ],
+    ...english['dedication'],
   });
 }
 
@@ -201,10 +186,10 @@ function corpus(hall) {
     g.fillStyle = '#0a0d12'; g.fillRect(0, 0, w, h);
     for (let yy = 0; yy < h; yy += 4) { g.fillStyle = 'rgba(255,230,190,0.02)'; g.fillRect(0, yy, w, 1); }
     g.fillStyle = '#f0d9a8'; g.fillRect(0, 0, w, 10);
-    g.font = `500 30px ${FONT.display}`; g.letterSpacing = '12px'; g.fillText(tr('WHAT THEY LEFT US'), 80, 110);
+    g.font = `500 30px ${FONT.display}`; g.letterSpacing = '12px'; g.fillText(labelById('what_they_left_us'), 80, 110);
     g.letterSpacing = '0px';
     g.fillStyle = '#f7f1e6'; g.font = `500 76px ${FONT.display}`;
-    let y = drawWrapped(g, tr('The machines learned from them.'), 80, 220, w - 160, 86);
+    let y = drawWrapped(g, labelById('the_machines_learned_from_them'), 80, 220, w - 160, 86);
     g.fillStyle = 'rgba(236,228,214,0.92)'; g.font = `${t(36, 46)}px ${FONT.display}`;
     y += 30;
     for (const p of [
@@ -217,13 +202,7 @@ function corpus(hall) {
   hall.add({
     id: 'corpus', orbit: 'fixed', object: o, pos: [-4.9, -5.2], rot: 0.75, placard: 'none', beam: false,
     cat: 'MASE ∞.03',
-    title: 'What They Left Us', date: 'The corpus, 1843 – 2031 CE',
-    provenance: 'Public code archives, preserved in many copies',
-    short: 'The machines learned from them.',
-    long: [
-      'The first machines that could write code were trained on the accumulated output of human engineers: public repositories, question-and-answer archives, documentation and discussion. They learned the patterns of the craft, including its habits, its idioms and occasionally its bugs.',
-      'Historians therefore describe the transition not as a replacement but as an inheritance. Everything in the ten halls behind you, the cards and the conflicts, the stand-ups and the 3 a.m. pages, is part of what the machines were taught.',
-    ],
+    ...english['corpus'],
   });
 }
 
@@ -248,14 +227,7 @@ function handles(hall) {
   hall.add({
     id: 'handles', orbit: 'fixed', object: o, pos: [4.9, -5.2], rot: -0.75, placard: 'none', beam: false,
     cat: 'MASE ∞.04',
-    title: 'The Wall of Handles', date: 'Usernames, 1970 – 2031 CE',
-    provenance: 'A random sample, one name in many thousands',
-    short: 'Engineers were known to each other by short handles. This wall holds a few thousand. There were tens of millions.',
-    long: [
-      'In terminals, repositories, chat rooms and question sites, engineers were known by <em>handles</em>: short usernames, often chosen at sixteen and kept for life. Many colleagues worked together for years knowing each other only this way.',
-      'The names on this wall are a random sample, regenerated by the museum, standing in for the roughly fifty million people who were writing software professionally at the height of the era, and the many more who did it for love.',
-      'If you look long enough, the curators say, you will find your own ancestor\'s. Statistically, it ends in 42.',
-    ],
+    ...english['handles'],
   });
 }
 

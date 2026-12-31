@@ -781,6 +781,8 @@ h1[lang="zh-CN"] { font-size: min(6.35vw, 10.65vh); line-height: 1.15; }
 :lang(zh-CN) #p-body p:first-child { line-height: 1.68; text-wrap: pretty; }
 :lang(zh-CN) #p-body p.note { font-style: normal; }
 :lang(zh-CN) #p-title { line-height: 1.25; }
+#p-title span { display: inline-block; white-space: pre; max-width: 100%; }
+#p-body a + a { margin-inline-start: 1em; }
 :lang(zh-CN) #p-widget, :lang(zh-CN) #locations small { line-height: 1.75; }
 :lang(zh-CN) :is(#p-guide, #neighbors small, .meta dt) { font-size: 12px; letter-spacing: .06em; }
 @media (max-width: 960px) {
@@ -887,3 +889,23 @@ h1[lang="zh-CN"] { font-size: min(6.35vw, 10.65vh); line-height: 1.15; }
 }
 @keyframes barricade { to { background-position:28.284px 0; } }
 @keyframes reply { 50% { transform:scaleY(.26); color:#fff4cc; } }
+
+#restart-visit { color: var(--accent); text-decoration: underline; text-underline-offset: .22em; padding: 0; }
+#bookmark { min-width: 34px; height: 38px; color: var(--tint); }
+#bookmark svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+#bookmark[aria-pressed=true] svg { fill: currentColor; }
+.panel-bar #p-guide { min-width: 0; }
+#routes { overflow-x: auto; gap: clamp(8px,1vw,14px); flex-shrink: 0; }
+#routes button { flex: none; padding: 7px 0; }
+.passport { padding: 8px 8px 18px; line-height: 1.5; }
+.passport h3 { margin: 18px 0 6px; font-weight: 500; font-size: 18px; }
+.passport p { color: #cddbe5; font-size: 15px; }
+.passport .seals { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.seals canvas { width: 52px; height: 52px; }
+#locations .passport button { color: var(--accent); padding: 11px 0; font-size: 15px; }
+#locations .passport small { margin: 20px 0 10px; }
+@media (max-width: 525px) {
+  #routes { gap: 7px; }
+  #routes button { font-size: clamp(11px,3.3vw,14px); }
+  .panel-bar { gap: 6px; }
+}

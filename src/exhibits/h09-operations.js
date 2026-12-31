@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 import { uptime } from './activities.js';
 // HALL IX: On Call (servers, deployments, on-call)
 import * as THREE from 'three';
@@ -48,14 +49,7 @@ function racks(hall) {
   let acc = 0;
   hall.add({
     id: 'racks', object: o, merge: true, pos: [-5.52, -6.05], rot: 0.68,
-    title: 'Server Racks', date: 'Data centre cabinets, c. 2012 CE',
-    provenance: 'Two of an estimated ten million racks of the period',
-    short: 'Where the code actually ran. Each slot held a computer; each blinking light was a disk or a network port at work.',
-    long: [
-      'By the 2010s, most software ran not on the computer in front of you but on <em>servers</em> in vast data centres: warehouses of identical cabinets, chilled, humming, guarded. Each cabinet held dozens of computers stacked like trays, and each building tens of thousands of them.',
-      'Engineers called this "the cloud", a phrase that made it sound weightless. It was in fact some of the heaviest, hottest, loudest infrastructure humanity had built, consuming a noticeable share of the world\'s electricity.',
-      'Most engineers never saw one in person. They knew their servers only as names and numbers, and treated them, in a phrase of the time, as "cattle, not pets".',
-    ],
+    ...english['racks'],
     sound: 'fans',
     update(t, dt) {
       acc += dt; if (acc < 0.06) return; acc = 0;
@@ -81,14 +75,7 @@ function pager(hall) {
   put(top, box(0.2, 0.02, 0.14, M.darkWood), 0, 0.01, 0);
   hall.add({
     id: 'pager', object: group, pos: [-4.85, 0.41], rot: 1.3,
-    title: 'The Pager', date: 'On-call pager, c. 2003 CE',
-    provenance: 'Recovered from a bedside table',
-    short: 'Software could break at any hour, so someone was always on call. This device woke them.',
-    long: [
-      'Systems that served the public ran around the clock, so engineers took turns being <em>on call</em>: responsible, for a week at a time, for answering any alarm. The alarm arrived on a pager, a small radio receiver clipped to the belt, which beeped until acknowledged.',
-      'The message on this one is typical: at 3:14 in the morning, a production database has run out of disk space. Its owner would have got up, logged in, found the cause, and fixed it before customers woke, then gone to work at nine.',
-      'Pagers gave way to phone apps that were louder and harder to ignore, but engineers called the duty "carrying the pager" until the end. Being paged at 3 a.m. was so universal that the hour itself became a joke in the trade. Examine the case to hear it.',
-    ],
+    ...english['pager'],
     sound: 'pager',
   });
 }
@@ -140,14 +127,7 @@ function dnsGarden(hall) {
   hall.add({
     id: 'dns', object: stand, pos: [0, -2.4], collide: [W + 0.2, D + 0.2],
     placard: { x: 1.85, z: 1.2 },
-    title: 'It Was DNS', date: 'Rock garden with haiku, after an anonymous poem of the 2010s',
-    provenance: 'The poem circulated among system administrators for two decades',
-    short: 'A meditation garden for the profession\'s most reliable source of outages.',
-    long: [
-      'The <em>Domain Name System</em>, designed in 1983, translated names like <code>example.com</code> into the numeric addresses machines actually used. It was distributed, cached, layered and old, and when it misbehaved, everything built on top of it failed in confusing ways that looked like anything except a naming problem.',
-      'Engineers learned to suspect it last and find it first. The haiku inscribed here, author unknown, was printed on mugs, stickers and T-shirts, and recited in incident channels as a kind of liturgy.',
-      'The museum has rendered it as a rock garden, a place for calm reflection. The three stones represent the three stages of an outage investigation. The raked sand represents the caches, which take a while to clear.',
-    ],
+    ...english['dns'],
   });
 }
 
@@ -171,14 +151,7 @@ function fridaySign(hall) {
   o.add(sign);
   hall.add({
     id: 'friday', object: o, pos: [6.6, 2.57], rot: -2.55, spot: false,
-    title: 'No Deploys on Friday', date: 'Folk regulation, c. 2010 – 2031 CE',
-    provenance: 'Sign stolen from an engineering floor (repatriated)',
-    short: 'Never release changes on a Friday, or you will spend the weekend fixing them.',
-    long: [
-      'Releasing new code to production, <em>deploying</em>, was the moment of maximum risk. Bugs that hid through every test appeared within minutes of real users arriving. Engineers learned that a deploy on Friday afternoon tended to fail on Friday evening, and be fixed on Saturday.',
-      'The rule against Friday deploys was never written into any standard, yet it was observed across the industry with near-religious consistency. Some argued it was a symptom of fragile systems, and that a healthy team should be able to deploy any day. They mostly made this argument on Mondays.',
-      'The sign faces the doorway. It is the last thing visitors see as they leave Hall IX. This is deliberate.',
-    ],
+    ...english['friday'],
   });
 }
 
@@ -208,14 +181,7 @@ function helm(hall) {
   hall.add({
     id: 'helm', object: o, pos: [4.98, 0.57], rot: -1.26,
     placard: { left: true },
-    title: 'The Helm', date: 'Container orchestration, 2014 – 2031 CE',
-    provenance: 'Wheel of seven spokes, with configuration scroll',
-    short: 'Software to steer fleets of other software. It was configured in long scrolls of indented text, where a single wrong space could sink the ship.',
-    long: [
-      'As systems grew to thousands of programs on thousands of machines, engineers built software to manage the rest: <em>orchestrators</em> that started programs, restarted them when they died, and moved them between machines. The dominant one, released in 2014, took its name from the Greek for "helmsman", and its emblem was a ship\'s wheel.',
-      'It was steered by writing configuration files in a format called YAML, in which meaning depended on indentation. Engineers of the late period spent a startling share of their time editing these files, and some described their job title, without much irony, as "YAML engineer".',
-      'The scroll ends with a comment the curators have chosen to preserve: <code># TODO: why does this only work with 2 spaces</code>.',
-    ],
+    ...english['helm'],
   });
 }
 
@@ -247,14 +213,7 @@ function container(hall) {
   put(top, c, -0.06, 0.02, 0, 0, 0.5, 0);
   hall.add({
     id: 'container', object: group, pos: [5.33, -5.75], rot: -0.8,
-    title: 'Then We\'ll Ship Your Machine', date: 'Software containers, 2013 CE onward',
-    provenance: 'Scale model. Visitors from Hall IV will recognise the passenger.',
-    short: 'A developer said, "It works on my machine." The reply came: "Then we\'ll ship your machine." So they did.',
-    long: [
-      'The "works on my machine" problem (Hall IV) was finally addressed by packaging a program together with everything it needed, libraries, settings, even parts of an operating system, into a sealed, standard <em>container</em> that would run the same way anywhere.',
-      'The metaphor was the shipping container, which had transformed world trade in the 1950s by giving every kind of cargo the same box. From 2013 software containers spread through the industry in a few years. Engineers no longer installed programs on servers; they shipped sealed boxes and let the orchestrators (see the helm) stack them.',
-      'Inside the museum\'s model, if you look closely, is the very machine it worked on.',
-    ],
+    ...english['container'],
   });
 }
 
@@ -292,14 +251,7 @@ function dashboard(hall) {
   hall.add({
     id: 'dashboard', object: o, pos: [0, -8.84], wall: true, collide: false,
     placard: { wall: true, x: 2.95, y: 1.1, z: 0.03 },
-    title: 'The Dashboard', date: 'Monitoring display, 03:14 local time, c. 2021 CE',
-    provenance: 'Screen recovered from an operations centre',
-    short: 'Graphs of a live system. At 03:14 the errors climb, the latency climbs, and the status banner still says everything is fine.',
-    long: [
-      'Engineers watched their systems through <em>dashboards</em>: walls of live graphs showing traffic, errors, response times and resources. An operations room of the period glowed with them, day and night.',
-      'This dashboard records the moment the database disk filled (bottom right, steadily rising all night). Requests collapse, errors spike, latency soars. In the corner, the public status indicator continues to report that all systems are operational, because updating it was somebody\'s manual job, and that somebody had just been paged.',
-      'After each outage the team wrote a <em>postmortem</em>, ideally "blameless", recording what happened, why, and what would prevent it next time. The most common root cause in the archive is a change made by a human. The second most common is a certificate that expired.',
-    ],
+    ...english['dashboard'],
   });
 }
 
@@ -332,14 +284,7 @@ function nines(hall) {
     action: 'Simulate an outage', widget: uptime, merge: true,
     id: 'nines', object: o, pos: [-7.84, -3.0], rot: Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 1.7, y: 1.3, z: 0.03 },
-    title: 'The Nines', date: 'Availability table, after a service-level agreement, c. 2005 – 2031 CE',
-    provenance: 'Engraved for an operations team that had promised five',
-    short: 'Reliability was counted in nines. Each extra nine cut the downtime a service was allowed by a factor of ten, and multiplied the cost of keeping the promise.',
-    long: [
-      'Online services promised their customers a level of <em>availability</em>: the share of time they would be working. Engineers spoke in nines. "Three nines", 99.9 per cent, allowed almost nine hours of downtime a year. "Five nines" allowed about five minutes.',
-      'Each nine was roughly ten times harder than the last. Five nines meant no maintenance windows, machines in several places at once, and people on call to respond within minutes, at any hour. Companies advertised nines they had never measured.',
-      'In the 2010s, engineers began to treat the gap between perfect and promised as an <em>error budget</em>: downtime that could be spent on risky changes. A team that had spent its budget stopped shipping features until reliability recovered. It was one of the few rules of the period that people actually followed, some of the time.',
-    ],
+    ...english['nines'],
   });
 }
 
@@ -378,13 +323,6 @@ function cables(hall) {
   hall.add({
     id: 'cables', object: o, pos: [7.84, -2.5], rot: -Math.PI / 2, wall: true, collide: false,
     placard: { wall: true, x: 1.25, y: 1.3, z: 0.03 },
-    title: 'The Patch Panel', date: 'Network cabling from a server room, c. 2008 CE',
-    provenance: 'Removed intact. Nobody dared to unplug anything.',
-    short: 'Every cable was plugged in for a reason. Nobody remembered what the reason was.',
-    long: [
-      'Before networks were configured almost entirely in software, every connection between machines was a physical cable. Server rooms held patch panels of hundreds of ports, joined by short cables in colours that were supposed to follow a scheme.',
-      'Schemes eroded. Urgent changes made at night added cables that were never labelled or removed, until the panel became a woven mass engineers called <em>spaghetti</em>. Unplugging the wrong strand could take down a service on another continent.',
-      'Tidy cabling was a point of pride, and photographs of immaculate racks circulated among engineers the way pictures of gardens circulate among gardeners. This is not one of those racks.',
-    ],
+    ...english['cables'],
   });
 }

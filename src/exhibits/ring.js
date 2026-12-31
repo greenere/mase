@@ -1,4 +1,5 @@
-import { t, tr } from '../i18n/locale.js';
+import { english } from '../i18n/collection.js';
+import { labelById, t } from '../i18n/locale.js';
 import { ringTour } from './activities.js';
 // THE RING: "The Long Handover", ten artifacts set along the inner glass.
 // Each stands on the facet opposite one hall's door and is dated to that hall's era,
@@ -71,17 +72,17 @@ function intro(hall) {
     for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(242,196,109,0.025)'; g.fillRect(0, y, w, 1); }
     g.fillStyle = GOLD; g.fillRect(0, 0, w, 10);
     g.font = `500 30px ${FONT.display}`; g.letterSpacing = '10px';
-    g.fillText(tr('ALONG THE INNER RING'), 70, 92);
+    g.fillText(labelById('along_the_inner_ring'), 70, 92);
     g.letterSpacing = '3px'; g.fillStyle = '#f6efe2';
     g.font = `500 92px ${FONT.display}`;
-    g.fillText(tr('The Long Handover'), 66, 196);
+    g.fillText(labelById('the_long_handover'), 66, 196);
     g.letterSpacing = '0px';
     g.font = `500 34px ${FONT.display}`; g.fillStyle = GOLD;
-    g.fillText(tr('Ten artifacts · 1952 – c. 2031 CE'), 70, 256);
+    g.fillText(labelById('ten_artifacts_1952_c_2031_ce'), 70, 256);
     g.font = `${t(31, 39)}px ${FONT.display}`; g.fillStyle = 'rgba(236,230,218,0.92)';
     let y = 330;
-    y = drawWrapped(g, tr('While the engineers in these halls worked, their tools were slowly learning to do the work. Opposite each hall stands one artifact from the same years, showing how the craft passed from people to machines.'), 70, y, 820, t(44, 62)) + 26;
-    drawWrapped(g, tr('Walk clockwise. After Hall X, cross the bridge facing the Atrium.'), 70, y, 820, t(44, 62));
+    y = drawWrapped(g, labelById('while_the_engineers_in_these_halls_worked'), 70, y, 820, t(44, 62)) + 26;
+    drawWrapped(g, labelById('walk_clockwise_after_hall_x_cross_the'), 70, y, 820, t(44, 62));
     // the ring in miniature: eleven facets, ten gold marks
     const cx = 1130, cy = 470, R = 190;
     g.strokeStyle = 'rgba(127,227,255,0.55)'; g.lineWidth = 3;
@@ -95,8 +96,8 @@ function intro(hall) {
       g.fillText(String(k), cx + Math.cos(a) * (R + 30), cy + Math.sin(a) * (R + 30) + 8);
     }
     g.textAlign = 'center'; g.fillStyle = '#9feaff'; g.font = `500 24px ${FONT.display}`;
-    g.fillText(tr('YOU ARE HERE'), cx, cy + R + 52);
-    g.fillStyle = 'rgba(242,196,109,0.9)'; g.fillText(tr('THE CORE'), cx, cy + 8);
+    g.fillText(labelById('you_are_here'), cx, cy + R + 52);
+    g.fillStyle = 'rgba(242,196,109,0.9)'; g.fillText(labelById('the_core'), cx, cy + 8);
     g.textAlign = 'left';
   });
   const o = new THREE.Group();
@@ -116,14 +117,7 @@ function intro(hall) {
     action: 'Explore the ring', widget: ringTour, merge: true,
     id: 'handover', orbit: 'fixed', object: o, pos: spot(0, 4.02), rot: phi(0), accent: GOLD, field: false, placard: 'none',
     cat: 'MASE R.00',
-    title: 'The Long Handover', date: 'Ten artifacts along the inner ring, 1952 – c. 2031 CE',
-    provenance: 'Curatorial introduction',
-    short: 'While the engineers in these halls worked, their tools were slowly learning to do the work. Ten artifacts, clockwise, one facing each hall.',
-    long: [
-      'Each hall on this ring shows how people made software by hand. Along the inner glass, opposite each hall, stands an artifact from the parallel story: how the work passed to the machines, one task at a time.',
-      'It did not happen all at once. The first compiler ran in 1952, and the last line written by hand, c. 2031, lies in the Core. Between those dates, each generation of engineers built tools to save themselves some drudgery. Each tool took over a little more of the job.',
-      'Walk clockwise. The artifacts are in date order, and each is placed opposite the hall from its own era. After Hall X, take the bridge opposite the Atrium to the Core.',
-    ],
+    ...english['handover'],
   });
 }
 
@@ -155,14 +149,7 @@ function compiler(hall) {
   put(top, stand, 0.19, 0, 0.04, 0, -0.35, 0);
   place(hall, 1, {
     id: 'first-handover', object: group,
-    title: 'The First Handover', date: 'Metal tape reel and call sheet, after the A-0 system, 1952 CE',
-    provenance: 'Reconstruction of a period reel; call sheet is a specimen',
-    short: 'Among the first programs that wrote programs. Until then, people translated every instruction into machine code by hand.',
-    long: [
-      'In 1952 Grace Hopper and her team at Remington Rand built the A-0 system for the UNIVAC I. It took a list of calls to routines that had already been written, fetched them from a library on tape, and assembled them into a complete machine-code program. It was among the first tools anyone called a compiler.',
-      'Hopper later recalled being told that computers could do arithmetic but could not write programs. The compiler was the first time engineers handed part of their own work to the machine. Every artifact further round this ring repeats that move on a larger scale.',
-      'The reel is a reconstruction. The UNIVAC I read its tapes from metal rather than plastic: heavy, durable and loud.',
-    ],
+    ...english['first-handover'],
   });
 }
 
@@ -196,14 +183,7 @@ function conversation(hall) {
   put(top, o, 0, 0, 0.03);
   place(hall, 2, {
     id: 'first-conversation', object: group,
-    title: 'The First Conversation', date: 'Teleprinter transcript, in the manner of ELIZA, 1966 CE',
-    provenance: 'Reconstruction; the dialogue is illustrative',
-    short: 'A program that imitated a therapist by turning your words back into questions. People confided in it anyway.',
-    long: [
-      'In 1966 Joseph Weizenbaum at MIT published ELIZA, a program that held typed conversations by spotting keywords and turning the user\'s own sentences back into questions. Its best-known script played a psychotherapist.',
-      'Weizenbaum meant it to show how shallow such conversation was, and was dismayed when people grew attached to it. Some asked to be left alone with the terminal.',
-      'For more than fifty years afterwards, talking to a computer in plain language stayed a parlour trick. The engineers in the hall across from you typed in languages the machine already understood. Machines learning the engineers\' language took much longer.',
-    ],
+    ...english['first-conversation'],
   });
 }
 
@@ -237,14 +217,7 @@ function lastOne(hall) {
   put(top, plane(0.133, 0.133, new THREE.MeshStandardMaterial({ map: disk, roughness: 0.5 })), 0.2, 0.0075, 0.14, -Math.PI / 2, 0, -0.15);
   place(hall, 3, {
     id: 'last-one', object: group,
-    title: 'The Last Program', date: 'Program generator, boxed, after The Last One, 1981 CE',
-    provenance: 'Box reconstructed from period descriptions',
-    short: 'Sold under the name The Last One: you described what you wanted and it wrote the code. Programmers kept their jobs for another fifty years.',
-    long: [
-      'In 1981 a program generator went on sale under the name The Last One. You described what you wanted step by step, through menus and a kind of flowchart, and it wrote the BASIC program for you. The name said this was the last program you would ever need to buy.',
-      'It was one of many. Report generators, fourth-generation languages, CASE tools and diagram-to-code systems each promised in turn that people would soon just describe what they wanted, and the code would write itself. Each found a niche, and none of them ended programming.',
-      'The engineers in the hall across from you heard this promise so often that they stopped believing it. They were right every time but the last.',
-    ],
+    ...english['last-one'],
   });
 }
 
@@ -282,14 +255,7 @@ function suggestion(hall) {
   put(top, t, 0, 0, 0.06);
   place(hall, 4, {
     id: 'suggestion', object: group,
-    title: 'The Suggestion', date: 'Code-completion list on a period monitor, c. 1997 CE',
-    provenance: 'Screen reconstructed from period recordings',
-    short: 'Type a dot and the editor offered a list of everything that could come next. For the first time, the machine suggested the next word of a program.',
-    long: [
-      'By the late 1990s, programmers\' editors had begun to read code while it was being written. After an object\'s name and a dot, a small list appeared showing every property and method it offered. Pressing one key accepted the highlighted choice.',
-      'Engineers came to depend on it, and many stopped memorising the libraries they used. Nobody thought of this as giving away part of the job. It only saved typing and caught misspellings.',
-      'The list held only words that already existed. Over the next thirty years the suggestions grew from a word to a line, then to a function, and finally to the whole program.',
-    ],
+    ...english['suggestion'],
   });
 }
 
@@ -329,14 +295,7 @@ function vault(hall) {
   put(top, plane(0.12, 0.048, new THREE.MeshStandardMaterial({ map: tag, roughness: 0.8 })), 0.15, 0.036, 0.1, -Math.PI / 2, 0, 0.2);
   place(hall, 5, {
     id: 'vault-reel', object: group,
-    title: 'The Vault Reel', date: 'Archival film from a deep-storage code archive, 2020 CE',
-    provenance: 'Recovered from a former mine vault, Svalbard',
-    short: 'A copy of the world\'s public source code, written to film in 2020 and stored inside an Arctic mountain for a thousand years. The machines had learned from that same code long before anyone opened the vault.',
-    long: [
-      'In 2020 a snapshot of the public code on the largest hosting service of the day was written to archival film and stored in a decommissioned coal mine in Svalbard. It held millions of projects and was designed to last a thousand years.',
-      'It was a time capsule for future historians, and this museum is one of them. Its makers could not have known what the same public code, copied online rather than buried, was becoming: the textbook the machines learned from, including every commit message, every patient fix and every argument in a comment.',
-      'Everything further round this ring learned from what the engineers in these ten halls wrote and gave away.',
-    ],
+    ...english['vault-reel'],
   });
 }
 
@@ -377,14 +336,7 @@ function ghostText(hall) {
   put(top, L, 0, 0.0, 0.07);
   place(hall, 6, {
     id: 'tab-to-accept', object: group,
-    title: 'Tab to Accept', date: 'Editor with a machine pair programmer, c. 2021 CE',
-    provenance: 'Screen preserved from a personal laptop',
-    short: 'Faint grey text appeared ahead of the cursor: a whole function, guessed from its name. One key made it real. Engineers called it a pair programmer.',
-    long: [
-      'From 2021, editors gained a new kind of suggestion. An engineer typed a function name or a comment, and the body appeared after the cursor in pale grey: the loop, the edge cases, the return value. Pressing Tab accepted it.',
-      'Opinions split. Some engineers said they could never go back. Others found the guesses plausible and subtly wrong. Most pressed Tab, then read what they had accepted, at least at first.',
-      'The grey text is the artifact. Code was now appearing on engineers\' screens that no person had typed, and the engineer was still answerable for it.',
-    ],
+    ...english['tab-to-accept'],
   });
 }
 
@@ -410,14 +362,7 @@ function chat(hall) {
   put(top, t, 0, 0, 0.02);
   place(hall, 7, {
     id: 'ask', object: group,
-    title: 'Ask, Don\'t Search', date: 'Chat transcript on a flat panel, c. 2023 CE',
-    provenance: 'Recovered browser tab (one of forty open)',
-    short: 'Engineers stopped searching for answers and started asking for them. They pasted in the error and got back a fix and an explanation.',
-    long: [
-      'At the end of 2022 conversational models became widely available. Engineers found they could paste an error message, a stack trace or a whole file into a chat window and ask what was wrong.',
-      'The answers were fluent, fast and usually right. When they were wrong, they sounded exactly as sure. Engineers had to learn a new skill: telling a convincing answer from a correct one.',
-      'Within a few years the question-and-answer sites in Hall VIII went quiet. Engineers had not stopped asking questions. They were asking them somewhere else.',
-    ],
+    ...english['ask'],
   });
 }
 
@@ -461,14 +406,7 @@ function exam(hall) {
   put(top, easel, 0, 0, 0.02);
   place(hall, 8, {
     id: 'exam', object: group,
-    title: 'The Exam', date: 'Benchmark results board, 2023 – 2025 CE',
-    provenance: 'Printed for a conference poster session',
-    short: 'Machines were tested on real bug reports from real projects and graded by those projects\' own tests. In about two years they went from solving almost none to solving most.',
-    long: [
-      'To measure the machines, researchers gathered real issues from public projects: bug reports that a human had already fixed, together with the tests that checked the fix. A machine passed a problem only if the project\'s own tests passed.',
-      'In 2023 the best systems solved a few problems in a hundred. By the end of 2025, on a carefully checked subset, they solved most of them. The chart had to be redrawn every few months, and its axis kept running out.',
-      'Without knowing it, the engineers wrote this exam themselves. Every test they had written to protect their own work became part of the answer key.',
-    ],
+    ...english['exam'],
   });
 }
 
@@ -533,14 +471,7 @@ function nightShift(hall) {
   put(top, t, 0, 0, 0.02);
   place(hall, 9, {
     id: 'night-shift', object: group,
-    title: 'The Night Shift', date: 'Coding agent session log, c. 2025 CE',
-    provenance: 'Printed from a build server, unedited',
-    short: 'An agent was given a task at night. It read the code, ran the tests, changed the code and ran the tests again, then asked for review. The engineer read it over breakfast.',
-    long: [
-      'By the mid-2020s the models did more than suggest. Given a task, a copy of the code and a terminal, they worked in a loop: read the files, make a change, run the tests, read the failures, try again. Engineers called them agents.',
-      'Agents worked while their owners slept. In the morning, engineers reviewed changes they had not written. The job began to move from typing the solution to describing the problem and judging the result.',
-      'Watch the log. It is the same loop the engineers in these halls ran for eighty years, done by something else at two in the morning.',
-    ],
+    ...english['night-shift'],
     update(time) { tex.offset.y = -((time * 0.018) % 1); },
   });
 }
@@ -584,14 +515,7 @@ function intent(hall) {
   top.add(page);
   place(hall, 10, {
     id: 'intent', object: group, beam: true,
-    title: 'The Intent', date: 'Plain-language specification, c. 2031 CE',
-    provenance: 'Found pinned above a desk in Hall X\'s period',
-    short: 'One page saying what a program must do, and for whom, without a line of code. In the end this was the part of the work that people kept.',
-    long: [
-      'Toward the end of the period engineers wrote less code and more pages like this one: plain statements of what a program must do, who it is for, and what must never happen. The machines did the rest, and the engineers checked the result against the page.',
-      'Follow the Ring back to the Atrium, then cross the Glass Bridge to the Core. There you will find the last line of code a person wrote by hand. Writing code was handed over. Deciding what was worth building stayed with people.',
-      'In 2847 this is the only kind of program anyone writes. We call them intents, and we teach children to write them clearly, because the machines will do exactly what they say.',
-    ],
+    ...english['intent'],
     update(time) { page.position.y = 0.3 + Math.sin(time * 0.9) * 0.008; },
   }, -4.9);
 }

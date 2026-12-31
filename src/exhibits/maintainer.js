@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 // A composite portrait. The calendar is drawn here, with no real account data.
 import * as THREE from 'three';
 import { M, glow } from '../world/materials.js';
@@ -96,15 +97,7 @@ export function maintainer(hall) {
   hall.add({
     id:'maintainer', object:o, pos:[4.67,3.804], rot:Math.PI, wall:true, collide:false,
     merge:true, keep:lamps, placard:{x:1.7,y:1.59},
-    title:'The Unpaid Maintainer', date:'Contribution calendar and three letters, c. 2020s CE',
-    provenance:'Museum portrait of open-source work. The correspondence is fictional.',
-    short:'Only one Sunday was blank. We found three letters about that day.',
-    long:[
-      'Only one Sunday was blank. We found three letters about that day.',
-      'A program might borrow a small piece of code from a stranger. A package manager fetched it, along with the pieces it depended on. Several layers down, the person doing the work might never meet anyone using it.',
-      'An open-source licence gave people permission to use, change and share code under its terms. Someone still had to read the mail, reproduce the fault and decide whether a fix would break somebody else’s program. Some maintainers were paid. Others waited for their children to fall asleep.',
-      'The calendar recorded activity in the repository. It took us eight centuries to think of asking the child.',
-    ],
+    ...english['maintainer'],
     action:'Open Sunday’s mail',
     widget: el => mail(el, lamps),
   });

@@ -2,16 +2,25 @@
 // batch so that it remains visible when the collection is out of sight.
 import * as THREE from 'three';
 import { M, neon } from './materials.js';
-import { put, box, plane, torus, cyl, label, limb, tube } from './props.js';
+import { put, box, plane, torus, cyl, limb, tube } from './props.js';
 import { strip, deckStrip, lightRing } from './strips.js';
-import { FONT, canvasTexture, rng } from './textures.js';
+import { FONT, canvasTexture, localizedTexture, rng } from './textures.js';
+import { labelById, t, tr } from '../i18n/locale.js';
+import { installations } from './installations.js';
 import { obb } from './geom.js';
 
 const pi = Math.PI;
 const outline = [[-7,-10],[7,-10],[10,-7],[10,7],[7,10],[-7,10],[-10,7],[-10,-7]];
 
 function title(name,w,h,color) {
-  return label(name,w,h,{localized:true, color, font:FONT.title, weight:500, size:62, w:850,h:98});
+  const tag = ({'The Lost Internet':'N1','The Invisible Workers':'N2','The Cost of Being Wrong':'N3'})[name];
+  const map = localizedTexture(960,120,(c,width)=>{
+    c.fillStyle=color;
+    c.font='500 75px '+FONT.title;
+    c.textAlign='center';
+    c.fillText((tag ? tag+'   /   ' : '')+tr(name),width/2,84,width-12);
+  });
+  return plane(w,h,new THREE.MeshBasicMaterial({map,transparent:true,toneMapped:false}));
 }
 
 function portal(group,x,z,yaw,name,color) {
@@ -70,7 +79,7 @@ export function northPassage(h) {
   for (const x of [-3.5,7.5]) {
     wall(h,g,[x,-16],[x,-32],5,blue,true);
     const edge=x<0?0:4;
-    // The walls of XII close the far end except for the doorway.
+    // The walls of N1 close the far end except for the doorway.
     put(g,box(Math.abs(x-edge),4.7,.13,M.hullDark),(x+edge)/2,2.5,-31.64);
     h.localCollider((x+edge)/2,-31.64,Math.abs(x-edge),.13,5);
     for(const y of [.3,4.72]) put(g,strip(3.5,.04,neon(blue,.98)),(x+edge)/2,y,-31.55);
@@ -80,7 +89,19 @@ export function northPassage(h) {
     put(g,strip(10.7,.051,neon(blue,.75)),2,4.87,z);
   }
   for(const x of [0,4]) put(g,box(.12,.14,16,M.steel),x,5,-24);
-  portal(g,2,-16,0,'North galleries',blue);
+  portal(g,2,-16,0,'What We Inherited',blue);
+  // Suspended above the walking lane, legible from the lift side of the bridge.
+  const threshold=localizedTexture(1536,256,(c,w)=>{
+    c.fillStyle='#091627'; c.fillRect(0,0,w,256);
+    c.textAlign='center';
+    c.fillStyle=blue; c.font='500 38px '+FONT.title;
+    c.fillText('N1   /   N2   /   N3      ·      '+labelById('what_we_inherited'),w/2,56);
+    c.fillStyle='#edfaff'; c.font='48px '+FONT.title;
+    c.fillText(t('Our first catalogue called it training data.','最初的目录里，我们把这些东西统称为训练数据。'),w/2,134);
+    c.fillText(t('Then we found the people who made it.','后来，我们找到了创造它们的人。'),w/2,202);
+  });
+  put(g,box(7.3,1.32,.14,M.frame),2,4.14,-24);
+  put(g,plane(7.12,1.19,new THREE.MeshBasicMaterial({map:threshold,toneMapped:false})),2,4.14,-23.92);
   portal(g,2,-16.45,pi,'After the Last Line','#d3c6ff');
   portal(g,2,-31.76,0,'The Lost Internet',blue);
   line(g,[2,-10],[2,-32],blue);
@@ -180,4 +201,5 @@ export function northRoom(h) {
   for(let i=1;i<h.route.length;i++) line(group,h.route[i-1],h.route[i],accent);
   put(group,title(h.title,8,1,accent),0,h.id==='web'?3.68:3.16,-9.72);
   canopy(h);
+  installations(h);
 }

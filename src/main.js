@@ -1,4 +1,6 @@
 // Entry point: renderer, lighting, building, player, loop.
+import { galleryWarmup } from './world/warmup.js';
+import { Passport } from './passport.js';
 import * as THREE from 'three';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -25,7 +27,7 @@ import { InspectionControls } from './player/inspection-controls.js';
 import { UPPER, bridgeLift, marsLounge } from './world/decks.js';
 import { PhotoMode } from './photo.js';
 import { StationPreview } from './arrival.js';
-import { t, tr, hallText, record, onLanguage } from './i18n/locale.js';
+import { t, tr, labelById, hallText, record, onLanguage } from './i18n/locale.js';
 import { setupLanguage } from './i18n/interface.js';
 import { UI } from './ui.js';
 import * as audio from './audio.js';
@@ -130,7 +132,10 @@ const museum = new Museum(scene);
 const player = new Player(camera, museum);
 scene.add(player.rig);
 const ui = new UI(museum);
-const ctx = { scene, museum, player, audio, ui, renderer, camera, findTarget };
+const passport = new Passport();
+const ctx = { passport, scene, museum, player, audio, ui, renderer, camera, findTarget };
+const warmNearby = galleryWarmup(ctx,graphics,composer?.readBuffer ?? null,
+  ()=>state==='playing' && !document.hidden && !renderer.xr.isPresenting);
 const guide = new Guide(ctx, travel, dismissGuide, visitView);
 const photo = new PhotoMode(ctx, closePhoto);
 const preview = new StationPreview(renderer, applySize, hdr);
@@ -246,8 +251,34 @@ function setOverlay(show, resume = false) {
   introText(resume);
 }
 
+let bookmark;
+let checkpointAt=0;
+function remember() {
+  if (state!=='playing' || ride || renderer.xr.isPresenting) return;
+  const {x,y,z}=player.rig.position;
+  const pose=player.seated || {x,z,level:y,yaw:player.yaw,pitch:player.pitch};
+  const hall=museum.hallAt(pose.x,pose.z,pose.level);
+  if (hall) passport.arrival(hall,pose);
+}
+window.addEventListener('pagehide',remember);
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) remember(); });
+guide.onClear=()=>{
+  bookmark=null;
+  introText(beforeGuide==='paused');
+  if (ui.current) ui.bookmark();
+};
+
 function introText(resume) {
-  $('enter').querySelector('span').textContent = tr(resume ? 'Resume visit' : 'Enter museum');
+  $('enter').querySelector('span').textContent = labelById(resume ? 'resume_visit' : 'enter_museum');
+  const returning=!resume && bookmark;
+  document.querySelector('.poster main .lede').hidden=!!returning;
+  $('welcome-back').hidden=!returning;
+  if (returning) {
+    const name=hallText(bookmark.hall).title;
+    $('welcome-back').querySelector('span').textContent=t('Welcome back. Your last visit ended at '+name+'.','欢迎回来。上次你停在了「'+name+'」。');
+    $('restart-visit').textContent=t('Start in the Atrium','从中庭开始');
+    $('enter').querySelector('span').textContent=t('Continue visit','继续参观');
+  }
   $('epoch').textContent = resume ? t('Paused  /  ', '已暂停  /  ') + (lastHall ? hallText(lastHall).title : t('Archive', '档案馆')) : t('Orbital archive  /  2847 CE', '轨道档案馆  /  公元 2847 年');
 }
 
@@ -279,7 +310,7 @@ function takeLift(port) {
   port.cab.position.set(x, port.level, z);
   $('ride').style.setProperty('--lift', port.color);
   $('ride-name').textContent = tr(to ? 'Act II · After the Last Line' : 'Glass Bridge · The Core');
-  $('ride-skip').textContent = (input.locked ? 'E · ' : '') + tr('Skip ride');
+  $('ride-skip').textContent = (input.locked ? 'E · ' : '') + labelById('skip_ride');
   $('ride').hidden = false;
   audio.play('chime');
 }
@@ -300,6 +331,7 @@ const standAction = { seat: true, title: 'Stand up' };
 
 function openPanel(ex, arrival, tour) {
   if (!ex) return;
+  remember();
   if (ex.view) return openPhoto(ex.view);
   if (ex.seat) {
     input.suspend();
@@ -332,6 +364,7 @@ function openPanel(ex, arrival, tour) {
   player.vel.set(0, 0);
   syncResolution();
   $('hud').classList.add('hidden');
+  passport.read(ex,tour);
   ui.openPanel(ex, ctx, tour);
   target = ex;
   inspection.open(ex, viewing);
@@ -351,6 +384,7 @@ function closePanel(lock = true) {
 }
 
 function pause() {
+  remember();
   input.suspend();
   state = 'paused';
   setOverlay(true, true);
@@ -358,6 +392,7 @@ function pause() {
 
 let beforeGuide;
 function openGuide() {
+  remember();
   if (!['playing', 'paused', 'intro', 'panel'].includes(state) || $('help').open || renderer.xr.isPresenting) return;
   beforeGuide = state;
   if (state === 'panel') inspection.endDrag();
@@ -406,6 +441,7 @@ function openPhoto(view) {
   if (!['playing', 'panel'].includes(state) || renderer.xr.isPresenting) return;
   const frame = ui.panelOpen && !view ? inspection.photoFrame() : null;
   if (ui.panelOpen) inspection.hide();
+  remember();
   state = 'photo';
   input.suspend();
   input.unlock();
@@ -418,6 +454,8 @@ function openPhoto(view) {
   const name = view ? tr(view.name) : ui.current ? record(ui.current).title : room ? hallText(room).title : 'MASE';
   const scale = view ? (innerWidth < innerHeight ? view.portrait : view.zoom) : 1;
   syncResolution();
+  const place=view?'view/'+view.id:ui.current?'art/'+ui.current.id:room?'room/'+room.id:null;
+  photo.onCapture=()=>passport.photo(place);
   photo.open(name, scale, view?.orbit, frame);
 }
 
@@ -518,7 +556,7 @@ function wireInput() {
   const updateLabels = () => {
     syncSound();
     introText(state === 'paused' || (state === 'guide' && beforeGuide === 'paused'));
-    $('walk-hint').textContent = isTouch ? t('Hold W to walk · Swipe right side to look', '按住 W 前进 · 右侧滑动转向') :
+    $('walk-hint').textContent = isTouch ? t('Drag left side to walk · Swipe right to look', '左侧拖动行走 · 右侧滑动转向') :
       t('WASD to walk · Mouse to look · E to examine', 'WASD 移动 · 鼠标转向 · E 查看');
   };
   updateLabels();
@@ -548,8 +586,15 @@ function wireInput() {
     else if (state === 'playing' && !input.locked) pause();
   });
   $('tap-examine').addEventListener('click', () => { if (target) openPanel(target); });
+  $('restart-visit').onclick=()=>{ bookmark=null; $('enter').click(); };
   $('enter').addEventListener('click', () => {
     if (state === 'intro') {
+      if (bookmark) {
+        const {hall,pose}=bookmark;
+        player.place(pose.x,pose.z,pose.yaw,hall.level);
+        player.look(0,-pose.pitch);
+        bookmark=null;
+      }
       const hint = $('walk-hint');
       hint.hidden = false;
       setTimeout(() => { hint.hidden = true; }, 7000);
@@ -710,6 +755,10 @@ function tick() {
   // hall arrival banner
   const p = player.rig.position;
   const h = !ride && !photo.orbit && museum.hallAt(p.x, p.z, p.y);
+  if (state==='playing' && (now>=checkpointAt || h!==lastHall)) {
+    remember();
+    checkpointAt=now+2000;
+  }
   if (h && h !== lastHall) {
     lastHall = h;
     audio.setZone(h.musicZone);
@@ -723,6 +772,7 @@ function tick() {
   }
 
   cullHalls(p, camera, h, !!photo.orbit);
+  warmNearby(h,p,now);
   player.eye(eye);
   sky.update(eye, t, !!photo.orbit);
   AURA.eye.value.copy(eye);
@@ -786,11 +836,16 @@ export const ready = (async () => {
   player.onStep = (v) => audio.footstep(v);
   xrRig = new XRRig(renderer, player, scene, museum, findTarget);
   xrRig.onLift = takeLift;
-  xrRig.onSelectExhibit = (ex) => { if (ex.sound) audio.play(ex.sound); };
+  xrRig.onSelectExhibit = ex => {
+    if (ex.hall && ex.id) passport.read(ex);
+    if (ex.sound) audio.play(ex.sound);
+  };
   $('loading').classList.add('hidden');
   $('start-actions').classList.remove('hidden');
   $('station-controls').hidden = false;
   state = 'intro';
+  bookmark=passport.resume(museum);
+  introText(false);
   setupVR();
   // ?at=x,z,yaw  jumps straight in (handy for screenshots and sharing a spot)
   if (params.has('at')) {

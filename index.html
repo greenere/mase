@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="source-revision" content="1ab93446be75a92017fecd33168b90b39a6a58da">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Museum of Ancient Software Engineering</title>
@@ -61,6 +62,7 @@
         <h1 lang="en">Museum of<br>Ancient Software<br><span>Engineering</span></h1>
         <h1 lang="zh-CN">古代软件工程<br><span>博物馆</span></h1>
         <p class="lede">Explore the lost art of writing code by hand. Meet the machines who inherited the craft.</p>
+        <p id="welcome-back" class="lede" hidden><span></span> <button id="restart-visit"></button></p>
         <div id="loading" class="loading" role="status">
           <div class="bar"><span id="loadbar"></span></div>
           <p id="loadmsg">Docking with the archive…</p>
@@ -116,7 +118,7 @@
         <h2 id="guide-title">Museum guide</h2>
         <div id="deck-picker" role="group" aria-label="Choose a deck">
           <button id="main-deck">Main deck</button>
-          <button id="upper-deck">Upper deck · XI–XIV</button>
+          <button id="upper-deck">Upper deck · XI + N1–N3</button>
           <button class="language-toggle" type="button" lang="zh-CN">中文</button>
         </div>
         <canvas id="floorplan" width="636" height="678" aria-label="Station floor plan"></canvas>
@@ -192,6 +194,7 @@
   <aside id="panel" class="hidden" aria-labelledby="p-title">
     <div class="panel-bar">
       <button id="p-guide" title="Museum guide (M)" aria-label="Open museum guide"><svg><use href="#map-icon"/></svg><span id="p-hall"></span></button>
+      <button id="bookmark" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-7-4.6L5 21Z"/></svg></button>
       <button id="ring-return" hidden>Ring map</button>
       <button class="language-toggle" type="button" lang="zh-CN">中文</button>
       <button id="panel-close" aria-label="Return to gallery" title="Return to gallery (Esc)">

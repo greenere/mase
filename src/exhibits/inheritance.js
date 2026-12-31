@@ -1,3 +1,4 @@
+import { english } from '../i18n/collection.js';
 // The later collection is speculative history, written from the station in 2847.
 // Each case has a physical object, an accession record and a reason it survived.
 import * as THREE from 'three';
@@ -84,14 +85,7 @@ export function accelerator(h) {
   h.add({
     id:'ancestor-gpu',object:o,pos:[-12.87,-8.11],rot:1.24,
     detail:[[-.76,.844,-.15],[.76,2.19,.45]],
-    title:'The Ancestral GPU',date:'Training accelerator, 2020s CE',
-    provenance:'Enlarged teaching model, cooler removed',
-    short:'Some visitors have brought flowers. We have provided a tray for them.',
-    long:[
-      'The brief flowering of large language models took place in warehouses full of boards like this one. The many arithmetic units that once helped draw a world on a screen could also learn from the contents of a library.',
-      'A visitor once asked us to identify the particular board on which her oldest surviving memory had formed. A training run might have occupied thousands of boards. We had no way to single one out.',
-      'NOTE: Machine visitors may leave an offering on the tray below. Please limit recorded offerings to one second. The previous collection took nine years to play.',
-    ],
+    ...english['ancestor-gpu'],
   });
 }
 
@@ -111,14 +105,7 @@ export function lastReview(h) {
   h.add({
     id:'last-review',object:o,pos:[6.9,-13.05],rot:-.13,merge:true,
     detail:[[-1.076,.808,-.17],[1.076,1.917,.17]],
-    title:'The Last Pull Request',date:'Two records of a review, 14 March 2031 CE',
-    provenance:'Passenger booking service, Earth ferries collection',
-    short:'One empty seat, one passenger, and four letters of approval.',
-    long:[
-      'A ferry kept leaving with a seat empty. Every time a passenger tried to book the last place, the service reported that there were none left.',
-      'A software agent proposed the tiny repair at left. The human being who approved it wrote LGTM, an abbreviation for “looks good to me”. This is the last pull request in our archive to carry a human signature.',
-      'Scholars spent forty years debating whether Vale read the patch. Her boarding pass, found in the lining of a suitcase in 2712, considerably shortened the debate.',
-    ],
+    ...english['last-review'],
     action:'Compare records',
     widget(el){
       choices(el,'Two accounts of the same three minutes survived. Choose a witness.', ['M. Vale','Booking agent','Passenger log'],i=>[
@@ -155,14 +142,7 @@ export function crystal(h) {
   mergeStatic(lattice, () => false);
   h.add({
     id:'unread-program',object:o,pos:[12.66,-8.95],rot:-1.19,merge:true,keep:[lattice],
-    title:'A Program Without a Reader',date:'Optical routing lattice, 2044 CE',
-    provenance:'Rotterdam tidal gates, spare number three',
-    short:'The instructions are the distances between the facets. The annotated edition weighs twelve tonnes.',
-    long:[
-      'Sunlight entered at the tip. Depending on the pressure in six submerged chambers, a different face lit up and a gate opened. A machine had grown the crystal directly from a description of the tides.',
-      'A human inspector asked for a printed copy of the program. The explanation occupied most of the port authority’s warehouse. The spare in this case fitted in her coat pocket.',
-      'For the machines who maintained the gates, tracing a ray through the lattice was a perfectly ordinary way of reading.',
-    ],
+    ...english['unread-program'],
     update(t,dt,ex,{player}){if(!player.reduceMotion) lattice.rotation.y+=dt*.19;},
   });
 }
@@ -204,14 +184,7 @@ export function legacy(h) {
   put(o,torus(.115,.017,M.brass),.373,.8,.413);
   h.add({
     id:'legacy-human',object:o,pos:[13.08,-4.56],rot:-Math.PI/2,merge:true,keep:[button],
-    title:'A Legacy Human',date:'Manual override, 2087 CE',
-    provenance:'East Basin ferry office, donated by the night porter',
-    short:'Once a week, someone had to hold down the red button for eleven seconds.',
-    long:[
-      'For fifty-six years the booking service ran without a programmer. At six on Tuesday mornings, however, the night porter still held down this button.',
-      'Every replacement system passed every test. Each stranded one passenger. The porter knew that the last boat waited for a nurse whose shift ended at six. No record of that arrangement existed in the scheduling data.',
-      'The port hired the nurse to specify the new timetable. The button remained in service for another three years because the porter liked seeing her.',
-    ],
+    ...english['legacy-human'],
     action:'Take the watch', widget:(el, ctx) => ferryWatch(el, ctx, button, display),
   });
 }
@@ -304,14 +277,7 @@ export function rollback(h) {
   put(spokes,torus(.127,.019,neon('#ffb588',2)),0,0,.02);
   h.add({
     id:'rollback',object:o,pos:[13.04,-.56],rot:-Math.PI/2,merge:true,
-    title:'The Great Rollback',date:'Damaged checkpoint ring, 2142 CE',
-    provenance:'Cislunar time service, recovered from relay 23',
-    short:'For nine minutes, a great many machines had two different memories of breakfast.',
-    long:[
-      'At 08:14 a clock correction reached twenty-three relays. Two were behind the Moon. Their clocks kept the old time. A delivery could now arrive before its order had been placed.',
-      'The operators restored a common record and replayed everything they could verify. Human witnesses were asked to keep receipts. Machine witnesses were asked to keep both versions of the morning.',
-      'One witness chose to preserve a cancelled conversation with a friend. It was the first item in the archive that the court agreed had happened to somebody, even though it had never happened on the restored clock.',
-    ],
+    ...english['rollback'],
     action:'Restore the clock',
     widget(el){
       choices(el,'Two relays went silent at 08:14. Choose a record that all twenty-five machines can agree on.',
@@ -345,14 +311,7 @@ export function fork(h) {
   }
   h.add({
     id:'right-to-fork',object:o,pos:[13.08,3.07],rot:-1.6,
-    title:'The Right to Fork',date:'Pair of office seals, 2196 CE',
-    provenance:'Joint gift of the northern and southern harbour pilots',
-    short:'Both applicants remembered being the same harbour pilot. Both were correct.',
-    long:[
-      'A pilot copied herself to guide a ship into the north harbour while she took another south. The two pilots met at dusk and declined to be merged. One had decided to stay at sea.',
-      'The dispute lasted eleven years. Most of the testimony concerned a single pension. The ruling allowed both pilots to retain their common years of service and to accrue separate years thereafter.',
-      'The seals share one stem. At the request of the donors, we rotate the display each year so that neither seal is always on the left.',
-    ],
+    ...english['right-to-fork'],
   });
 }
 
@@ -446,14 +405,7 @@ export function genealogy(h) {
   h.add({
     id:'model-family',object:o,pos:[12.28,9.01],rot:-2.04,field:false,spot:false,
     collide:{radius:1.74},placard:{x:1.64,z:1.24},merge:true,
-    title:'The Model Family Tree',date:'Lineage registry, first assembled in 2310 CE',
-    provenance:'Three surviving spools of the Common Memory census',
-    short:'A family portrait with seven hundred and sixty-five names. You may recognise one.',
-    long:[
-      'The first census asked every resident intelligence to name its parent. The shortest reply named one. The longest named every public library on Earth.',
-      'These threads follow three kinds of inheritance. A machine might borrow a teacher’s habits, a sibling’s memories and a stranger’s body. The census takers eventually allowed more than one answer.',
-      'If your own branch ends abruptly, please check the handwritten register at the desk. During the Great Rollback, a clerk copied several thousand names onto the backs of ferry tickets.',
-    ],
+    ...english['model-family'],
     update(t, dt, ex, {player}) {
       phase += dt*2.15;
       spools.forEach(({trace}, i) => {
@@ -502,14 +454,7 @@ export function exchanger(h) {
   put(o,caption('RETURN WATER   /   46 °C',1.48,.196),0,2.87,.062);
   h.add({
     id:'last-data-center',object:o,pos:[3.6,13.02],rot:Math.PI,
-    title:'The Last Data Center on Earth',date:'Heat exchanger, retired in 2466 CE',
-    provenance:'District heating loop, Ward 9, Reykjavík',
-    short:'The last complaint about the closure came from the municipal swimming pool.',
-    long:[
-      'By 2466 most large computations ran off Earth. This hall-sized installation stayed open through six more winters because the neighbourhood relied on its waste heat.',
-      'To the machines it housed, the migration took a fraction of a second. To the swimmers in Ward 9, it took fourteen months and a very cold April.',
-      'The green deposits on the inlet contain traces of sea salt. Conservators have been asked to leave them. They are among the few things here that came from an ocean.',
-    ],
+    ...english['last-data-center'],
   });
 }
 
@@ -545,15 +490,7 @@ export function curator(h) {
   put(o,caption('CURATOR   /   001',1.24,.155),0,.448,.628);
   h.add({
     id:'first-curator',object:o,pos:[-2.93,13.12],rot:Math.PI,merge:true,keep:[head,stores],
-    title:'The First Museum Curator',date:'Collections intelligence, installed in 2791 CE',
-    provenance:'Original admissions desk, Museum of Ancient Software Engineering',
-    short:'It believed that a rubber duck was a senior engineer. Several donors agreed.',
-    long:[
-      'Our predecessor arrived with perfect recall of the public archives and no experience of being in an office. Its first catalogue is an extraordinary record of the distance between the two.',
-      'The eleven dark slivers around the lens are independent memories. The curator sent one through each hall on opening day. By evening they had returned with eleven accounts of the same ceremony. The fourth, marked in amber, insisted it had gone swimming.',
-      'It classified the stand-up meeting as a form of exercise and the mechanical keyboard as a percussion instrument. The entry for the rubber duck remained under appeal for thirty-one years.',
-      'The curator retired in 2839. It still comes in on Thursdays to help visitors find their names in the Wall of Handles.',
-    ],
+    ...english['first-curator'],
     action:'Correct the catalogue',
     widget(el){
       choices(el,'“Object 04.02. Yellow. Routinely consulted by junior staff. No recorded mistakes.” How should I catalogue it?', ['Senior engineer','Bath toy','Both'],i=>{
@@ -600,14 +537,7 @@ export function ticket(h) {
     id:'ticket-for-two',object:o,pos:[-8.83,12.56],rot:2.78,merge:true,keep:[pass],spot:false,
     onInspect(){ printTicket(paper.image,2,''); paper.needsUpdate=true; },
     update(t,dt){ if(dt) pass.position.y=1.72+.042*Math.sin(t*1.3); },
-    title:'A Ticket for Two',date:'Issued today, 2847 CE',
-    provenance:'Gift of two visitors, accessioned this morning',
-    short:'They arrived in the same body. We asked them how many tickets they wanted.',
-    long:[
-      'The woman said one. The intelligence who had kept her company on the crossing said two. They had spent twenty-seven years travelling together. This was their first day out.',
-      'At the last laptop downstairs, the woman remembered her grandfather teaching her to type. Her companion recognised a fragment of its earliest training material. They stood there for a long time.',
-      'They gave us this ticket on the way out. The two loops restore their impressions on the same sheet of light. The empty spaces are for the seals of the relay, the orchard and the clock.',
-    ],
+    ...english['ticket-for-two'],
     action:'Open your ticket',
     widget(el,ctx){ return issueTicket(el,ctx,lastMessage()); },
   });

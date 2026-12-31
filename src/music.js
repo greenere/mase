@@ -184,6 +184,30 @@ export function createMusic(ctx, out) {
   // Chords are MIDI notes; each theme keeps its own small memory in c.mem. `level` evens out
   // loudness: every hall sits near -30 LUFS (K-weighted, measured offline), the Ring at -33.
   const THEMES = {
+    // A handshake across an empty line. Every fourth call goes unanswered.
+    web: {
+      level: .28, bpm: 66, div: 2, delay: { beats: .5, fb: .28, mix: .35 },
+      step({bar,s,t,out,fx,barDur}) {
+        const root = [50,55,47,45][(bar >> 1) % 4];
+        if (!(bar % 2)) {
+          if (!s) V.pad(out,t,[root,root+7,root+16],.075,{len:barDur*1.6,cutoff:480});
+          if ([1,2,4].includes(s)) V.pulse(fx,t,root+(s===2?26:19),.035,{type:'sine',dur:.18,pan:-.38});
+        } else if (bar%8 !== 7 && (s===1 || s===4)) {
+          V.bell(fx,t,root+(s===1?24:16),.04,{decay:2.9,pan:.34});
+        }
+      },
+    },
+    // Shuttle, paper, a second pair of hands. Rest at the end of the roll.
+    workers: {
+      level: .31, bpm: 76, div: 4,
+      step({bar,s,t,out}) {
+        const note = [53,60,62,57,53,60,65,55][bar%8];
+        if (bar%8===7 && s>4) return;
+        if (s===0 || s===8) V.keys(out,t,note+(s?7:0),.053,{dur:2.3});
+        if ([0,3,6,10,12].includes(s)) V.marimba(out,t,note+(s%3?12:0),.038,{dur:.26,pan:s<8?-.32:.32});
+        if (s===7 || s===14) V.noise(out,t,.027,{freq:1450,q:1,dur:s===7?.055:.19,pan:.2});
+      },
+    },
     // The Atrium: a wide, warm welcome. D major with a lydian lift, a celesta answering the pad.
     lobby: {
       level: 0.34, bpm: 60, div: 2,

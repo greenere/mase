@@ -87,7 +87,7 @@ const routes = [
 export function buildTours(exhibits) {
   const collection = new Map(exhibits.map(work => [work.id, work]));
   return routes.map(route => ({
-    ...route, stops: route.stops.map(([id, note]) => ({ work: collection.get(id), note })),
+    ...route, id: route.image, stops: route.stops.map(([id, note]) => ({ work: collection.get(id), note })),
   }));
 }
 
@@ -97,7 +97,12 @@ export const related = {
   pipeline: ['dead-link', 'One missing address kept appearing in this log.', '有个失效的地址，在日志里出现了一次又一次。'],
   cat: ['pipeline', 'Look for this address in the server log.', '在服务器日志里找找这个地址。'],
   'hamilton-stack': ['weavers', 'How did these pages get to the Moon?', '这些纸上的程序怎样上了月球？'],
-  handoff: ['maintainer', 'Read the messages from the first Sunday off.', '看看第一个休息日收到了什么。'],
+  handoff: ['xz', 'Both conversations began with an offer to help.', '两段对话，都从一句「我能帮忙吗」开始。'],
+  xz: ['handoff', 'Both conversations began with an offer to help.', '两段对话，都从一句「我能帮忙吗」开始。'],
+  password: ['xz', 'Whose name was on the package?', '软件包上签的是谁的名字？'],
+  cookies: ['unsubscribe', 'One more preference to manage.', '还有一项偏好需要设置。'],
+  'alt-text': ['labelers', 'Who decides which words describe an image?', '由谁决定用哪些字来描述一张图？'],
+  sql: ['search', 'A different way of asking.', '换一种问法。'],
   dependencies: ['handoff', 'Someone answered the mail for one of these packages.', '有人替其中一个软件包回了信。'],
   'stack-trace': ['recursion', 'What happens when the stack fills up?', '如果把栈填满，会发生什么？'],
   labelers: ['captcha', 'Now it is your turn to be classified.', '现在，轮到你被分类了。'],

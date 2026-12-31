@@ -53,6 +53,51 @@ const log = s => Array.from({length:Math.min(s.count,6)}, (_,i) =>
   String(Math.max(0,s.count-6)+i+1).padStart(4,'0')+'    hello, world').join('\n');
 
 const pages = {
+  cookies({body,data:d,button,message}) {
+    node(body,'h4',t('We value your privacy','我们珍视您的隐私'));
+    if (d.step>=14) {
+      node(body,'p',d.step===14?t('All declined. Please rate these fourteen menus.','已全部拒绝。请给这十四层菜单打分。'):t('All accepted. That was easy.','已全部接受。真方便。'));
+      button(t('Try again','再试一次'),()=>{d.step=0;});
+    } else {
+      node(body,'p',t('Share with partner ','向合作伙伴分享数据 · ')+(d.step+1)+' / 14');
+      button(t('Accept all','全部接受'),()=>{d.step=15;});
+      button(d.step===13?t('Decline last partner','拒绝最后一家'):t('Decline and continue','拒绝并继续'),()=>d.step++);
+    }
+    message.textContent=t('Reconstruction. No cookies are set.','模拟界面，不会设置 Cookie。');
+  },
+  unsubscribe({body,data:d,button,message}) {
+    node(body,'h4',t('Inbox','收件箱')+'  /  '+(436+d.step));
+    node(body,'p',d.step ? t('You have unsubscribed from unsubscribe confirmations. This email confirms your choice.','您已退订退订确认邮件。此邮件用于确认您的选择。') : t('Would you like to stop receiving these emails?','您想停止接收此类邮件吗？'));
+    button(t('Unsubscribe','退订'),()=>d.step++);
+    if(d.step) message.textContent=t('New message · Confirmation #','新邮件 · 确认函编号 ')+(436+d.step);
+  },
+  password({body,data:d,state,button}) {
+    node(body,'pre',d.step?'06:00   ext. 404\n14:00   ext. 404\n22:00   ext. 404':'* * * * * *');
+    button(t('Turn over','翻面'),()=>{d.step=1-d.step; state.flip(d.step);});
+  },
+  sql({body,data:d,button,state,message}) {
+    const loans=[['SQL',-2],['C',3],['LISP',null]];
+    node(body,'pre','title   days_left\n'+loans.map(([name,n])=>name.padEnd(8)+(n??'NULL')).join('\n'));
+    node(body,'p',t('Show overdue books. Then look for the missing date.','先查逾期的书，再找缺少日期的书。'));
+    const clauses=['days_left < 0','days_left = NULL','days_left IS NULL'];
+    clauses.forEach((clause,i)=>button(clause,()=>{d.step=i+1;}));
+    if (d.step) {
+      node(body,'pre','SELECT title FROM loans\nWHERE '+clauses[d.step-1]+';');
+      const hits=loans.flatMap(([,n],i)=>(d.step===1?n!==null&&n<0:d.step===3&&n===null)?[i]:[]);
+      state.show(hits);
+      message.textContent=hits.length?hits.map(i=>loans[i][0]).join(', '):t('No rows. Comparing a value to NULL gives an unknown result. Try IS NULL.','没有记录。与 NULL 作相等比较，结果为未知。试试 IS NULL。');
+    }
+  },
+  'alt-text'({body,data:d,button,message}) {
+    node(body,'h4',t('One picture, three labels','同一张图，三个名称'));
+    node(body,'p',t('Which one will save this view? Compare what a screen reader might announce.','哪个按钮能保存眼前的景色？比较读屏软件可能读出的内容。'));
+    const labels=[t('IMG_4832.png','IMG_4832.png'),t('Camera','相机'),t('Take photo','拍照')];
+    labels.forEach((s,i)=>button(t('Label ','名称 ')+(i+1),()=>{d.step=i+1;}));
+    if (d.step) {
+      node(body,'p',labels[d.step-1]+t(', button','，按钮'));
+      message.textContent=[t('A filename.','只知道文件名。'),t('An object. Which action?','知道了物件。会做什么？'),t('Now the action is clear.','现在知道功能了。')][d.step-1];
+    }
+  },
   recursion({state:s,body,button,message}) {
     const depth = s.depth;
     node(body,'pre',Array.from({length:depth},(_,i)=>'  '.repeat(i)+'climb('+(6-i)+')').join('\n'));

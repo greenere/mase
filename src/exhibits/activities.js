@@ -1,3 +1,4 @@
+import { msg, present } from '../i18n/activities.js';
 import { t, record, onLanguage } from '../i18n/locale.js';
 
 // Small, local demonstrations. Each visit starts fresh. Keep user text out of HTML.
@@ -5,7 +6,7 @@ function choices(el, labels, select, initial = 0) {
   const row = el.querySelector('.choices');
   const buttons = labels.map((label, i) => {
     const button = document.createElement('button');
-    button.textContent = label;
+    present(button,label);
     button.onclick = () => choose(i);
     row.append(button);
     return button;
@@ -99,12 +100,12 @@ export function pipeline(el, stages) {
   el.innerHTML = '<h3></h3><p></p><div class="steps"><button>Back</button><button class="run"></button></div><pre tabindex="0"></pre>';
   const [back, next] = el.querySelectorAll('button');
   function step(i) {
-    el.querySelector('h3').textContent = 'Stage ' + (i + 1) + ' of ' + stages.length;
+    present(el.querySelector('h3'),msg('stage',i+1,stages.length));
     el.querySelector('p').textContent = hints[i];
     el.querySelector('pre').textContent = '$ ' + stages[i] + '\n\n' + output[i].join('\n');
     back.disabled = !i;
     back.onclick = () => step(i - 1);
-    next.textContent = i === stages.length - 1 ? 'Start again' : 'Pipe to ' + stages[i + 1].split(' ')[0];
+    present(next,i===stages.length-1?'Start again':msg('pipe',stages[i+1].split(' ')[0]));
     next.onclick = () => step((i + 1) % stages.length);
   }
   step(0);
@@ -113,7 +114,7 @@ export function pipeline(el, stages) {
 export function tabWidth(el, ctx, ex) {
   el.innerHTML = '<p>Change how wide the editor draws a tab. Can you balance the scale?</p>' +
     '<div class="choices"></div><pre>if (ready) {\n\trun()   // one tab\n    save()  // four spaces\n}</pre><p class="small" role="status"></p>';
-  choices(el, ['2 columns', '4 columns', '8 columns'], i => {
+  choices(el, [2,4,8].map(n=>msg('columns',n)), i => {
     ex.tabWidth = [2, 4, 8][i];
     el.querySelector('pre').style.tabSize = ex.tabWidth;
     el.querySelector('.small').textContent = i === 1 ? 'They line up. The file still holds one tab and four spaces.' : 'Only the run() line moves. The spaces keep their width.';
@@ -193,11 +194,11 @@ export function kanban(el) {
     card.onclick = () => {
       const i = lanes.indexOf(card.parentElement);
       if (!i && lanes[1].childElementCount >= 3) {
-        status.textContent = 'Column full. Move a task into review first.';
+        present(status,'Column full. Move a task into review first.');
         return;
       }
       place(card, i + 1);
-      status.textContent = lanes[3].childElementCount === cards.length ? 'All five shipped. Even dark mode.' : name + ' moved to ' + columns[i + 1] + '.';
+      present(status,lanes[3].childElementCount===cards.length?'All five shipped. Even dark mode.':msg('moved',name,columns[i+1]));
       (card.disabled ? el.querySelector('.board button:enabled') || reset : card).focus({preventScroll: true});
     };
     return card;
@@ -205,12 +206,12 @@ export function kanban(el) {
   function place(card, i) {
     lanes[i].append(card);
     card.disabled = i === 3;
-    card.setAttribute('aria-label', tasks[cards.indexOf(card)] + (card.disabled ? ' done' : ' to ' + columns[i + 1]));
+    present(card,msg(card.disabled?'done':'move',tasks[cards.indexOf(card)],columns[i+1]),'aria-label');
   }
   const reset = el.querySelector(':scope > button');
   reset.onclick = () => {
     cards.forEach((card, i) => place(card, [0, 1, 1, 1, 2][i]));
-    status.textContent = '';
+    present(status,'');
   };
   reset.onclick();
 }
@@ -242,12 +243,10 @@ export function uptime(el) {
     const budget = 365 * 24 * 60 / 10 ** (i + 2);
     slider.oninput = () => {
       const minutes = slider.valueAsNumber;
-      el.querySelector('output').textContent = minutes + ' min';
+      present(el.querySelector('output'),msg('minutes',minutes));
       bar.value = minutes / budget;
       bar.classList.toggle('over', minutes > budget);
-      const duration = budget < 1 ? (budget * 60).toFixed(1) + ' seconds' : budget.toFixed(2) + ' minutes';
-      el.querySelector('[role=status]').textContent = 'Allowed per year · ' + duration + '. ' +
-        (minutes > budget ? 'Promise broken.' : (100 - minutes / budget * 100).toFixed(1) + '% of your budget remains.');
+      present(el.querySelector('[role=status]'),msg('budget',budget,minutes));
     };
     slider.oninput();
   }, 3);
