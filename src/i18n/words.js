@@ -1,5 +1,16 @@
 // Reusable interface labels, keyed by their English source.
 export const words = {
+  "What we kept": "我们留下了什么",
+  "From a fifteen-minute meeting to two seats overlooking Mars.": "从一场十五分钟的会议，走到火星窗前的两把椅子。",
+  "The sculptor left out the chairs. We checked. There really were none.": "雕塑家没刻椅子。我们查过了。当时确实没有。",
+  "One member of the team never interrupted. Tell it about a problem.": "团队里只有一位成员从不插嘴。跟它说说你遇到的难题吧。",
+  "A day off leaves a gap in the record. Open the mail that arrived that day.": "休息一天，记录里便空出一格。拆开那天寄来的信看看。",
+  "A human hand touched this line for the last time on a Friday night. Look at what it took away.": "一个星期五的深夜，人手最后一次碰了这行代码。看看那只手删掉了什么。",
+  "That same evening, another engineer signed off on a machine’s work. A ferry was about to leave.": "同一天晚上，另一位工程师为机器写的代码签了字。一艘渡轮即将离港。",
+  "Fifty-six years later, the ferry still needed someone at the pier.": "五十六年后，那艘渡轮依然需要一个人守在码头。",
+  "Two visitors stopped at the same laptop you did. They left us this ticket. We’ve saved you a seat by the window.": "今天还有两位访客在那台笔记本电脑前驻足。他们留下了这张票。窗边给你留了座。",
+  "Open Sunday’s mail": "拆开周日的来信",
+  "Take the watch": "值守码头",
   "Try again": "重试",
   "Try lighter graphics": "使用低画质重试",
   "Could not open the museum": "无法打开博物馆",

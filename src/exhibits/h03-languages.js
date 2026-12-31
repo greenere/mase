@@ -312,7 +312,7 @@ function familyTree(hall) {
   const tree = new THREE.Group();
   tree.position.y = 0.12;
   o.add(tree);
-  const Y = (yr) => 0.3 + (yr - 1957) * 0.038;
+  const Y = (yr) => 0.3 + (yr - 1957) * 0.032;
   const R = (yr) => 0.3 + ((yr - 1957) / 59) * 0.95;
   const P = {}, A = {};
   for (const [name, yr, deg] of TREE) {

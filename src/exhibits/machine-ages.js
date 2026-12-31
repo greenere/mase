@@ -63,7 +63,7 @@ export function relay(hall) {
   }
   pose();
   hall.add({
-    id:'long-patch', title:'The Eight-Year Patch', date:'Pair of courier sails, 2521 CE',
+    id:'long-patch', idleGlow:.18, title:'The Eight-Year Patch', date:'Pair of courier sails, 2521 CE',
     object:o, pos:[3.74,7.12], rot:-.45, collide:{radius:.94}, merge:true, keep:packets,
     accent:apricot, spot:false, provenance:'Scale model from the Larkspur relay school',
     short:'The engineer who sent the first packet had retired by the time the reply came back.',
@@ -115,7 +115,7 @@ export function orchard(hall) {
   for (let i=0;i<4;i++){
     const color = banks[i][3], live = neon(color,1.25);
     const bush = put(o,new THREE.Group(),0,.49,0);
-    const mat = new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.22,
+    const mat = new THREE.MeshStandardMaterial({color:new THREE.Color(color).multiplyScalar(.48),emissive:color,emissiveIntensity:.06,
       roughness:.29,metalness:.37,side:THREE.DoubleSide});
     const x = [-.83,-.28,.31,.83][i], y = [1.28,1.98,1.78,1.07][i];
     const trunk = [[x*.39,0,0],[x*.26,y*.28,.11],[x*.43,y*.49,0],[x*.72,y*.745,0],[x,y,0]];
@@ -143,7 +143,7 @@ export function orchard(hall) {
     boughs.push(bush);
   }
   hall.add({
-    id:'compiler-orchard', orbit: 'full', title:'The Compiler Orchard', date:'Winter cutting, 2673 CE',
+    id:'compiler-orchard', idleGlow:.18, orbit: 'full', title:'The Compiler Orchard', date:'Winter cutting, 2673 CE',
     object:o,pos:[-3.12,6.98],rot:.5,merge:true,keep:boughs,collide:{radius:1.06},
     accent:mint,spot:false,provenance:'Pelagos tidal archive, moon of a wandering planet',
     short:'Each spring the harbour grew its software again. This cutting still knows the names of the boats.',
@@ -210,7 +210,7 @@ export function clock(hall) {
   function pose() { wheels.forEach((w,i)=>{w.rotation.z=-phases[i]*tau/12;}); }
   pose();
   hall.add({
-    id:'common-second',title:'A Second in Common',date:'Synchroniser, 2816 CE',
+    id:'common-second',idleGlow:.28,title:'A Second in Common',date:'Synchroniser, 2816 CE',
     object:o,pos:[-5.95,13.1],rot:pi,merge:true,keep:[...wheels,glass],collide:{radius:.9},
     accent:violet,spot:false,provenance:'Return berth 6, high Mars orbit',
     short:'For one second a year a ship, a passenger and a very slow mind could hear each other laugh.',

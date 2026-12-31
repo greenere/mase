@@ -346,7 +346,8 @@ function patchPanel(hall) {
     short: 'The first electronic computers were programmed by rewiring them. Changing the program took days.',
     long: [
       'ENIAC, switched on in 1945, had no stored program at all. To make it solve a new problem, its operators set thousands of switches and plugged hundreds of cables between its panels, a process that could take days and was planned on paper for weeks before.',
-      'The people who did this were the first programmers in any modern sense: Kathleen McNulty, Jean Jennings, Betty Snyder, Marlyn Wescoff, Frances Bilas and Ruth Lichterman. They taught themselves the machine from its wiring diagrams. For decades they went uncredited; press photographs often captioned them as models posing with the equipment.',
+      'Six mathematicians programmed ENIAC. Their names were Kathleen McNulty, Jean Jennings, Betty Snyder, Marlyn Wescoff, Frances Bilas and Ruth Lichterman.',
+      'Forty years after the public unveiling, a student named Kathy Kleiman noticed a curious omission in a photograph. The men were named. The women were not. When she asked who they were, somebody told her they were models. She spent fifteen years piecing together their work.',
       'Within a few years the stored-program idea moved instructions into memory, and programming moved from cables to symbols. One word survived the move: a <em>patch</em>, once a cord re-plugged on a board like this or a piece of tape over a wrongly punched hole, came to mean any small fix to a program.',
     ],
   });

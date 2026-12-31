@@ -77,6 +77,22 @@ function kanban(hall) {
 function standup(hall) {
   const o = new THREE.Group();
   put(o, cyl(1.6, 1.65, 0.12, M.marble, 48), 0, 0.06, 0);
+  const appointment = canvasTexture(768, 320, (c,w,h) => {
+    c.fillStyle = '#fff3d8'; c.fillRect(0,0,w,h);
+    c.fillStyle = '#4b2933'; c.fillRect(0,0,w,78);
+    c.fillStyle = '#fff4dc'; c.font = '500 44px ' + FONT.display;
+    c.fillText('09:30     /     DAILY STANDUP',36,54);
+    c.fillStyle = '#2e2931'; c.font = 'bold 146px ' + FONT.serif;
+    c.fillText('15',58,249);
+    c.font = '600 73px ' + FONT.display;
+    c.fillText('MINUTES',405,237);
+    c.strokeStyle = c.fillStyle = '#a62829'; c.lineWidth = 13;
+    c.beginPath(); c.moveTo(38,233); c.lineTo(222,148); c.stroke();
+    c.translate(237,256); c.rotate(-.14); c.font = '144px ' + FONT.hand;
+    c.fillText('40',0,0,153);
+  });
+  put(o, framedPanel(.68,.284,appointment,{frame:M.brass,depth:.022}),-.19,.269,1.434,-.49);
+  put(o, box(.39,.103,.148,M.brass),-.19,.174,1.399);
   const n = 6, R = 1.05;
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + 0.3;
@@ -95,8 +111,8 @@ function standup(hall) {
     provenance: 'Commissioned for this hall',
     short: 'Every morning, the team stood in a circle so the meeting would stay short. It did not stay short.',
     long: [
-      'Under the <em>Agile</em> methods that dominated the early 21st century, each team met daily for a brief status meeting, held standing up so nobody would get comfortable. Each member answered three questions: what did I do yesterday, what will I do today, what is blocking me.',
-      'It was meant to last fifteen minutes. Excavated calendars show it routinely lasting forty, as status reports became problem-solving sessions and problem-solving sessions became debates. "Let\'s take that offline" was the ritual phrase for ending a digression, and was said several times per meeting.',
+      'Scrum gave developers fifteen minutes each working day to check their progress and adjust their plans. Many teams stood in a circle and took turns answering three questions. What did I do yesterday? What will I do today? What is blocking me?',
+      'On the calendar entry at their feet, somebody has crossed out fifteen and written forty. Status reports became problem-solving sessions and problem-solving sessions became debates. “Let’s take that offline” was the ritual phrase for ending a digression. It was said several times per meeting.',
       'The sculptor has shown half of the team holding coffee. Our research suggests this is an underestimate.',
     ],
   });

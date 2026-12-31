@@ -1,4 +1,5 @@
 import { centerDiv } from './activities.js';
+import { maintainer } from './maintainer.js';
 // HALL VIII: The Oracles (books, manuals, Q&A sites, the search)
 import * as THREE from 'three';
 import { M, screenMat, glow } from '../world/materials.js';
@@ -16,6 +17,7 @@ export function build(hall) {
   wiki(hall);
   busFactor(hall);
   lanyards(hall);
+  maintainer(hall);
 }
 
 // ---- Shelf of the ancients ------------------------------------------------------------

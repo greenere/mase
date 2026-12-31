@@ -99,7 +99,7 @@ export function bakeStation(museum) {
   // and cool daylight that filters through the office blinds.
   for (const h of museum.halls) {
     if (h.custom) continue;
-    const tint = { cards:'#ffae5b', oracles:'#ffce82', habitat:'#ff9759', ceremonies:'#8fd7ff' }[h.id] || h.accent;
+    const tint = { cards:'#ffae5b', oracles:'#ffce82', habitat:'#ff9759', ceremonies:'#ffac54' }[h.id] || h.accent;
     const wash = (ctx, dx, dz, radius, color) => {
       const p = h.toWorld(dx,dz);
       const x = px(p.x), z = pz(p.z), r = PX*radius;

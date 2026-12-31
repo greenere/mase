@@ -8,13 +8,13 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';
 import { FinishShader, createBloom, Dust } from './world/finish.js';
-import { graphics, density } from './world/quality.js';
+import { graphics, density, WalkingResolution } from './world/quality.js';
 import { stationEnvironment } from './world/environment.js';
 import { FloorReflections } from './world/reflect.js';
 import { CuratorLight } from './world/curator.js';
 import { buildMaterials } from './world/materials.js';
 import { FONT, setMaxAnisotropy } from './world/textures.js';
-import { Museum, buildArchitecture, AURA } from './world/museum.js';
+import { PLAN, Museum, buildArchitecture, AURA } from './world/museum.js';
 import { Sky } from './world/space.js';
 import { rayBox } from './world/geom.js';
 import { Player } from './player/player.js';
@@ -22,7 +22,7 @@ import { Input } from './player/input.js';
 import { XRRig } from './player/xr.js';
 import { Guide, destination } from './guide.js';
 import { InspectionControls } from './player/inspection-controls.js';
-import { UPPER, bridgeLift } from './world/decks.js';
+import { UPPER, bridgeLift, marsLounge } from './world/decks.js';
 import { PhotoMode } from './photo.js';
 import { t, tr, hallText, record, onLanguage } from './i18n/locale.js';
 import { setupLanguage } from './i18n/interface.js';
@@ -42,7 +42,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !graphics.mobile, 
 const hdr = !graphics.low && (renderer.extensions.has('EXT_color_buffer_float') ||
   renderer.extensions.has('EXT_color_buffer_half_float'));
 let state = 'loading';
-const DYN = { scale: 1, ceiling: 1, sum: 0, n: 0, good: 0 };
+const DYN = new WalkingResolution();
 const pixelRatio = () => (state === 'panel' || state === 'photo' ? 1 : DYN.scale) * density(graphics, innerWidth, innerHeight, devicePixelRatio);
 renderer.setPixelRatio(pixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -295,7 +295,19 @@ function openPanel(ex, arrival, tour) {
   if (ex.seat) {
     input.suspend();
     if (player.seated) player.stand();
-    else if (ex !== standAction) player.sit(ex);
+    else if (ex !== standAction) {
+      player.sit(ex);
+      if (ex.lounge) {
+        const note = $('window-note');
+        note.textContent = tour?.lounge
+          ? t('East Basin, 2847. On Tuesdays the last ferry still waits eleven seconds.',
+            '东港，2847 年。每逢周二，末班船依然会多等十一秒。')
+          : t('What would you like the next visitor to remember?', '你希望下一位访客记住什么？');
+        note.hidden = false;
+        $('hud').classList.add('at-window');
+        $('walk-hint').hidden = true;
+      }
+    }
     target = null;
     input.enabled = true;
     return;
@@ -444,6 +456,12 @@ function wireInput() {
   input.handlers.tap = () => { if (state === 'playing' && target) openPanel(target); };
   input.handlers.map = () => state === 'guide' ? dismissGuide() : openGuide();
   ui.visit = (ex, tour) => travel(ex.hall, ex, undefined, { tour });
+  ui.visitLounge = () => {
+    const deck = museum.halls.find(h => h.id === 'ai');
+    const tour = ui.tour;
+    travel(deck, null, marsLounge);
+    openPanel(deck.windowSeat, undefined, tour);
+  };
   ui.showTours = openGuide;
   $('p-guide').onclick = $('map-open').onclick = $('browse').onclick = openGuide;
   $('pause').onclick = pause;
@@ -544,6 +562,18 @@ async function setupVR() {
 // Hide halls the visitor cannot see into. Walls are opaque, so a hall is only
 // visible through its own door: the door must be near and inside the view.
 const frustum = new THREE.Frustum(), projView = new THREE.Matrix4();
+// Test the horizontal extent of a distant doorway against the sight lines
+// through both posts of the Atrium gate. Keep a margin for the frame and VR.
+function throughGate(p, box) {
+  const dz = p.z - PLAN.ringOut;
+  if (dz < .6 || box.max.z >= PLAN.ringOut) return true;
+  const width = PLAN.gate.w / 2 + PLAN.gate.t + .2;
+  const near = (PLAN.ringOut - box.max.z) / dz;
+  const far = (PLAN.ringOut - box.min.z) / dz;
+  const l = -width - p.x, r = width - p.x;
+  return box.min.x <= width + Math.max(r*near, r*far) &&
+    box.max.x >= -width + Math.min(l*near, l*far);
+}
 function cullHalls(p, cam) {
   const here = museum.hallAt(p.x, p.z, p.y);
   const inRoom = here && !here.custom;
@@ -553,8 +583,9 @@ function cullHalls(p, cam) {
   const ownDoorSeen = !inRoom || frustum.intersectsBox(here.doorBox);
   for (const h of museum.halls) {
     let vis;
-    if (h.level) vis = p.y > 3 || here?.id === 'finale' || here?.id === 'lobby' || here?.id === 'corridor';
+    if (h.level) vis = p.y > 3 || here?.id === 'finale' || here?.id === 'corridor';
     else if (h === here || h.custom) vis = true;
+    else if (here?.id === 'lobby' && !throughGate(p, h.doorBox)) vis = false;
     else if (renderer.xr.isPresenting) vis = h.doorBox.distanceToPoint(p) < 34;
     else vis = ownDoorSeen && h.doorBox.distanceToPoint(p) < 40 && frustum.intersectsBox(h.doorBox);
     h.group.visible = vis;
@@ -593,6 +624,10 @@ function tick() {
     player.update(dt, a, a.run);
   }
 
+  if (!player.seated && !$('window-note').hidden) {
+    $('window-note').hidden = true;
+    $('hud').classList.remove('at-window');
+  }
   if (justArrived && state === 'playing') {
     const p = player.rig.position;
     if (Math.hypot(p.x-bridgeLift.x, p.z-bridgeLift.z)>1.55) justArrived = false;
@@ -660,25 +695,8 @@ window.addEventListener('resize', () => {
   applySize();
 });
 
-// Dynamic resolution: when frames run slow, render fewer pixels (down to 60% of the
-// display's density), so motion stays smooth and only the picture softens. It climbs back
-// when there is headroom, but never to a level that has already proved too slow.
 function adaptResolution(frame) {
-  if (renderer.xr.isPresenting || state !== 'playing' || frame > 0.25 || params.get('dyn') === '0') return;
-  DYN.sum += frame; DYN.n++;
-  if (DYN.sum < 1.5) return;
-  const avg = DYN.sum / DYN.n;
-  DYN.sum = 0; DYN.n = 0;
-  let next = DYN.scale;
-  if (avg > 1 / 45) {
-    DYN.ceiling = Math.min(DYN.ceiling, DYN.scale * 0.97);
-    next = Math.max(0.6, DYN.scale * 0.85);
-    DYN.good = 0;
-  } else if (avg < 1 / 56 && ++DYN.good >= 3) {
-    next = Math.min(DYN.ceiling, DYN.scale * 1.1);
-    DYN.good = 0;
-  }
-  if (Math.abs(next - DYN.scale) > 0.02) { DYN.scale = next; applySize(); }
+  if (!renderer.xr.isPresenting && state === 'playing' && params.get('dyn') !== '0' && DYN.sample(frame)) applySize();
 }
 
 // ---- boot ---------------------------------------------------------------------------

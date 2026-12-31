@@ -51,5 +51,5 @@ export function zhRecord(ex) {
   return item ? { ...item, short: item.long[0] } : ex;
 }
 export const record = ex => chinese ? zhRecord(ex) : ex;
-export const hallNumber = roman => t('Hall ' + roman, '第 ' + roman + ' 厅');
+export const hallNumber = roman => t('Hall ' + roman, roman + ' 厅');
 export const workName = ex => ex.hall && ex.localBox ? record(ex).title : tr(ex.title);

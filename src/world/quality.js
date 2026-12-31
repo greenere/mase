@@ -20,3 +20,29 @@ export const graphics = graphicsProfile(
 export function density(profile, width, height, deviceRatio) {
   return Math.min(deviceRatio || 1, profile.maxDensity, Math.sqrt(profile.pixelBudget / (width * height)));
 }
+
+// Step down after one slow window. Require three consecutive good windows
+// before trying the next step up, even if an earlier room couldn't sustain it.
+export class WalkingResolution {
+  scale = 1;
+  seconds = 0;
+  frames = 0;
+  good = 0;
+
+  sample(frame) {
+    if (frame <= 0 || frame > .25) return false;
+    this.seconds += frame;
+    this.frames++;
+    if (this.seconds < 1.5) return false;
+    const fps = this.frames / this.seconds;
+    this.seconds = this.frames = 0;
+    const previous = this.scale;
+    this.good = fps > 56 ? this.good + 1 : 0;
+    if (fps < 45) this.scale = Math.max(.6, previous * .85);
+    if (this.good >= 3) {
+      this.scale = Math.min(1, previous * 1.1);
+      this.good = 0;
+    }
+    return previous !== this.scale;
+  }
+}

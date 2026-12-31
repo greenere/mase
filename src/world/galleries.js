@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { strip, deckStrip, lightRing } from './strips.js';
 import { M, glow, neon } from './materials.js';
-import { box, cyl, put, tube, bench, torus, limb, sph, plane } from './props.js';
+import { box, cyl, put, tube, bench, torus, limb, sph } from './props.js';
+import { periodRooms } from './period-rooms.js';
 import { canvasTexture, rng } from './textures.js';
 
 const mat = (color, roughness = .72) => new THREE.MeshStandardMaterial({ color, roughness });
@@ -11,6 +12,7 @@ const sides = [-1, 1];
 
 export function furnish(h) {
   const g = h.group;
+  if (periodRooms[h.id]) return periodRooms[h.id](h);
   const panel = mat(0x161e2b);
   const warm = glow(0xffe1af, 1.25);
   const trim = mat(h.accent, .42);
@@ -21,11 +23,6 @@ export function furnish(h) {
     put(g, cyl(.016, .016, 6 - y, M.frame), x, (6 + y) / 2, z);
     put(g, cyl(.09, r, .29, metal, 32), x, y, z);
     put(g, cyl(r * .93, r * .93, .035, warm, 32), x, y - .15, z);
-  };
-  const fluorescent = (x, z, length) => {
-    for (const end of sides) rail(x, 5.5, z + end * length * .41, .025, 1, .025, M.steel);
-    rail(x, 5, z, .52, .11, length, M.putty);
-    for (const sign of sides) put(g, strip(length - .12, .084, glow(0xf2fff9, 1.4), 'z'), x + sign * .11, 4.92, z);
   };
 
   // The corner bays frame the end wall. Keep the central six metres free for wall pieces.
@@ -60,46 +57,6 @@ export function furnish(h) {
         }
         h.localCollider(x, -8.57, 4.3, .55);
         for (const z of [-6.8, -3.3, .2]) pendant(s * 4.55, z, 4.12, .38, M.brass);
-        break;
-      }
-      case 'glass':
-      case 'ceremonies':
-      case 'habitat': {
-        const office = h.id !== 'glass';
-        for (let i = 0; i < 8; i++) {
-          rail(x + i * .5 - 1.75, 2.89, -8.77, .48, 5.42, .12, office ? M.wood : M.fabric);
-        }
-        if (office) {
-          // Frosted partitions with venetian blinds.
-          rail(x, 3.2, -8.63, 3.55, 3.54, .12, M.frame);
-          // Morning meeting and sunset at the desk, seen through the blinds.
-          const dusk = h.id === 'habitat';
-          const window = canvasTexture(64, 256, (c, w, height) => {
-            const sky = c.createLinearGradient(0, 0, 0, height);
-            sky.addColorStop(0, dusk ? '#56488b' : '#649bd4');
-            sky.addColorStop(.5, dusk ? '#ff9565' : '#dceafd');
-            sky.addColorStop(1, dusk ? '#ffcc75' : '#ffedc3');
-            c.fillStyle = sky;
-            c.fillRect(0, 0, w, height);
-          });
-          put(g, plane(3.44, 3.42, new THREE.MeshBasicMaterial({ map: window })), x, 3.2, -8.52);
-          for (let j = 0; j < 19; j++) rail(x, 1.57 + j * .18, -8.49, 3.45, .054, .1, M.putty).rotation.x = dusk ? -.38 : .24;
-          rail(x, 3.2, -8.43, .06, 3.5, .06, M.frame);
-        } else {
-          for (let j = 0; j < 3; j++) put(g, strip(5.21, .055, ink, 'y'), x-1+j, 2.8, -8.64);
-          // Suspended patch cables and equipment ports in the terminal lab.
-          for (let i = 0; i < 3; i++) {
-            const dx = x + (i - 1) * .82;
-            rail(dx, 2.05, -8.58, .66, 2.55, .32, M.greyPlastic);
-            for (let row = 0; row < 11; row++) {
-              rail(dx, 1 + row * .2, -8.4, .59, .17, .06, M.blackPlastic);
-              rail(dx - .19, 1 + row * .2, -8.36, .1, .04, .02, glow(row % 3 ? 0xaaff9a : 0xffae51, .9));
-            }
-            tube(g, [[dx, 3.32, -8.56], [dx, 4.1, -8.44], [x + 1.7 * s, 4.5 + i * .2, -8.44], [x + 1.7 * s, 6, -8.44]], .045, [M.blackPlastic, trim, M.orange][i]);
-          }
-        }
-        h.localCollider(x, -8.6, 4, .5);
-        for (const z of [-6, -2.5, 1]) fluorescent(3.55 * s, z, 2.55);
         break;
       }
       case 'machines': {
@@ -157,12 +114,18 @@ export function furnish(h) {
 // Finish materials use the station's existing world-space light and occlusion maps.
 export function galleryFloor(h) {
   const library = ['cards', 'oracles'].includes(h.id);
-  const office = ['ceremonies', 'habitat'].includes(h.id);
+  const office = h.id === 'habitat';
+  if (h.id === 'ceremonies') {
+    const stone = M.marble.clone();
+    stone.color.set(0x6c5750);
+    stone.roughness = .49;
+    return stone;
+  }
   if (!library && !office && h.id !== 'glass' && h.id !== 'machines') return M.deckDark;
   const surface = mat(0xffffff, office ? .98 : .56);
   surface.map = canvasTexture(512, 512, (c, w, height) => {
     const rand = rng(h.num), rows = library ? 16 : 4;
-    const base = library ? [76, 49, 32] : office ? [51, 62, 69] : [56, 66, 74];
+    const base = library ? [76, 49, 32] : office ? [77, 60, 55] : h.id === 'glass' ? [17, 28, 31] : [56, 66, 74];
     c.fillStyle = '#161b21';
     c.fillRect(0, 0, w, height);
     for (let j = 0; j < rows; j++) for (let i = -1; i < 4; i++) {
@@ -221,18 +184,6 @@ function canopy(hall) {
       }
       break;
     }
-    case 'glass': {
-      // Nested corners of a green phosphor display, shrinking towards the lab.
-      for (let i = 0; i < 6; i++) {
-        const z = 1 - 1.45*i, x = 2.82 - .14*i;
-        for (const s of sides) {
-          put(g,box(.09,.72,.09,M.frame),s*x,5.63,z);
-          put(g,strip(.62,.078,light,'y'),s*x,4.96,z);
-          put(g,strip(1.03,.078,light),s*(x-.48),4.68,z);
-        }
-      }
-      break;
-    }
     case 'tongues': {
       // Two intersecting halos above the language family tree.
       for (const s of sides) {
@@ -276,16 +227,6 @@ function canopy(hall) {
       }
       break;
     }
-    case 'ceremonies': {
-      // An oversized clock with a fifteen-minute sector above the stand-up.
-      ring(2.26,4.48,-2.73,M.frame,.085);
-      for (let i = 0; i < 60; i++) {
-        const a = i*Math.PI/30, x = Math.sin(a), z = Math.cos(a);
-        if (!(i%15)) suspend(x*2.26,4.48,z*2.26-2.73);
-        put(g, box(.043,.118,i%5 ? .16 : .42, i <= 15 ? light : M.putty),x*2.1,4.45,z*2.1-2.73,0,a);
-      }
-      break;
-    }
     case 'oracles': {
       // Brass ribs over the stacks, with a strip of warm reading light.
       for (const z of [-6.45,-4.05,-1.65,.75]) {
@@ -309,15 +250,6 @@ function canopy(hall) {
         }
       }
       break;
-    }
-    case 'habitat': {
-      // Warm pools of pendant light over a late shift.
-      for (const s of sides) for (let i=0; i<4; i++) {
-        const x = s*(2.25 + .38*Math.sin(2*i)), z = -5.8+1.7*i, y = 5.06 + (i%3)*.24;
-        suspend(x,y,z);
-        put(g,cyl(.31,.31,.44,M.darkMetal,32),x,y,z);
-        put(g,cyl(.302,.302,.2,ivory,32),x,y-.28,z);
-      }
     }
   }
 }

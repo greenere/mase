@@ -2,6 +2,7 @@ import { t, tr, onLanguage, hallText, record, workName, hallNumber } from './i18
 import { bindActivity } from './i18n/interface.js';
 import { UPPER, bridgeLift, chapters, routeColor } from './world/decks.js';
 import { FONT, detailTextures } from './world/textures.js';
+import { related } from './tours.js';
 // HTML overlays: curator panel, hall banner, prompt and the floor-plan minimap.
 
 const $ = (id) => document.getElementById(id);
@@ -27,7 +28,11 @@ export class UI {
     $('try').onclick = () => this.showActivity(true);
     $('story').onclick = () => this.showActivity(false);
     $('prev').onclick = () => this.previous ? this.visit(this.previous, this.tour) : this.showTours();
-    $('next').onclick = () => this.next ? this.visit(this.next, this.tour) : this.onClose();
+    $('next').onclick = () => {
+      if (this.next) this.visit(this.next, this.tour);
+      else if (this.tour?.lounge) this.visitLounge();
+      else this.onClose();
+    };
   }
 
   showActivity(active) {
@@ -73,8 +78,12 @@ export class UI {
       $(id).querySelector('strong').textContent = title;
     };
     label('prev', this.previous ? 'Previous' : 'Guide', this.previous ? record(this.previous).title : tr('All tours'));
-    label('next', tour ? this.next ? 'Next stop' : 'End tour' : i + 1 === works.length ? 'Back to first' : 'Next',
-      this.next ? record(this.next).title : tr('Return to gallery'));
+    if (tour?.lounge && !this.next) {
+      label('next', t('By the window', '窗边'), t('Sit by Mars', '坐看火星'));
+    } else {
+      label('next', tour ? this.next ? 'Next stop' : 'End tour' : i + 1 === works.length ? 'Back to first' : 'Next',
+        this.next ? record(this.next).title : tr('Return to gallery'));
+    }
     $('p-index').textContent = ex.sign ? tr('Intro') : String(i + 1).padStart(2, '0') + ' / ' + String(works.length).padStart(2, '0');
     $('neighbors').style.setProperty('--progress', (i + 1) / works.length * 100 + '%');
   }
@@ -116,7 +125,7 @@ export class UI {
       this.widgetCleanup = () => { unbind(); cleanup?.(); };
     }
     $('panel').classList.remove('hidden');
-    this.showActivity(!!ex.widget);
+    this.showActivity(!!ex.widget && !(tour?.lounge && ['last-review', 'ticket-for-two'].includes(ex.id)));
     $('p-title').focus({ preventScroll: true });
     this.setPrompt(null);
   }
@@ -135,6 +144,18 @@ export class UI {
     $('panel').style.setProperty('--hall', ex.accent || h.accent || '#7fe3ff');
     $('p-title').textContent = copy.title;
     $('p-date').textContent = copy.date;
+    const link = $('related-work');
+    const clue = !tour && related[ex.id];
+    const windowSeat = !tour && ex.id === 'ticket-for-two';
+    link.hidden = !clue && !windowSeat;
+    if (clue || windowSeat) {
+      const work = clue && this.museum.exhibits.find(item => item.id === clue[0]);
+      link.querySelector('small').textContent = work
+        ? t('Related object · ', '关联馆藏 · ') + work.cat : t('South windows', '南侧舷窗');
+      link.querySelector('strong').textContent = work ? record(work).title : tr('Mars Observation Lounge');
+      link.querySelector('span').textContent = work ? t(clue[1], clue[2]) : t('We’ve saved you a seat by the window.', '窗边给你留了座。');
+      link.onclick = () => work ? this.visit(work) : this.visitLounge();
+    }
     const onward = $('continue-visit');
     onward.hidden = !!tour || (!ex.seatOption && ex.id !== 'last-line' && ex.id !== 'ticket-for-two');
     onward.textContent = tr(ex.seatOption?.title ?? (ex.id === 'last-line' ? 'Take the lift to Act II' : 'Take the lift to the Glass Bridge'));

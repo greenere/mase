@@ -2,7 +2,8 @@ import { midnight } from './activities.js';
 // HALL IV: The Hunt (debugging)
 import * as THREE from 'three';
 import { M, screenMat } from '../world/materials.js';
-import { put, box, cyl, sph, plane, block, plinth, caseOnPlinth, rbox, framedPanel, limb, paperStack } from '../world/props.js';
+import { put, box, cyl, sph, plane, block, plinth, caseOnPlinth, rbox, framedPanel, limb, paperStack, torus, contactShadow } from '../world/props.js';
+import { mergeStatic } from '../world/merge.js';
 import { canvasTexture, FONT, textTexture, drawWrapped, screenTexture, rng } from '../world/textures.js';
 
 export function build(hall, ctx) {
@@ -72,23 +73,45 @@ function duck(hall) {
   const o = new THREE.Group();
   put(o, cyl(0.42, 0.46, 1.05, M.plinthBody, 40), 0, 0.525, 0);
   put(o, cyl(0.44, 0.44, 0.03, M.brass, 40), 0, 1.065, 0);
-  const d = new THREE.Group();
-  d.position.y = 1.08;
+  put(o, cyl(.407,.41,.022,M.fabric,64),0,1.091);
+  put(o, torus(.384,.0035,M.brass,8,88),0,1.103,0,Math.PI/2);
+  put(o, contactShadow(.79,.64,.81),0,1.105,0,-Math.PI/2);
+  const d = put(o, new THREE.Group(),0,1.102,0,0,-.45);
   d.scale.setScalar(1.6);
-  o.add(d);
   const y = M.rubberYellow;
-  const body = put(d, sph(0.12, y, 32, 24), 0, 0.09, 0); body.scale.set(1.15, 0.8, 1);
-  const tail = put(d, sph(0.05, y, 16, 12), -0.12, 0.13, 0); tail.scale.set(1, 1.3, 0.8);
-  put(d, sph(0.075, y, 28, 20), 0.07, 0.21, 0);
-  const beak = put(d, sph(0.04, M.orange, 16, 12), 0.14, 0.2, 0); beak.scale.set(1.3, 0.45, 0.9);
-  for (const s of [-1, 1]) {
-    put(d, sph(0.011, M.blackPlastic, 12, 8), 0.12, 0.235, s * 0.035);
-    put(d, sph(0.004, M.whitePlastic, 8, 6), 0.128, 0.239, s * 0.035);
-    const wing = put(d, sph(0.05, y, 16, 12), -0.01, 0.1, s * 0.1); wing.scale.set(1.4, 0.6, 0.4);
+  // Mould one continuous shell, with a flat base and a turned-up tail.
+  const body = put(d, sph(1, y, 48, 32));
+  const vertices = body.geometry.attributes.position;
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i), tail = Math.max(0, -x) ** 5;
+    vertices.setXYZ(i, .145*x - .033*tail, Math.max(0,.083+.096*vertices.getY(i)+.097*tail), .115*vertices.getZ(i));
   }
+  body.geometry.computeVertexNormals();
+  const head = put(d,new THREE.Group(),.065,.175);
+  put(head,sph(.081,y,40,32),0,.035);
+  const bill = put(head, sph(.043, M.orange,32,16),.083,.025);
+  bill.scale.set(1.25,.34,1.07);
+  const jaw = put(head, sph(.042, M.orange,32,16),.081,.014);
+  jaw.scale.set(1.15,.23,1);
+  const smile = put(head,sph(.042,M.darkWood,24,10),.088,.017);
+  smile.scale.set(1.08,.063,1.005);
+  for (const s of [-1, 1]) {
+    put(head,sph(.012,M.blackPlastic,20,16),.047,.055,s*.061);
+    put(head,sph(.0036,M.whitePlastic,10,8),.054,.061,s*.068);
+    put(head,sph(.003,M.darkWood,10,8),.098,.038,s*.013).scale.y=.52;
+    const wing = put(d,sph(.05,y,32,20),-.014,.104,s*.093,0,0,-.22);
+    wing.scale.set(1.56,.85,.59);
+    for (let k=0;k<3;k++) {
+      const feather=put(d,sph(.026,y,24,12),-.05,.091+.016*k,s*(.113-.003*k),0,0,-.13*k);
+      feather.scale.set(1.8,.39,.45);
+    }
+  }
+  mergeStatic(head, mesh => mesh === jaw);
+  mergeStatic(d, mesh => mesh === head);
+  let nod = 0;
   hall.add({
-    id: 'duck', orbit: 'full', object: o, pos: [0, -2.72], rot: -0.45,
-    detail: [[-.31, 1.035, -.22], [.34, 1.57, .22]],
+    id: 'duck', orbit: 'full', object: o, pos: [0, -2.72], rot: -0.45, merge:true, keep:[d],
+    detail: [[-.355, 1.03, -.29], [.37, 1.62, .29]],
     title: 'Rubber Duck', date: 'Debugging companion, popularised 1999 CE',
     provenance: 'Found on approximately one desk in five',
     short: 'Explain your code to the duck, line by line, and the bug will reveal itself. The duck never needed to answer.',
@@ -98,15 +121,30 @@ function duck(hall) {
       'The museum\'s duck is available for consultation. It is an excellent listener.',
       'NOTE: Some scholars argue that the duck was the first non-human member of a software team. The museum takes no position.',
     ],
-    action: 'Talk to the duck', widget: duckWidget,
+    action: 'Talk to the duck',
+    widget(el,ctx) {
+      const cancel = duckWidget(el,ctx,() => { nod = .86; });
+      return () => { cancel(); nod = 0; head.rotation.z = 0; jaw.position.y = .014; };
+    },
+    update(t,dt) {
+      if (!nod) return;
+      nod = dt ? Math.max(0,nod-dt) : 0;
+      head.rotation.z = -.19*Math.sin(nod*Math.PI/.86);
+      jaw.position.y = .014 - .013*Math.sin(Math.max(0,nod-.52)*Math.PI/.34);
+    },
     sound: 'quack',
   });
 }
 
-function duckWidget(el, ctx) {
+function duckWidget(el, ctx, nod) {
   el.innerHTML = '<h3>Explain your bug to the duck</h3><textarea aria-label="Explain your bug" id="dk" rows="3" placeholder="It should return the user, but it returns null because..."></textarea><button id="dk-go">Explain</button><div class="duck-log" id="dk-log"></div>';
   const log = el.querySelector('#dk-log');
   let n = 0;
+  const timers = new Set();
+  const after = (fn, delay) => {
+    const id = setTimeout(() => { timers.delete(id); fn(); }, delay);
+    timers.add(id);
+  };
   const say = (cls, t) => { const p = document.createElement('div'); p.className = cls; p.textContent = t; log.appendChild(p); log.scrollTop = 1e6; };
   el.querySelector('#dk-go').addEventListener('click', () => {
     const ta = el.querySelector('#dk');
@@ -115,14 +153,16 @@ function duckWidget(el, ctx) {
     say('you', '“' + t + '”');
     ta.value = '';
     n++;
-    setTimeout(() => {
+    after(() => {
       if (!log.isConnected) return;
+      nod();
       ctx.audio.play('quack');
       const replies = ['🦆 …', '🦆 Quack.', '🦆 (tilts head)', '🦆 …quack?'];
       say('duck', replies[Math.min(n - 1, replies.length - 1)]);
-      if (n >= 3 || /\b(because|should|but|wait|oh)\b|因为|应该|但是|等等|原来|啊哈/i.test(t)) setTimeout(() => say('duck', '(Halfway through your explanation, you see the problem. The duck accepts no credit.)'), 900);
+      if (n >= 3 || /\b(because|should|but|wait|oh)\b|因为|应该|但是|等等|原来|啊哈/i.test(t)) after(() => say('duck', '(Halfway through your explanation, you see the problem. The duck accepts no credit.)'), 900);
     }, 700);
   });
+  return () => { for (const id of timers) clearTimeout(id); };
 }
 
 // ---- The stack trace -----------------------------------------------------------------

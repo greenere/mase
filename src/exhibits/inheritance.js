@@ -8,6 +8,7 @@ import { strip, lightRing } from '../world/strips.js';
 import { mergeStatic } from '../world/merge.js';
 import { issueTicket, printTicket } from '../ticket.js';
 import { lastMessage } from './finale.js';
+import { t, onLanguage } from '../i18n/locale.js';
 
 const tau = 2 * Math.PI;
 const metal = (color, roughness=.4) => new THREE.MeshStandardMaterial({ color, roughness, metalness:.51 });
@@ -167,16 +168,39 @@ export function legacy(h) {
   const o=plinth(1.6,.87,.79);
   put(o,rbox(1.37,.91,.5,.05,M.beigeDark),0,1.26);
   put(o,rbox(1.31,.85,.082,.035,M.putty),0,1.26,.246);
-  panel(o,-.222,1.33,.314,.731,.562,record(['PORT  07','', 'TUE   05:59', 'EXPECTED   00','', 'RECEIVED   01', '', 'HOLD','HUMAN ON DUTY'],'#a0f2b9'));
+  const screen = canvasTexture(512, 400, () => {}, {live:true});
+  function display(state, seconds) {
+    const c = screen.image.getContext('2d');
+    const status = { idle:'ON DUTY', ready:'READY', waiting:'HOLD', gone:'DEPARTED', boarded:'ABOARD' }[state];
+    const accent = state === 'waiting' ? '#ffc375' : '#88f9ca';
+    c.fillStyle = '#071722'; c.fillRect(0,0,512,400);
+    c.fillStyle = accent; c.fillRect(0,0,512,6);
+    c.font = '500 33px ' + FONT.display;
+    c.fillText('PORT 07',28,60);
+    c.textAlign = 'right'; c.fillText(status,480,60); c.textAlign = 'left';
+    c.fillStyle = '#f4f9ff'; c.font = '52px ' + FONT.mono;
+    c.fillText(state === 'idle' ? 'TUE 05:59:59' : 'TUE 06:00:' + String(seconds).padStart(2,'0'),28,154);
+    for (let i=0;i<11;i++) {
+      c.fillStyle = i < seconds ? accent : '#234250';
+      c.fillRect(30+i*41,201,32,17);
+    }
+    c.fillStyle = '#b6cedd'; c.font = '28px ' + FONT.mono;
+    c.fillText('EXPECTED     00',28,293);
+    c.fillStyle = accent;
+    c.fillText('LATE FARES   ' + (state === 'boarded' ? '01' : '00'),28,349);
+    screen.needsUpdate = true;
+  }
+  display('idle',0);
+  panel(o,-.222,1.33,.314,.731,.562,screen);
   for(let i=0;i<4;i++){
     put(o,box(.3,.062,.04,M.frame),.414,1.545-i*.106,.295);
     put(o,box(.022,.027,.012,i===2?M.orange:M.green),.514,1.545-i*.106,.319);
   }
-  put(o,cyl(.103,.103,.08,M.red,32),.408,1.008,.332,Math.PI/2);
+  const button=put(o,cyl(.103,.103,.08,M.red,32),.408,1.008,.332,Math.PI/2);
   put(o,caption('DO NOT AUTOMATE',.61,.104,'#421515'),-.222,.925,.292);
   put(o,torus(.115,.017,M.brass),.373,.8,.413);
   h.add({
-    id:'legacy-human',object:o,pos:[13.08,-4.56],rot:-Math.PI/2,
+    id:'legacy-human',object:o,pos:[13.08,-4.56],rot:-Math.PI/2,merge:true,keep:[button],
     title:'A Legacy Human',date:'Manual override, 2087 CE',
     provenance:'East Basin ferry office, donated by the night porter',
     short:'Once a week, someone had to hold down the red button for eleven seconds.',
@@ -185,7 +209,75 @@ export function legacy(h) {
       'Every replacement system passed every test. Each stranded one passenger. The porter knew that the last boat waited for a nurse whose shift ended at six. No record of that arrangement existed in the scheduling data.',
       'The port hired the nurse to specify the new timetable. The button remained in service for another three years because the porter liked seeing her.',
     ],
+    action:'Take the watch', widget:(el, ctx) => ferryWatch(el, ctx, button, display),
   });
+}
+
+// One tap latches the switch. The visitor can hear the whole interval,
+// skip the wait, or try the other departure without losing the story.
+function ferryWatch(el, { player, audio }, button, display) {
+  const clock = document.createElement('h3'), prompt = document.createElement('p');
+  const controls = document.createElement('div'), log = document.createElement('p');
+  const depart = document.createElement('button'), hold = document.createElement('button');
+  controls.className = 'choices';
+  controls.append(depart, hold);
+  log.setAttribute('role', 'status');
+  el.append(clock, prompt, controls, log);
+  let state = 'ready', seconds = 0, timer;
+  const displayTime = () => {
+    display(state, seconds);
+    clock.textContent = t('East Basin · Tue ', '东港 · 周二 ') + '06:00:' + String(seconds).padStart(2,'0');
+  };
+  function render() {
+    displayTime();
+    prompt.textContent = t('Last ferry. All booked passengers aboard. The timetable says go.',
+      '末班渡轮。已购票的乘客全部登船。按时刻表，该开船了。');
+    const waiting = state === 'waiting';
+    button.position.z = waiting ? .305 : .332;
+    button.material = waiting ? glow(0xff492c,2.2) : M.red;
+    depart.disabled = waiting;
+    depart.textContent = t('Leave on time', '准点开船');
+    hold.textContent = waiting ? t('Skip the wait', '略过等待') : t('Wait 11 seconds', '等十一秒');
+    log.textContent = {
+      ready: t('The night porter’s hand rests on the red button.', '夜班门卫的手搭在红色按钮上。'),
+      gone: t('On time. Eleven seconds later a nurse reached the gate, still in her scrubs. The system recorded no missed connections.',
+        '准点离港。十一秒后，一位没来得及换下工作服的护士赶到了闸口。系统记录显示，没有人误船。'),
+      waiting: t('A light goes out on the sixth floor of the hospital.', '医院六楼，一盏灯熄了。'),
+      boarded: t('A nurse slips through the gate. “See you next Tuesday,” she says. Nobody ever put her shift in the timetable.',
+        '一位护士侧身穿过闸口。「下周二见。」她说。她下班的时间，从来没写进渡轮时刻表。'),
+    }[state];
+  }
+  function arrive() {
+    clearInterval(timer);
+    state = 'boarded';
+    seconds = 11;
+    render();
+    audio.play('bell');
+  }
+  depart.onclick = () => { state = 'gone'; seconds = 0; render(); };
+  hold.onclick = () => {
+    if (state === 'waiting' || player.reduceMotion) return arrive();
+    state = 'waiting';
+    seconds = 0;
+    render();
+    const start = performance.now();
+    timer = setInterval(() => {
+      const elapsed = Math.floor((performance.now() - start) / 1000);
+      if (elapsed === seconds) return;
+      seconds = elapsed;
+      if (seconds >= 11) arrive();
+      else displayTime();
+    }, 250);
+  };
+  render();
+  const off = onLanguage(render);
+  return () => {
+    clearInterval(timer);
+    off();
+    display('idle', 0);
+    button.position.z = .332;
+    button.material = M.red;
+  };
 }
 
 export function rollback(h) {

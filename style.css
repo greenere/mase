@@ -442,6 +442,8 @@ dialog::backdrop { background: #02050ad4; backdrop-filter: blur(8px); }
 #p-widget pre[tabindex] { overflow: auto; max-height: 240px; white-space: pre; }
 #p-widget pre.clock { font-size: clamp(16px, 5cqw, 23px); text-align: center; }
 #p-widget .choices, #p-widget .steps { display: flex; gap: 6px; flex-wrap: wrap; margin-block: 14px; }
+#p-widget .mail { display: block; padding: 16px; line-height: 1.65; color: var(--ink); background: #ffffff08; border-left: 2px solid var(--tint); }
+#p-widget .mail-stamp { margin-top: 16px; color: var(--tint); font-size: 14px; }
 #p-widget :is(.choices,.steps) button { margin: 0; padding: 8px; flex: auto; }
 #p-widget button[aria-pressed=true] { background: color-mix(in srgb,var(--tint) 12%,transparent); }
 #p-widget label { display: grid; gap: 8px; }
@@ -622,6 +624,26 @@ dialog::backdrop { background: #02050ad4; backdrop-filter: blur(8px); }
 .branch-keys [aria-pressed=true] { background: color-mix(in srgb,var(--tint) 13%,transparent) !important; }
 
 /* Cross-gallery tours */
+#locations .first-visit { background: linear-gradient(100deg, #ffc07813, transparent); border-top-color: #ffcd9544; }
+.guide-frame { color: #b5c4d1; margin: 8px 8px 16px; font-size: 14px; line-height: 1.55; }
+#related-work {
+  margin: 24px 0 10px; width: 100%; padding: 16px 6px 12px 0; border-top: 1px solid var(--line);
+  display: grid; justify-items: start; text-align: left; gap: 5px;
+}
+#related-work small { font: 500 12px var(--museum); color: var(--tint); text-transform: uppercase; letter-spacing: .1em; }
+#related-work strong { font: 600 19px var(--museum); }
+#related-work span { font-size: 15px; line-height: 1.55; color: #c5d0d9; }
+#related-work:is(:hover,:focus-visible) strong { color: var(--tint); text-decoration: underline; text-underline-offset: 4px; }
+.at-window :is(#hall-banner, #crosshair, #hud-hint, #minimap) { display: none; }
+.at-window #map-open svg { display: block; width: 44px; }
+.at-window #prompt { bottom: 18px; font-size: 14px; background: #060d17a8; }
+#window-note {
+  position: absolute; inset: 21% 12% auto; text-align: center; text-shadow: 0 2px 10px #000, 0 0 30px #04060e;
+  font: 500 clamp(19px, 2vw, 32px)/1.5 var(--museum); animation: window-note 11s both;
+  text-wrap: balance; max-width: 32em; margin: 0 auto;
+}
+@keyframes window-note { 0%, 16%, 100% { opacity: 0; } 32%, 83% { opacity: 1; } }
+.reduce #window-note { animation-timing-function: steps(1); }
 #locations .scenic em {
   display: block; margin-bottom: 5px; color: var(--hall);
   font: 500 11px/1.4 var(--museum); text-transform: uppercase; letter-spacing: .08em;

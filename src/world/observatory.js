@@ -266,7 +266,9 @@ function loungePair(hall, g, gold) {
   put(g, box(3.52, .012, .024, gold), 0, .059, -.865);
   for (const side of [-1, 1]) {
     const chair = put(g, new THREE.Group(), side*1.06, 0, 0, 0, -side*.115);
-    hall.seat(chair, 1.02, .98, { yaw: pi+.065, pitch: -.055, height: 1.02 });
+    const seat = hall.seat(chair, 1.02, .98, { yaw: pi+.065, pitch: -.055, height: 1.02 });
+    seat.lounge = true;
+    if (g.position.x > 0 && side < 0) hall.windowSeat = seat;
     put(chair, cyl(.24, .39, .21, M.brass, 32), 0, .17);
     put(chair, rbox(1, .19, .9, .094, M.beige), 0, .32);
     put(chair, rbox(.82, .16, .77, .071, leather), 0, .447, .076);

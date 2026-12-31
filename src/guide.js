@@ -105,6 +105,27 @@ export class Guide {
     const list = $('locations');
     list.replaceChildren();
     const matches = (...keys) => keys.some(key => key && (key + ' ' + (words[key] || '')).toLowerCase().includes(q));
+    this.tours ??= buildTours(this.museum.exhibits);
+    if (halls && !q && !this.level) {
+      const route = this.tours.find(tour => tour.firstVisit);
+      const start = document.createElement('button');
+      start.className = 'scenic first-visit';
+      start.style.setProperty('--hall', route.color);
+      const image = new Image();
+      image.alt = '';
+      image.src = 'assets/views/' + route.image + '.jpg';
+      const label = document.createElement('span'), tag = document.createElement('em'), detail = document.createElement('small');
+      tag.textContent = t('First visit · ', '初次参观 · ') + route.stops.length + t(' stops', ' 站');
+      detail.textContent = tr(route.summary);
+      label.append(tag, tr(route.title), detail);
+      start.append(image, label);
+      start.onclick = () => this.ui.visit(route.stops[0].work, route);
+      const frame = document.createElement('p');
+      frame.className = 'guide-frame';
+      frame.textContent = t('The museum pairs documented computing history with an imagined future, told by curators in 2847.',
+        '这里既有可考的计算机史，也有我们想象的未来。两段故事都由公元 2847 年的策展人讲述。');
+      list.append(start, frame);
+    }
     if (touring || scenic) {
       const add = (id, title, detail, color, action) => {
         const b = document.createElement('button');
@@ -122,7 +143,6 @@ export class Guide {
         return label;
       };
       if (touring) {
-        this.tours ??= buildTours(this.museum.exhibits);
         for (const tour of this.tours) {
           const { stops, title, summary, image, color } = tour;
           if (!matches(title, summary, ...stops.flatMap(({ work }) => [work.title, work.hall.title, zhRecord(work).title, zhHall(work.hall).title]))) continue;
