@@ -42,6 +42,20 @@
           <a class="repo" href="https://github.com/greenere/ancientswe" target="_blank" rel="noopener noreferrer" aria-label="View source on GitHub (opens in a new tab)"><img src="assets/github.svg" width="20" height="20" alt="">GitHub</a>
         </nav>
       </header>
+      <div class="arrival">
+        <div id="station-frame" aria-hidden="true"></div>
+        <div id="station-controls" hidden>
+          <button id="station-turn" type="button" aria-label="Drag to orbit the station or use the arrow keys. Press 0 to reset.">
+            <span class="station-caption" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="11" ry="4.5" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="6" r="1.5" fill="currentColor"/></svg>
+              Drag to orbit
+            </span>
+          </button>
+          <button id="station-reset" type="button" aria-label="Reset view" title="Reset view (0)" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v6m0 8v6M2 12h6m8 0h6"/></svg>
+          </button>
+        </div>
+      </div>
       <main>
         <p class="kicker" id="epoch">Orbital archive &nbsp; / &nbsp; 2847 CE</p>
         <h1 lang="en">Museum of<br>Ancient Software<br><span>Engineering</span></h1>
@@ -102,7 +116,7 @@
         <h2 id="guide-title">Museum guide</h2>
         <div id="deck-picker" role="group" aria-label="Choose a deck">
           <button id="main-deck">Main deck</button>
-          <button id="upper-deck">Upper deck · XI</button>
+          <button id="upper-deck">Upper deck · XI–XIV</button>
           <button class="language-toggle" type="button" lang="zh-CN">中文</button>
         </div>
         <canvas id="floorplan" width="636" height="678" aria-label="Station floor plan"></canvas>

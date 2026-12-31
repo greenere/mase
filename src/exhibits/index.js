@@ -16,6 +16,7 @@ import * as habitat from './h10-habitat.js';
 import * as learning from './h11-ai.js';
 import * as finale from './finale.js';
 import * as ring from './ring.js';
+import { northHalls, stack, dependencyTree, annex } from './north-collection.js';
 
 
 export const HALLS = [
@@ -136,6 +137,7 @@ export const HALLS = [
     title: 'After the Last Line', short: 'AI', era: 'Artificial intelligence · 1950 – 2847 CE', accent: '#bc9bff',
     subtitle: 'Act II · Artificial intelligence · Upper deck above the Core',
   },
+  ...northHalls,
 ];
 
 // Halls take the ring's facets in order, clockwise from the Atrium gate.
@@ -143,4 +145,8 @@ for (const h of HALLS) if (!h.custom) h.slot = h.num;
 
 export function buildHall(hall, ctx) {
   hall.builder?.build(hall, ctx);
+  // Append later acquisitions so existing catalogue numbers never change.
+  if (hall.id === 'hunt') stack(hall);
+  if (hall.id === 'branching') dependencyTree(hall);
+  if (hall.id === 'ai') annex(hall);
 }

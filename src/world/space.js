@@ -173,8 +173,11 @@ const SKY_PROJECT = /* glsl */`
   #include <project_vertex>
   if (orbitLens) {
     float r = length(mvPosition.xyz);
-    // Clip the singularity directly behind the eye before dividing by w.
-    gl_Position = vec4(2.0 * gl_Position.xy, 0.04 * r, r - mvPosition.z);
+    // Apply the poster's framing offset after stereographic projection.
+    // Otherwise a lens shift stretches the planet near the image edges.
+    float w = r - mvPosition.z;
+    vec2 xy = 2.0 * vec2(projectionMatrix[0][0], projectionMatrix[1][1]) * mvPosition.xy;
+    gl_Position = vec4(xy - projectionMatrix[2].xy * w, 0.04 * r, w);
   }`;
 
 function moonTexture(base = '#6c5f56', seed = 77) {
@@ -272,7 +275,9 @@ export class Sky {
       vertexShader: PLANET_VERT, fragmentShader: PLANET_FRAG,
       uniforms: { map: { value: tex }, sunDir: sunU, lights: { value: 1 }, rimColor: { value: new THREE.Color(0.5, 0.33, 0.24) }, gain: { value: 0.95 }, detail: { value: graphics.low ? 0 : 1 } },
     }))));
-    this.planet.rotation.set(0.35, 0, 0.2);
+    // Spin around the planet's own polar axis, keeping its tilt and the
+    // world-space light direction fixed as terrain crosses the terminator.
+    this.planet.rotation.set(0.35, 0, 0.2, 'XZY');
 
     // Phobos, close and lumpy, off the Atrium's starboard windows; Deimos small and far
     const moonMat = (map, gain) => new THREE.ShaderMaterial(skyMat({

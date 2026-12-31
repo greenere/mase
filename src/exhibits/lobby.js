@@ -446,15 +446,15 @@ function directory(hall, ctx) {
     c.fillStyle = '#8fd8ff'; c.font = `500 18px ${FONT.display}`; c.fillText(tr('YOU ARE HERE'), ax, ay);
     // legend
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    let y = 230;
+    let y = 163;
     for (const hh of halls) {
       c.fillStyle = hh.accent; c.font = `500 34px ${FONT.display}`; c.fillText(hh.roman, 900, y);
       c.fillStyle = '#f2f7fa'; c.font = `500 28px ${FONT.display}`; c.fillText(hallText(hh).title, 980, y - 6);
       c.fillStyle = 'rgba(190,214,226,0.75)'; c.font = `19px ${FONT.display}`; c.fillText(hallText(hh).era, 980, y + 20);
-      y += 62;
+      y += 56;
     }
     c.fillStyle = 'rgba(190,214,226,0.8)'; c.font = `22px ${FONT.display}`;
-    c.fillText(tr('The lift halfway across the Glass Bridge leads to Hall XI.'), 60, h - 40);
+    c.fillText(tr('Take the Glass Bridge lift to XI. Continue north for XII–XIV.'), 60, h - 40);
   });
   const k = new THREE.Group();
   put(k, box(3.9, 2.84, 0.06, M.frame), 0, 2.55, 0.03);
@@ -467,7 +467,7 @@ function directory(hall, ctx) {
     long: [
       'The archive is laid out like a processor. Ten halls sit around the Ring like the cores of a chip around its bus, arranged chronologically and by theme. Walk the Ring clockwise from the gate to visit them in order.',
       'Walk straight out of the Atrium and across the Ring to the Glass Bridge. Continue over the circular platform to reach The Last Line in the Core.',
-      'On your way back, select the platform halfway across the bridge to rise to Hall XI. Its four galleries tell the story of machine engineering through 2847.',
+      'On your way back, select the platform halfway across the bridge to rise to Hall XI. Its four chapters trace machine engineering through 2847. Follow the blue line north to The Lost Internet. The two galleries on either side tell the stories of the workers and the accidents.',
       'Press <kbd>M</kbd> or tap the map to open the museum guide. Choose <strong>Tours</strong> for a short route through related objects, or <strong>Views</strong> to take a photograph.',
     ],
   });

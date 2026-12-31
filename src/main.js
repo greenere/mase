@@ -24,6 +24,7 @@ import { Guide, destination } from './guide.js';
 import { InspectionControls } from './player/inspection-controls.js';
 import { UPPER, bridgeLift, marsLounge } from './world/decks.js';
 import { PhotoMode } from './photo.js';
+import { StationPreview } from './arrival.js';
 import { t, tr, hallText, record, onLanguage } from './i18n/locale.js';
 import { setupLanguage } from './i18n/interface.js';
 import { UI } from './ui.js';
@@ -94,12 +95,13 @@ scene.add(sky.group);
 // multisampled: the composer gives every pass one, and resolving them all costs more than
 // the rest of the frame. FXAA smooths edges instead, below Retina density only.
 const useBloom = hdr && params.get('bloom') !== '0';
-let composer = null, finish = null, fxaa = null;
+let composer = null, scenePass = null, finish = null, fxaa = null;
 if (useBloom) {
   // The composer allocates half-float buffers at the renderer's pixel ratio.
   // Supplying a physical-pixel size here would apply Retina scaling twice to bloom.
   composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
+  scenePass = new RenderPass(scene, camera);
+  composer.addPass(scenePass);
   composer.addPass(createBloom(window.innerWidth, window.innerHeight));
   composer.addPass(new OutputPass());
   fxaa = new FXAAPass();
@@ -131,6 +133,7 @@ const ui = new UI(museum);
 const ctx = { scene, museum, player, audio, ui, renderer, camera, findTarget };
 const guide = new Guide(ctx, travel, dismissGuide, visitView);
 const photo = new PhotoMode(ctx, closePhoto);
+const preview = new StationPreview(renderer, applySize, hdr);
 const inspection = new InspectionControls(ctx, () => state === 'panel');
 document.body.classList.toggle('touch', isTouch);
 
@@ -236,6 +239,8 @@ let lastHall = null;
 const seenHalls = new Set();
 
 function setOverlay(show, resume = false) {
+  if (show) preview.invalidate();
+  else preview.leave();
   $('intro').classList.toggle('hidden', !show);
   $('hud').classList.toggle('hidden', show);
   introText(resume);
@@ -591,7 +596,7 @@ function throughGate(p, box) {
   return box.min.x <= width + Math.max(r*near, r*far) &&
     box.max.x >= -width + Math.min(l*near, l*far);
 }
-function cullHalls(p, cam, here) {
+function cullHalls(p, cam, here, exterior) {
   const inRoom = here && !here.custom;
   cam.updateMatrixWorld();
   projView.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
@@ -605,11 +610,14 @@ function cullHalls(p, cam, here) {
   for (const h of museum.halls) {
     let vis;
     if (enclosed) vis = h === here;
+    else if (h.wing) vis = !exterior && p.y > UPPER/2 &&
+      (h === here || (h.id === 'web' ? p.z < -5 : p.z < -29) &&
+        (renderer.xr.isPresenting || frustum.intersectsBox(h.bounds)));
     else if (h.level) vis = !!ride || p.y > 3 || here?.id === 'finale' || here?.id === 'corridor';
     else if (h === here || h.custom) vis = true;
     // The ten enclosed galleries have opaque roofs. Their hull and tunnel
     // walls live outside these groups and stay visible from the upper deck.
-    else if (p.y >= UPPER / 2 || photo.orbit) vis = false;
+    else if (p.y >= UPPER / 2 || exterior) vis = false;
     else if (here?.id === 'lobby' && !throughGate(p, h.doorBox)) vis = false;
     else if (renderer.xr.isPresenting) vis = h.doorBox.distanceToPoint(p) < 34;
     else vis = h.doorBox.distanceToPoint(p) < 40 && frustum.intersectsBox(h.doorBox);
@@ -621,6 +629,40 @@ function cullHalls(p, cam, here) {
 let lastT = performance.now(), elapsed = 0;
 const eye = new THREE.Vector3(), look = new THREE.Vector3();
 
+function draw(cam, dt, subject = scene) {
+  if (composer && !renderer.xr.isPresenting) {
+    scenePass.scene = subject;
+    scenePass.camera = cam;
+    composer.render(dt);
+  } else renderer.render(subject, cam);
+}
+
+function drawPreview(now, dt) {
+  const moving = state === 'intro' && !player.reduceMotion && !document.hidden && !$('help').open;
+  if (!preview.nextFrame(now, dt, moving)) return;
+  if (preview.dirty) {
+    const cam = preview.frameStation(museum.hull);
+    cullHalls(cam.position, cam, null, true);
+    AURA.eye.value.copy(cam.position);
+    reflections.suspend();
+    const dustVisible = dust.points.visible, intensity = curator.light.intensity;
+    try {
+      sky.group.visible = dust.points.visible = false;
+      curator.light.intensity = 0;
+      preview.drawStation(renderer, scene);
+    } finally {
+      sky.group.visible = true;
+      dust.points.visible = dustVisible;
+      curator.light.intensity = intensity;
+    }
+    if (!preview.foreground.parent) sky.group.add(preview.foreground);
+  }
+  // At this scale the surface moves a few pixels a second. Keep the
+  // entrance clock independent of time inside the station.
+  sky.update(preview.skyCamera.position, preview.seconds * 3.5, true);
+  draw(preview.skyCamera, 0, sky.group);
+}
+
 function tick() {
   const now = performance.now();
   const frame = (now - lastT) / 1000, dt = Math.min(0.05, frame);
@@ -628,7 +670,8 @@ function tick() {
   adaptResolution(frame);
   const vr = renderer.xr.isPresenting;
 
-  if (!vr && (state === 'intro' || state === 'paused' || state === 'guide')) return;
+  if (!vr && (state === 'intro' || state === 'paused')) return drawPreview(now, dt);
+  if (!vr && state === 'guide') return;
   if (state === 'photo' && photo.url) return;
   // Freeze ambient animation without stopping input, inspection or the lift.
   const motionDt = player.reduceMotion ? 0 : dt;
@@ -669,14 +712,17 @@ function tick() {
   const h = !ride && !photo.orbit && museum.hallAt(p.x, p.z, p.y);
   if (h && h !== lastHall) {
     lastHall = h;
-    audio.setZone(h.id);
+    audio.setZone(h.musicZone);
     if (!(h.quiet && seenHalls.has(h))) {
-      if (state !== 'loading') { ui.showHall(h); if (seenHalls.size > 0) audio.play('chime'); }
+      if (state !== 'loading') {
+        ui.showHall(h);
+        if (seenHalls.size > 0 && h.musicZone) audio.play('chime');
+      }
       seenHalls.add(h);
     }
   }
 
-  cullHalls(p, camera, h);
+  cullHalls(p, camera, h, !!photo.orbit);
   player.eye(eye);
   sky.update(eye, t, !!photo.orbit);
   AURA.eye.value.copy(eye);
@@ -692,8 +738,7 @@ function tick() {
   if (state === 'playing' && !vr) ui.drawMap(p.x, p.z, player.yaw, undefined, p.y);
   if (!vr && !photo.orbit && p.y < UPPER) reflections.render(camera, 1);
   else reflections.suspend();
-  if (composer && !vr) composer.render(dt);
-  else renderer.render(scene, camera);
+  draw(camera, dt);
   if (!vr && state === 'photo' && photo.pending) photo.capture();
 }
 
@@ -703,13 +748,19 @@ function syncResolution() {
 }
 
 function applySize() {
-  renderer.setPixelRatio(pixelRatio());
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  composer?.setPixelRatio(renderer.getPixelRatio());
-  composer?.setSize(window.innerWidth, window.innerHeight);
+  if (renderer.xr.isPresenting) return;
+  const width = preview.active ? preview.frame.clientWidth : innerWidth;
+  const height = preview.active ? preview.frame.clientHeight : innerHeight;
+  const ratio = preview.active ? density(graphics, width, height, devicePixelRatio) : pixelRatio();
+  if (ratio !== renderer.getPixelRatio()) {
+    renderer.setPixelRatio(ratio);
+    composer?.setPixelRatio(ratio);
+  }
+  renderer.setSize(width, height);
+  composer?.setSize(width, height);
   finish?.uniforms.uRes.value.set(canvas.width, canvas.height);
   if (fxaa) fxaa.enabled = renderer.getPixelRatio() < 1.6;
-  reflections.setSize(canvas.width, canvas.height);
+  if (!preview.active) reflections.setSize(canvas.width, canvas.height);
 }
 
 window.addEventListener('resize', () => {
@@ -718,6 +769,7 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   if (state === 'panel') inspection.frame();
   if (state === 'photo' && photo.frame) photo.zoom();
+  preview.invalidate();
   applySize();
 });
 
@@ -737,6 +789,7 @@ export const ready = (async () => {
   xrRig.onSelectExhibit = (ex) => { if (ex.sound) audio.play(ex.sound); };
   $('loading').classList.add('hidden');
   $('start-actions').classList.remove('hidden');
+  $('station-controls').hidden = false;
   state = 'intro';
   setupVR();
   // ?at=x,z,yaw  jumps straight in (handy for screenshots and sharing a spot)

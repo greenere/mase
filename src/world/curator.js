@@ -4,6 +4,13 @@
 import * as THREE from 'three';
 import { graphics } from './quality.js';
 
+// The shared depth shader can retain its last map uniform when the next
+// caster has no map. Keep temporary inspection canvases out of that pass.
+// Only cutouts need a colour map to determine their shadow silhouette.
+function opaqueShadow(renderer, object, camera, shadowCamera, geometry, depth) {
+  if (!depth.alphaTest && !depth.alphaHash) depth.map = null;
+}
+
 export class CuratorLight {
   constructor(scene, renderer) {
     renderer.shadowMap.enabled = !graphics.low;
@@ -33,6 +40,7 @@ export class CuratorLight {
         const solid = m.isMeshStandardMaterial && !m.transparent;
         o.castShadow = solid;
         o.receiveShadow = solid;
+        if (solid && m.map) o.onBeforeShadow = opaqueShadow;
       });
     }
     museum.root.traverse((o) => {

@@ -176,6 +176,13 @@ export class UI {
       else p.innerHTML = para;
       body.appendChild(p);
     }
+    if (ex.source) {
+      const [name, href] = ex.source;
+      const ref = document.createElement('a');
+      Object.assign(ref, { href, target:'_blank', rel:'noopener noreferrer',
+        textContent:t('Archive · ', '查阅资料 · ') + name });
+      body.append(ref);
+    }
     $('try').querySelector('span').textContent = tr(ex.action || 'Try it');
   }
 
@@ -212,11 +219,11 @@ export class UI {
   // ---- minimap ---------------------------------------------------------------
   // Top-down, north (-z) up: world x in [-46, 46], z in [-46, 52] -> 212 x 226 canvas.
   mapXY(x, z, level) {
-    return level ? [106 + x * 4.46, 91 + z * 4.46] : [(x + 46) * 2.3, (z + 46) * 2.3];
+    return level ? [101 + x * 2.68, 147 + z * 2.68] : [(x + 46) * 2.3, (z + 46) * 2.3];
   }
 
   mapPoint(u, v, level) {
-    return level ? [(u*MAP_W-106)/4.46, (v*MAP_H-91)/4.46] : [u*MAP_W/2.3-46, v*MAP_H/2.3-46];
+    return level ? [(u*MAP_W-101)/2.68, (v*MAP_H-147)/2.68] : [u*MAP_W/2.3-46, v*MAP_H/2.3-46];
   }
 
   drawMapBase(level) {
@@ -258,6 +265,10 @@ export class UI {
     }
     if (level) {
       const upper = this.museum.halls.find(h => h.level);
+      g.beginPath();
+      for (const p of upper.spur) g.lineTo(...this.mapXY(...p,level));
+      g.strokeStyle = '#8cceff';
+      g.stroke();
       for (let i = 1; i < upper.route.length; i++) {
         g.beginPath();
         g.moveTo(...this.mapXY(...upper.route[i-1], level));
@@ -270,13 +281,13 @@ export class UI {
       g.lineTo(...this.mapXY(...upper.route[0],level));
       g.strokeStyle = chapters[0].color;
       g.stroke();
-      for (const [i,[x,y]] of [[22,91],[106,10],[190,91],[86,151]].entries()) {
+      for (const [i,[x,y]] of [[47,147],[75,97],[155,147],[87,181]].entries()) {
         g.font=`700 10px ${FONT.display}`;
         g.fillStyle=chapters[i].color; g.fillText('0'+(i+1),x,y);
       }
       g.font=`500 10px ${FONT.display}`;
-      g.fillStyle='#c8c8ee'; g.fillText(tr('Glass Walk'),159,180);
-      g.fillStyle='#ffcf9c'; g.fillText(tr('Mars lounge'),66,188);
+      g.fillStyle='#c8c8ee'; g.fillText(tr('Glass Walk'),157,205);
+      g.fillStyle='#ffcf9c'; g.fillText(tr('Mars lounge'),51,205);
     }
     const [x,z] = this.mapXY(bridgeLift.x,bridgeLift.z,level);
     g.beginPath();

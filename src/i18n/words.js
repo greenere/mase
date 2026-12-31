@@ -1,8 +1,26 @@
 import { collection } from './collection.js';
+import { actions } from './wing.js';
 
 // Signs and camera views named after an exhibit share its catalogue title.
 // Other interface labels are keyed by their English source.
 export const words = {
+  ...actions,
+  "Someone was here": "有人来过",
+  "Follow five traces of people through the three north galleries.": "在北侧三座展厅，寻找人们留下的五处痕迹。",
+  "You just became visitor number seven. How long do you suppose they waited for you?": "你是第七位访客。猜猜看，站长等你等了多久？",
+  "Read to the end. How late can a reply arrive and still be useful?": "读到最后。一条迟到的回复，隔多久还能帮到人？",
+  "One person offered to help. Find out what that gave back to a stranger.": "有人主动搭了把手。看看一个陌生人因此找回了什么。",
+  "Before trusting the machine, a passenger asked for a particular person.": "在信任机器之前，一位乘客想先听听某个人的意见。",
+  "Two teams read the same number. Look out of the window behind the spacecraft.": "两支团队读到了同一个数字。看看探测器身后的舷窗外。",
+  "A City of Windows": "万窗之城",
+  "Threads of Copper": "铜线织成的天幕",
+  "The Missing Orbiter": "未抵达的探测器",
+  "The Lost Internet": "失落的互联网",
+  "The Invisible Workers": "看不见的人",
+  "The Cost of Being Wrong": "错误的代价",
+  "After the Last Line": "最后一行之后",
+  "North galleries": "北侧展翼",
+  "Beyond the four chapters, follow the blue line north to Halls XII–XIV.": "四章展览之外，沿蓝色光带向北可到达第十二至十四厅。",
   "What we kept": "我们留下了什么",
   "From a fifteen-minute meeting to two seats overlooking Mars.": "从一场十五分钟的会议，走到火星窗前的两把椅子。",
   "The sculptor left out the chairs. We checked. There really were none.": "雕塑家没刻椅子。我们查过了。当时确实没有。",
@@ -65,7 +83,7 @@ export const words = {
   "Choose a deck": "选择甲板",
   "Main deck": "主甲板",
   "Upper deck": "上层甲板",
-  "Upper deck · XI": "上层甲板 · XI",
+  "Upper deck · XI–XIV": "上层甲板 · XI–XIV",
   "Both decks": "两层甲板",
   "Station floor plan": "空间站平面图",
   "Search halls and artifacts": "搜索展厅与展品",
@@ -107,6 +125,8 @@ export const words = {
   "Developing…": "正在冲印…",
   "Could not create the photo. Try again.": "照片生成失败，请重试。",
   "Drag to explore": "拖动探索",
+  "Drag to orbit": "拖动旋转",
+  "Drag to orbit the station or use the arrow keys. Press 0 to reset.": "拖动旋转空间站，也可以用方向键，按 0 重置视角。",
   "Zoom in to pan": "放大后可平移",
   "Artifact view": "展品视图",
   "Zoom out": "缩小",
@@ -213,7 +233,7 @@ export const words = {
   "THE CORE": "核心舱",
   "LIFT": "电梯",
   "YOU ARE HERE": "当前位置",
-  "The lift halfway across the Glass Bridge leads to Hall XI.": "请搭乘玻璃桥中央的电梯前往第 XI 厅。",
+  "Take the Glass Bridge lift to XI. Continue north for XII–XIV.": "请搭乘玻璃桥中央的电梯前往第十一厅，向北可到达第十二至十四厅。",
   "ALONG THE INNER RING": "沿环廊内侧",
   "The Long Handover": collection.handover.title,
   "Ten artifacts · 1952 – c. 2031 CE": "十件藏品 · 1952 至约 2031 年",

@@ -378,6 +378,60 @@ function crown(root,m,museum) {
   }});
 }
 
+// Continue the station's meridian profiles around each clipped octagon.
+// At the two link tubes and the Mars window the belt opens, leaving only
+// the roof and the tapered lower fairing across the aperture.
+function northHull(root,m,halls) {
+  for (const hall of halls.filter(h=>h.wing)) {
+    const g=joint(root,hall.cx,hall.level,hall.cz);
+    const edge=(angle,r,y)=>{
+      const x=Math.abs(Math.sin(angle)), z=Math.abs(Math.cos(angle));
+      const wall=Math.min(10/Math.max(x,z),17/(x+z));
+      return [r+(wall-10)*Math.min(1,r/9.5),y];
+    };
+    const skin=(mat,profile,a=0,b=2*pi)=>sweep(g,mat,profile,a,b-a,Math.ceil(20*(b-a)),
+      (t,r,y)=>edge(a+(b-a)*t,r,y));
+    skin(m.grey,[[0,-2.14],[7.1,-1.89],[9.9,-1.04],[10.54,-.41],[10.6,.04]]);
+    skin(m.lamp,[[10.59,-.16],[10.62,.02]]);
+    skin(m.frame,[[10.66,7.85],[10.87,8.15],[10.51,8.5],[7.5,8.84],[0,8.88]]);
+    skin(m.white,[[10.95,8.17],[10.65,8.52],[9,9.07],[7,9.19],[6.84,8.85]]);
+    skin(m.ice,[[8.85,9.13],[8.61,9.15]]);
+    skin(m.copper,[[7.27,9.21],[7.1,9.21]]);
+    const web=hall.id==='web', cost=hall.id==='cost';
+    const gap=[cost ? .65 : web ? .53 : 0, cost ? 0 : .22, 0, web || cost ? .22 : 0];
+    for(let i=0;i<4;i++) {
+      const a=i*pi/2+gap[i], b=(i+1)*pi/2-gap[(i+1)%4];
+      const plate=(mat,section)=>skin(mat,section,a,b);
+      plate(m.recess,[[10.52,-.1],[10.73,2.79],[10.94,4.64],[10.64,8.13]]);
+      plate(m.grey,[[10.55,.1],[11,.87],[11.06,1.65],[10.78,1.97]]);
+      plate(m.port,[[10.81,2.14],[10.98,4.23]]);
+      plate(m.lamp,[[10.99,4.38],[11,4.57]]);
+      plate(m.steel,[[10.98,4.75],[11.31,5.07],[11.31,5.55],[10.97,6.03]]);
+      plate(m.white,[[10.96,5.99],[11.28,6.44],[11.27,7.22],[10.74,7.86]]);
+      plate(m.violet,[[10.88,7.78],[10.83,7.92]]);
+      for (const u of [a+.085,(a+b)/2,b-.085]) {
+        const rib=joint(g,0,0,0,u);
+        const r=edge(u,11.12,0)[0];
+        put(rib,box(.51,5.45,.32,m.frame),0,3.35,r);
+        put(rib,box(.31,2.38,.15,m.copper),0,3.23,r+.2);
+      }
+    }
+    sweep(g,m.frame,[[7.15,8.93],[6.95,9.39],[5.84,9.47],[5.34,9.22],[0,9.14]],0,pi*2,64);
+    sweep(g,m.lamp,[[6.42,9.52],[6.12,9.52]],0,pi*2,64);
+    sweep(g,m.cells,[[5.51,9.43],[4.1,9.93],[1.78,10.19],[0,10.2]],0,pi*2,64);
+    for(const a of sides) {
+      const strut=joint(g,a*4.35,0,0);
+      const offset=web?0:cost?-6:6;
+      beam(strut,[0,-1.34,3.5],[offset,-7.67,web?9:13],.52,m.grey);
+      beam(strut,[0,-1.75,4.5],[offset,-7.67,web?11:15],.18,m.ice);
+    }
+    if (web) for (const side of sides) {
+      put(g,box(6,.55,5.8,m.grey),side*13,-.42);
+      for (const z of [-2.84,2.84]) put(g,box(6,.16,.19,m.ice),side*13,-.27,z);
+    }
+  }
+}
+
 export function buildHull(museum,plan) {
   const root = new THREE.Group();
   const m = finishes();
@@ -387,6 +441,7 @@ export function buildHull(museum,plan) {
   bearing(root,m,plan);
   museum.keep ??= [];
   crown(root,m,museum);
+  northHull(root,m,museum.halls);
   mergeStatic(root,o=>museum.keep.includes(o));
   const surfaces = new Set();
   root.traverse(o=>{

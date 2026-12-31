@@ -1,5 +1,7 @@
 // Chinese labels and reading texts, keyed by accession ID. The opening paragraph also fits the physical placard.
+import { translations } from './wing.js';
 export const collection = {
+  ...translations,
   "maintainer": {
     title: "无偿维护者", date: "贡献日历与三封来信，约 2020 年代",
     provenance: "本馆根据开源社区的日常工作创作，信件为虚构",
@@ -56,7 +58,7 @@ export const collection = {
     long: [
       "像芯片上的处理核心一样，十座展厅围绕环廊排列。从入口沿着光带顺时针走，就能依次参观。",
       "由中庭直行，穿过环廊，踏上玻璃桥。越过圆形平台便是核心舱的《最后一行》。",
-      "返回时搭乘桥中央的电梯前往第 XI 厅。上层的四个篇章讲述机器接手这门手艺后，直到 2847 年的故事。",
+      "返回时搭乘桥中央的电梯前往第十一厅。这里的四个篇章讲述机器接手这门手艺后，直到 2847 年的故事。沿蓝色光带向北走，穿过连廊就到了《失落的互联网》。两侧分别是《看不见的人》和《错误的代价》。",
       "按 <kbd>M</kbd> 或点地图打开导览。选择<strong>主题路线</strong>串起相关展品，或从<strong>取景地</strong>挑一处拍照。",
     ],
   },

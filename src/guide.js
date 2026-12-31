@@ -17,6 +17,11 @@ export function destination(h, ex, ctx) {
   const { museum } = ctx;
   if (h.id === 'lobby') return museum.spawn;
   if (h.id === 'ai') return { x: 0, z: 5.05, yaw: 0, pitch: .23 };
+  if (h.wing) {
+    const [x,z,yaw] = h.entry;
+    const p = h.toWorld(x,z);
+    return { x:p.x, z:p.z, yaw, pitch:h.id === 'web' ? .22 : .06 };
+  }
   if (h.id === 'corridor') return { x: 0, z: 24.5, yaw: 1.45 };
   const p = h.toWorld(0, h.id === 'finale' ? 7.7 : 3.45);
   return { x: p.x, z: p.z, yaw: h.group.rotation.y };
@@ -98,7 +103,7 @@ export class Guide {
       t('Start in the Atrium and follow the light clockwise.', '从中庭出发，顺着光带顺时针参观。');
     $('position').textContent = tr(scenic ? 'Choose a view to open the camera.' :
       touring ? 'Choose a tour. Use Next to travel between stops.' :
-      this.level ? 'Follow the coloured line clockwise through four chapters.' : position);
+      this.level ? 'Beyond the four chapters, follow the blue line north to Halls XII–XIV.' : position);
     $('search').placeholder = tr(scenic ? 'Search scenic views' : touring ? 'Search tours and stops' : 'Search halls and artifacts');
     $('search').setAttribute('aria-label', $('search').placeholder);
     const q = $('search').value.trim().toLowerCase().replace(/^on-?calls?$/, 'on call');
@@ -107,8 +112,8 @@ export class Guide {
     list.replaceChildren();
     const matches = (...keys) => keys.some(key => key && (key + ' ' + (words[key] || '')).toLowerCase().includes(q));
     this.tours ??= buildTours(this.museum.exhibits);
-    if (halls && !q && !this.level) {
-      const route = this.tours.find(tour => tour.firstVisit);
+    if (halls && !q) {
+      const route = this.tours.find(tour => this.level ? tour.north : tour.firstVisit);
       const start = document.createElement('button');
       start.className = 'scenic first-visit';
       start.style.setProperty('--hall', route.color);
@@ -116,7 +121,8 @@ export class Guide {
       image.alt = '';
       image.src = 'assets/views/' + route.image + '.jpg';
       const label = document.createElement('span'), tag = document.createElement('em'), detail = document.createElement('small');
-      tag.textContent = t('First visit · ', '初次参观 · ') + route.stops.length + t(' stops', ' 站');
+      tag.textContent = (this.level ? t('North galleries · ', '北侧展翼 · ') : t('First visit · ', '初次参观 · ')) +
+        route.stops.length + t(' stops', ' 站');
       detail.textContent = tr(route.summary);
       label.append(tag, tr(route.title), detail);
       start.append(image, label);
@@ -125,7 +131,8 @@ export class Guide {
       frame.className = 'guide-frame';
       frame.textContent = t('The museum pairs documented computing history with an imagined future, told by curators in 2847.',
         '这里既有可考的计算机史，也有我们想象的未来。两段故事都由公元 2847 年的策展人讲述。');
-      list.append(start, frame);
+      list.append(start);
+      if (!this.level) list.append(frame);
     }
     if (touring || scenic) {
       const add = (id, title, detail, color, action) => {
@@ -189,14 +196,14 @@ export class Guide {
       if (halls && hallMatch) {
         const status = !this.seen.has(h) ? '' : h === this.here ? t(' · Here now', ' · 当前位置') : t(' · Visited', ' · 已参观');
         add(copy.title, (copy.subtitle || copy.era) + status);
-        if (h.level && !q) {
+        if (h.id === 'ai' && !q) {
           for (const chapter of chapters) {
             const works = this.museum.exhibits.filter(e => e.chapter === chapter);
             add(tr(chapter.title), chapter.date+t(' CE · ', ' 年 · ')+works.length+t(' artifacts', ' 件展品'), works[0], chapter);
           }
         }
       }
-      if (halls && h.level && matches('Mars Observation Lounge')) {
+      if (halls && h.id === 'ai' && matches('Mars Observation Lounge')) {
         const lounge = add(tr('Mars Observation Lounge'), tr('Upper deck · South windows'));
         lounge.onclick = () => this.travel(h, null, marsLounge);
         lounge.classList.toggle('here', this.player.rig.position.z > 16 && this.player.rig.position.x < 5 && this.here === h);

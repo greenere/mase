@@ -239,10 +239,11 @@ export class Museum {
   }
 }
 
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV'];
 
 export class Hall {
   constructor(museum, def) {
+    this.musicZone = def.id; // A gallery may share a score or explicitly request silence.
     Object.assign(this, def);
     this.museum = museum;
     this.level = def.level || 0;

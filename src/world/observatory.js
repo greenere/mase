@@ -321,6 +321,11 @@ export function observatory(hall) {
       border(hall,[10,16],[9.8,16]);
       border(hall,[5.4,16],[2,16]);
       border(hall,[-2,16],[-10,16]);
+    }else if(i===3){
+      border(hall,[-10,-16],[0,-16]);
+      border(hall,[4,-16],[10,-16]);
+      put(g,plane(4,5.2,M.window),2,6.65,-16);
+      put(g,box(4,.64,.54,M.frame),2,9.27,-16);
     }else border(hall,octagon[i],octagon[i+1]);
     if (i===7) continue;
     const [x,z]=inner[i], [u,v]=inner[(i+1)%8];

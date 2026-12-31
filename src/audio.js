@@ -112,6 +112,14 @@ export function footstep(speed = 2) {
 }
 
 const SOUNDS = {
+  radio() {
+    // Two weather stations, a pause, then the reply in overlapping voices.
+    const t = ctx.currentTime, notes = [];
+    for (const [at, melody] of [[0,[330,494,440]],[1.16,[330,494,523]],[2.56,[523,494,392]],[2.71,[784,740,587]],[3.52,[392,523]]]) {
+      melody.forEach((hz,i) => notes.push(tone(t+at+i*.16,hz,.26,'sine',.046,.018)));
+    }
+    return () => { for (const note of notes) note.disconnect(); };
+  },
   chime() {
     const t = ctx.currentTime;
     for (const [f, p] of [[523.25, 0.06], [784, 0.035], [1046.5, 0.02]]) tone(t, f, 2.2, 'sine', p, 0.01);
@@ -204,12 +212,13 @@ const SOUNDS = {
   },
 };
 // how long the music steps aside for each sound
-const LENGTH = { typing: 3.5, modem: 7, floppy: 3, fans: 4.5, pager: 2.5, bell: 2.5, chime: 0, click: 0 };
+const LENGTH = { radio: 4.2, typing: 3.5, modem: 7, floppy: 3, fans: 4.5, pager: 2.5, bell: 2.5, chime: 0, click: 0 };
 
 export function play(name) {
   if (!ctx || muted || !SOUNDS[name]) return;
   if (!whiteBuf) { whiteBuf = noiseBuffer(2); brownBuf = noiseBuffer(4, true); }
-  SOUNDS[name]();
+  const stop = SOUNDS[name]();
   const hold = LENGTH[name] ?? 1.5;
   if (hold) music?.duck(hold);
+  return stop;
 }

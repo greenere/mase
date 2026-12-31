@@ -15,6 +15,17 @@ const routes = [
     ],
   },
   {
+    title: 'Someone was here', image: 'internet', color: '#91d6ff', north: true,
+    summary: 'Follow five traces of people through the three north galleries.',
+    stops: [
+      ['construction', 'You just became visitor number seven. How long do you suppose they waited for you?'],
+      ['forum', 'Read to the end. How late can a reply arrive and still be useful?'],
+      ['handoff', 'One person offered to help. Find out what that gave back to a stranger.'],
+      ['computers', 'Before trusting the machine, a passenger asked for a particular person.'],
+      ['orbiter', 'Two teams read the same number. Look out of the window behind the spacecraft.'],
+    ],
+  },
+  {
     title: 'Night shift, 2847', image: 'night-shift', color: '#82f2c3', shift: true,
     summary: 'Take a shift in The Machine Ages. Earn three stamps for a ticket to keep.',
     stops: [
@@ -83,6 +94,13 @@ export function buildTours(exhibits) {
 // In the galleries a single clue can connect two objects without starting
 // a tour or changing the order of the catalogue.
 export const related = {
+  pipeline: ['dead-link', 'One missing address kept appearing in this log.', '有个失效的地址，在日志里出现了一次又一次。'],
+  cat: ['pipeline', 'Look for this address in the server log.', '在服务器日志里找找这个地址。'],
+  'hamilton-stack': ['weavers', 'How did these pages get to the Moon?', '这些纸上的程序怎样上了月球？'],
+  handoff: ['maintainer', 'Read the messages from the first Sunday off.', '看看第一个休息日收到了什么。'],
+  dependencies: ['handoff', 'Someone answered the mail for one of these packages.', '有人替其中一个软件包回了信。'],
+  'stack-trace': ['recursion', 'What happens when the stack fills up?', '如果把栈填满，会发生什么？'],
+  labelers: ['captcha', 'Now it is your turn to be classified.', '现在，轮到你被分类了。'],
   standup: ['duck', 'The one colleague who always let you finish.', '这位同事总能等你把话说完。'],
   duck: ['first-curator', 'Centuries later, a machine tried to work out the duck’s rank.', '几百年后，一台机器试图推算这只鸭子的职级。'],
   'first-curator': ['ticket-for-two', 'Two of the visitors the curator met this morning.', '今天上午，策展人接待了这两位访客。'],

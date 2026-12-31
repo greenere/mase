@@ -1,12 +1,27 @@
 import { tr } from './i18n/locale.js';
 import { marsLounge, glassWalk } from './world/decks.js';
 
+// Both exterior cameras orbit the same point just above the lower deck.
+export function stationEye(azimuth, elevation, aspect) {
+  // Back away on narrow screens once the zoom slider reaches its minimum.
+  const radius = Math.min(162, 103 * Math.max(1, .72 / aspect));
+  const distance = radius * Math.cos(elevation);
+  return {
+    x: distance * Math.sin(azimuth),
+    y: 1.8 + radius * Math.sin(elevation),
+    z: distance * Math.cos(azimuth),
+  };
+}
+
 // Gallery views use walkable poses in hall-local coordinates. The exterior
 // camera keeps a separate orbit and returns to the visitor's original pose.
 export const views = [
   { id: 'mars', name: 'The Mars Armillary', hall: 'lobby', x: 0, z: 4, yaw: Math.PI, pitch: .24, zoom: 1, portrait: .55 },
   { id: 'loom', name: 'The Attention Loom', hall: 'ai', x: 0, z: 5.25, yaw: 0, pitch: .23, zoom: .86, portrait: .55 },
   { id: 'night-shift', name: 'The Machine Ages', hall: 'ai', x: .22, z: 13.1, yaw: 0, pitch: .16, zoom: 1, portrait: .35 },
+  { id: 'internet', name: 'A City of Windows', hall: 'web', x: 0, z: 6.7, yaw: 0, pitch: .28, zoom: .94, portrait: .65 },
+  { id: 'copper', name: 'Threads of Copper', hall: 'workers', x: 7.5, z: 0, yaw: Math.PI/2, pitch: .18, zoom: .97, portrait: .62 },
+  { id: 'orbiter', name: 'The Missing Orbiter', hall: 'cost', x: .38, z: 3.55, yaw: Math.PI, pitch: -.08, zoom: 1.04, portrait: .48 },
   { id: 'core', name: 'The Last Light', hall: 'finale', x: 0, z: 5.9, yaw: 0, pitch: .34, zoom: .89, portrait: .65 },
   { id: 'bridge', name: 'The Glass Bridge', hall: 'finale', x: 0, z: 20.4, yaw: 0, pitch: .025, zoom: 1.05, portrait: .8 },
   { id: 'atrium', name: 'Under the Halo', hall: 'lobby', x: 0, z: 7.9, yaw: 0, pitch: .18, zoom: 1, portrait: .75 },
@@ -57,11 +72,8 @@ export class PhotoMode {
     const o = this.orbit;
     o.azimuth -= dx*1.9;
     o.elevation = Math.max(.08,Math.min(1.4,o.elevation+dy));
-    // Back away on narrow screens once the zoom slider reaches its minimum.
-    const radius = Math.min(162,103*Math.max(1,.72/this.camera.aspect));
-    const distance = radius*Math.cos(o.elevation);
-    this.player.place(distance*Math.sin(o.azimuth),distance*Math.cos(o.azimuth),o.azimuth,
-      1.8 + radius*Math.sin(o.elevation)-this.camera.position.y);
+    const eye = stationEye(o.azimuth, o.elevation, this.camera.aspect);
+    this.player.place(eye.x, eye.z, o.azimuth, eye.y - this.camera.position.y);
     this.player.look(0,o.elevation);
   }
 
@@ -70,7 +82,7 @@ export class PhotoMode {
     if (orbit) {
       const {rig,yaw,pitch} = this.player;
       zoom = Math.min(zoom, Math.max(.5, this.camera.aspect*.68));
-      this.orbit = {position: rig.position.clone(), yaw, pitch, azimuth: 2.5, elevation: .42};
+      this.orbit = {position: rig.position.clone(), yaw, pitch, azimuth: .86, elevation: .47};
       this.look(0,0);
     }
     $('photo').hidden = false;
