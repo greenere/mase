@@ -150,6 +150,9 @@ export function crystal(h) {
     color:0x8cb4ff,emissive:0x261954,flatShading:true,roughness:.17,metalness:.66,
   })));
   jewel.scale.y=1.61;
+  // All struts rotate together. Batch inside the pivot so the crystal
+  // still turns without a draw call for every filament.
+  mergeStatic(lattice, () => false);
   h.add({
     id:'unread-program',object:o,pos:[12.66,-8.95],rot:-1.19,merge:true,keep:[lattice],
     title:'A Program Without a Reader',date:'Optical routing lattice, 2044 CE',

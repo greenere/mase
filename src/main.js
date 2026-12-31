@@ -32,7 +32,8 @@ import { HALLS, buildHall } from './exhibits/index.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const isTouch = matchMedia('(hover: none)').matches && 'ontouchstart' in window;
+let isTouch = matchMedia('(pointer: coarse)').matches ||
+  (navigator.maxTouchPoints > 0 && matchMedia('(hover: none)').matches);
 
 // ---- renderer & scene -------------------------------------------------------------
 setupLanguage();
@@ -218,6 +219,9 @@ function findTarget(origin, dir, maxDist = 6) {
   if (!best) return null;
   for (const w of museum.occluders) {
     if (w === best.hit) continue;
+    // Reject distant wall segments before transforming a ray into local space.
+    const dx = origin.x - w.cx, dz = origin.z - w.cz;
+    if (dx * dx + dz * dz > (bestD + w.br) ** 2) continue;
     const d = rayBox(w, origin, dir, bestD);
     if (d >= 0 && d < bestD) return null;
   }
@@ -509,11 +513,24 @@ function wireInput() {
   const updateLabels = () => {
     syncSound();
     introText(state === 'paused' || (state === 'guide' && beforeGuide === 'paused'));
-    $('walk-hint').textContent = isTouch ? t('Left thumb to walk · Right thumb to look', '左手移动 · 右手转向') :
+    $('walk-hint').textContent = isTouch ? t('Hold W to walk · Swipe right side to look', '按住 W 前进 · 右侧滑动转向') :
       t('WASD to walk · Mouse to look · E to examine', 'WASD 移动 · 鼠标转向 · E 查看');
   };
   updateLabels();
   onLanguage(updateLabels);
+  // A phone reporting a desktop pointer or a tablet with a trackpad can
+  // still enter the museum by touch. Switch before the Enter click.
+  if (!isTouch) {
+    const detectTouch = e => {
+      if (e.pointerType !== 'touch') return;
+      isTouch = true;
+      document.body.classList.add('touch');
+      input.unlock();
+      updateLabels();
+      window.removeEventListener('pointerdown', detectTouch, true);
+    };
+    window.addEventListener('pointerdown', detectTouch, true);
+  }
   input.handlers.lockChange = (locked) => {
     if (locked && state !== 'playing') input.unlock();
     if (!locked && state === 'playing' && !isTouch && !renderer.xr.isPresenting) pause();
@@ -574,20 +591,28 @@ function throughGate(p, box) {
   return box.min.x <= width + Math.max(r*near, r*far) &&
     box.max.x >= -width + Math.min(l*near, l*far);
 }
-function cullHalls(p, cam) {
-  const here = museum.hallAt(p.x, p.z, p.y);
+function cullHalls(p, cam, here) {
   const inRoom = here && !here.custom;
   cam.updateMatrixWorld();
   projView.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
   frustum.setFromProjectionMatrix(projView);
-  const ownDoorSeen = !inRoom || frustum.intersectsBox(here.doorBox);
+  // Ordinary rooms have one opening and no windows. Keep both eyes in VR
+  // and the exterior camera independent of the walking camera's frustum.
+  const enclosed = inRoom && !renderer.xr.isPresenting && !frustum.intersectsBox(here.doorBox);
+  sky.group.visible = !enclosed;
+  // The first sunlight pass bakes the silhouette of the whole hull.
+  museum.hull.visible = !enclosed || (sun.castShadow && sun.shadow.needsUpdate);
   for (const h of museum.halls) {
     let vis;
-    if (h.level) vis = p.y > 3 || here?.id === 'finale' || here?.id === 'corridor';
+    if (enclosed) vis = h === here;
+    else if (h.level) vis = !!ride || p.y > 3 || here?.id === 'finale' || here?.id === 'corridor';
     else if (h === here || h.custom) vis = true;
+    // The ten enclosed galleries have opaque roofs. Their hull and tunnel
+    // walls live outside these groups and stay visible from the upper deck.
+    else if (p.y >= UPPER / 2 || photo.orbit) vis = false;
     else if (here?.id === 'lobby' && !throughGate(p, h.doorBox)) vis = false;
     else if (renderer.xr.isPresenting) vis = h.doorBox.distanceToPoint(p) < 34;
-    else vis = ownDoorSeen && h.doorBox.distanceToPoint(p) < 40 && frustum.intersectsBox(h.doorBox);
+    else vis = h.doorBox.distanceToPoint(p) < 40 && frustum.intersectsBox(h.doorBox);
     h.group.visible = vis;
   }
 }
@@ -603,7 +628,7 @@ function tick() {
   adaptResolution(frame);
   const vr = renderer.xr.isPresenting;
 
-  if (!vr && (state === 'intro' || state === 'paused' || (state === 'guide' && beforeGuide !== 'playing'))) return;
+  if (!vr && (state === 'intro' || state === 'paused' || state === 'guide')) return;
   if (state === 'photo' && photo.url) return;
   // Freeze ambient animation without stopping input, inspection or the lift.
   const motionDt = player.reduceMotion ? 0 : dt;
@@ -635,7 +660,7 @@ function tick() {
   if (!vr && state === 'playing') {
     player.eye(eye); player.dir(look);
     target = player.seated ? standAction : findTarget(eye, look);
-    if (target && !$('walk-hint').hidden) $('walk-hint').hidden = true;
+    if (!isTouch && target && !$('walk-hint').hidden) $('walk-hint').hidden = true;
     ui.setPrompt(target, isTouch);
   } else if (!vr) ui.setPrompt(null);
 
@@ -651,7 +676,7 @@ function tick() {
     }
   }
 
-  cullHalls(p, camera);
+  cullHalls(p, camera, h);
   player.eye(eye);
   sky.update(eye, t, !!photo.orbit);
   AURA.eye.value.copy(eye);
@@ -666,6 +691,7 @@ function tick() {
   }
   if (state === 'playing' && !vr) ui.drawMap(p.x, p.z, player.yaw, undefined, p.y);
   if (!vr && !photo.orbit && p.y < UPPER) reflections.render(camera, 1);
+  else reflections.suspend();
   if (composer && !vr) composer.render(dt);
   else renderer.render(scene, camera);
   if (!vr && state === 'photo' && photo.pending) photo.capture();

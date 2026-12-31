@@ -86,7 +86,7 @@
       <dt>Mute / music</dt><dd><kbd>N</kbd> / <kbd>B</kbd></dd>
       <dt>Pause or go back</dt><dd><kbd>Esc</kbd></dd>
     </dl>
-    <p class="touch-only">Drag on the left to walk and on the right to look around. Aim the dot at an artifact and tap Examine. Drag to orbit, pinch to zoom and slide two fingers to pan. Tap the percentage to reset. Tap the map to travel between halls or the camera to take a photo.</p>
+    <p class="touch-only">Hold W, A, S or D on the pad to walk, or drag anywhere on the left. Swipe on the right to look around. Aim the dot at an artifact and tap Examine. Drag to orbit, pinch to zoom and slide two fingers to pan. Tap the percentage to reset. Tap the map to travel between halls or the camera to take a photo.</p>
     <p>Select a chair or bench to sit down. Start walking to stand up.</p>
     <p>The Glass Bridge faces the Atrium. Walk straight across to the Core or select the circular lift halfway over to visit Hall XI.</p>
     <p class="vr-only">In VR, walk with the left stick, turn with the right and pull the trigger to examine.</p>
@@ -131,6 +131,10 @@
     </div>
     <div id="hud-hint"><kbd>M</kbd> Guide <kbd>P</kbd> Photo <kbd>Esc</kbd> Pause <kbd>N</kbd> <span id="snd">Mute</span> <kbd>B</kbd> Music <span id="mus">on</span></div>
     <button id="tap-examine" class="primary hidden">Examine</button>
+    <div id="stick" aria-hidden="true">
+      <span>W</span><span>A</span><span>S</span><span>D</span>
+      <div id="stick-knob"></div>
+    </div>
   </div>
 
   <div id="ride" hidden>
@@ -158,8 +162,6 @@
     </div>
   </section>
 
-  <!-- Touch stick -->
-  <div id="stick"><div id="stick-knob"></div></div>
 
   <!-- Curator's panel -->
   <div id="lens" role="group" aria-label="Artifact view" hidden>

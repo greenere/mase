@@ -11,6 +11,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #02050a; color: var(--ink); font: 16px var(--museum); }
 #view { display: block; touch-action: none; }
+.touch #view { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 #view.pannable { cursor: grab; }
 #view.pannable:active { cursor: grabbing; }
 .hidden, [hidden], .symbols, .touch-only, .vr-only { display: none !important; }
@@ -253,9 +254,51 @@ dialog::backdrop { background: #02050ad4; backdrop-filter: blur(8px); }
 .touch #hall-banner em { display: none; }
 .touch #minimap { width: 95px; }
 .reduce *, .reduce *::before, .reduce *::after { transition: none !important; }
-#stick { position: fixed; width: 120px; height: 120px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); display: none; z-index: 6; pointer-events: none; }
-#stick.on { display: block; }
-#stick-knob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+/* The canvas receives both thumbs, even when one slides off the pad. */
+#stick { display: none; }
+.touch #hud {
+  --pad: clamp(108px, 34vmin, 142px);
+  --pad-left: max(16px, env(safe-area-inset-left));
+  --pad-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.touch #stick {
+  display: grid; position: absolute; left: var(--pad-left); bottom: var(--pad-bottom);
+  width: var(--pad); height: var(--pad); border-radius: 50%; user-select: none;
+  grid-template: 30% 40% 30% / 30% 40% 30%; place-items: center;
+  background: radial-gradient(circle, #08182766 35%, #06111ede 36%);
+  border: 1px solid #bbecff89; color: #e1f6ff; font: 600 15px var(--museum);
+  box-shadow: inset 0 0 12px #7fe3ff1a, 0 2px 10px #02081233;
+}
+#stick span:nth-child(1) { grid-area: 1 / 2; }
+#stick span:nth-child(2) { grid-area: 2 / 1; }
+#stick span:nth-child(3) { grid-area: 3 / 2; }
+#stick span:nth-child(4) { grid-area: 2 / 3; }
+#stick-knob {
+  grid-area: 2 / 2; width: 88%; aspect-ratio: 1; border-radius: 50%;
+  background: #92ddf54d; border: 1px solid #b4ebffbf;
+  box-shadow: inset 0 0 0 4px #12293880;
+}
+.touch #stick.on { border-color: #7fe3ff; }
+#stick.on #stick-knob { background: #7fe3ffcc; }
+.touch .at-window #stick:not(.on) { display: none; }
+.touch #walk-hint {
+  bottom: calc(var(--pad) + var(--pad-bottom) + 14px);
+  padding: 7px 12px; font-size: 14px;
+}
+.touch #camera-open { right: max(16px, env(safe-area-inset-right)); bottom: var(--pad-bottom); }
+.touch #tap-examine { bottom: var(--pad-bottom); }
+@media (max-width: 540px) {
+  .touch #tap-examine {
+    left: calc(var(--pad-left) + var(--pad) + 8px); right: 70px;
+    max-width: calc(100% - var(--pad-left) - var(--pad) - 78px);
+    transform: none; width: fit-content; margin-inline: auto; padding: 10px 13px;
+  }
+  .touch .at-window #tap-examine { left: 0; right: 0; max-width: 56%; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch #walk-hint { bottom: calc(var(--pad-bottom) + 58px); max-width: 47%; }
+  .touch #hall-banner { top: 62px; max-width: 48%; }
+}
 
 #p-body code, #p-widget code { font-family: var(--mono); font-size: 0.88em; background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 3px; }
 #p-widget canvas { width: 100%; height: auto; margin-top: 12px; border-radius: 4px; }

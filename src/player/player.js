@@ -96,10 +96,12 @@ export class Player {
     const r = this.radius;
     // Resolve both oriented walls and curved pedestal edges.
     for (let it = 0; it < 3; it++) {
+      let hit = false;
       for (const c of this.museum.solids(p.y)) {
         const out = pushCircle(c, x, z, r);
-        if (out) { x = out[0]; z = out[1]; }
+        if (out) { x = out[0]; z = out[1]; hit = true; }
       }
+      if (!hit) break;
     }
     p.x = x; p.z = z;
   }

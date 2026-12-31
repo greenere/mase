@@ -15,6 +15,8 @@ export class CuratorLight {
     s.shadow.normalBias = 0.025;
     s.shadow.camera.near = 0.5;
     s.shadow.camera.far = 9;
+    s.shadow.autoUpdate = false;
+    this.shadowAge = 0;
     scene.add(s, s.target);
     this.light = s;
     this.current = null;
@@ -69,10 +71,20 @@ export class CuratorLight {
     this.light.intensity = this.peak * e;
     // Removing a light makes WebGL compile another variant of every lit
     // material. Keep the light count stable and skip only the unused shadow pass.
-    this.light.shadow.autoUpdate = e > .002 || !this.light.shadow.map;
+    const shadow = this.light.shadow;
+    this.shadowAge += dt;
+    // The spot stays put once aimed. Refresh moving displays smoothly and
+    // occasionally pick up changes from neighbouring cases on a static one.
+    const interval = this.current?.update ? (graphics.mobile ? 1/30 : 0) : .25;
+    if (!shadow.map || (e > .002 && this.shadowAge >= interval)) {
+      shadow.needsUpdate = true;
+      this.shadowAge = 0;
+    }
   }
 
   aim(ex, eye) {
+    this.light.shadow.needsUpdate = true;
+    this.shadowAge = 0;
     const c = ex.center;
     const toEye = new THREE.Vector3(eye.x - c.x, 0, eye.z - c.z);
     if (toEye.lengthSq() < 1e-4) toEye.set(0, 0, 1);

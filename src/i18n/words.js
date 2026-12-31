@@ -51,7 +51,7 @@ export const words = {
   "then": "再按",
   "Mute / music": "静音 / 音乐",
   "Pause or go back": "暂停或返回",
-  "Drag on the left to walk and on the right to look around. Aim the dot at an artifact and tap Examine. Drag to orbit, pinch to zoom and slide two fingers to pan. Tap the percentage to reset. Tap the map to travel between halls or the camera to take a photo.": "在左侧拖动行走，右侧拖动转向。用圆点对准展品，轻触「查看」。单指拖动环绕，双指捏合缩放、滑动平移，轻触百分比复位。点击地图切换展厅，点击相机拍照。",
+  "Hold W, A, S or D on the pad to walk, or drag anywhere on the left. Swipe on the right to look around. Aim the dot at an artifact and tap Examine. Drag to orbit, pinch to zoom and slide two fingers to pan. Tap the percentage to reset. Tap the map to travel between halls or the camera to take a photo.": "按住左下角的 W、A、S、D 行走，也可以在屏幕左侧拖动。右侧滑动转向。用圆点对准展品，轻触「查看」。单指拖动环绕，双指捏合缩放、滑动平移，轻触百分比复位。点击地图切换展厅，点击相机拍照。",
   "Select a chair or bench to sit down. Start walking to stand up.": "选择椅子或长凳坐下，开始行走即可起身。",
   "The Glass Bridge faces the Atrium. Walk straight across to the Core or select the circular lift halfway over to visit Hall XI.": "玻璃桥正对中庭。直行过桥可达核心舱，在桥中央乘圆形电梯可前往第 XI 厅。",
   "In VR, walk with the left stick, turn with the right and pull the trigger to examine.": "VR 模式下，左摇杆行走，右摇杆转向，扣动扳机查看展品。",

@@ -22,6 +22,8 @@ export class UI {
     this.mapBase = new Map();
     onLanguage(() => {
       this.mapBase.clear();
+      this.mapPose = null;
+      this.promptTarget = undefined;
       if (this.panelOpen) this.describe(this.current, this.tour);
     });
     $('panel-close').addEventListener('click', () => this.onClose?.());
@@ -89,6 +91,9 @@ export class UI {
   }
 
   setPrompt(ex, touch = false) {
+    if (this.promptTarget === ex && this.promptTouch === touch) return;
+    this.promptTarget = ex;
+    this.promptTouch = touch;
     const p = $('prompt'), c = $('crosshair'), tap = $('tap-examine');
     if (ex && !this.panelOpen) {
       const action = ex.seat || ex.lift || ex.view;
@@ -280,8 +285,14 @@ export class UI {
   }
 
   drawMap(x, z, yaw, canvas = $('minimap'), y = 0, showPlayer = true) {
-    if (canvas === $('minimap') && $('hide-map').checked) return;
     const level = y >= UPPER/2 ? UPPER : 0;
+    if (canvas === $('minimap')) {
+      if ($('hide-map').checked || $('hud').classList.contains('at-window')) return;
+      const prev = this.mapPose;
+      if (prev && prev.level === level && Math.abs(prev.x-x) < .08 &&
+          Math.abs(prev.z-z) < .08 && Math.abs(prev.yaw-yaw) < .012) return;
+      this.mapPose = { x, z, yaw, level };
+    }
     if (!this.mapBase.has(level)) this.drawMapBase(level);
     const g = canvas.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0);

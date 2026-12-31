@@ -6,7 +6,7 @@ export class Input {
     this.keys = new Set();
     this.locked = false;
     this.enabled = false;
-    this.touch = { active: false, stick: null, look: null, vec: { x: 0, z: 0 } };
+    this.touch = { stick: null, look: null, vec: { x: 0, z: 0 } };
     this.sensitivity = 0.0022;
     this.handlers = { inspect: null, map: null, sound: null, music: null, lockChange: null, tap: null };
 
@@ -33,7 +33,11 @@ export class Input {
       if (this.enabled && (e.code.startsWith('Arrow') || e.code.startsWith('Page') || e.code === 'Space')) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => this.keys.clear());
+    window.addEventListener('blur', () => this.reset());
+    window.addEventListener('resize', () => this.resetTouch());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.reset();
+    });
     dom.addEventListener('mousedown', (e) => {
       if (this.enabled && this.locked && e.button === 0) this.handlers.inspect?.(e);
     });
@@ -42,9 +46,10 @@ export class Input {
       if (this.enabled && !this.locked && e.button === 0 && e.pointerType === 'mouse') drag = [e.clientX, e.clientY];
     });
     dom.addEventListener('pointermove', e => {
-      if (drag && e.buttons && this.enabled && !this.locked) this.player.look(e.movementX * this.sensitivity, e.movementY * this.sensitivity);
+      if (drag && e.pointerType === 'mouse' && e.buttons && this.enabled && !this.locked) this.player.look(e.movementX * this.sensitivity, e.movementY * this.sensitivity);
     });
     dom.addEventListener('pointerup', e => {
+      if (e.pointerType !== 'mouse') return;
       if (drag && this.enabled && !this.locked && Math.hypot(drag[0] - e.clientX, drag[1] - e.clientY) < 5) this.handlers.inspect?.(e);
       drag = null;
     });
@@ -53,9 +58,21 @@ export class Input {
 
   suspend() {
     this.enabled = false;
+    this.reset();
+  }
+
+  reset() {
     this.keys.clear();
-    this.touch.active = false;
-    this.touch.stick = this.touch.look = null;
+    this.resetTouch();
+  }
+
+  resetTouch() {
+    this.touch.look = null;
+    this.releaseStick();
+  }
+
+  releaseStick() {
+    this.touch.stick = null;
     this.touch.vec.x = this.touch.vec.z = 0;
     document.getElementById('stick').classList.remove('on');
     document.getElementById('stick-knob').style.transform = '';
@@ -82,63 +99,69 @@ export class Input {
     if (k.has('PageDown')) this.player.look(0, .024);
     if (k.has('ArrowLeft')) this.player.look(-0.035, 0);
     if (k.has('ArrowRight')) this.player.look(0.035, 0);
-    if (this.touch.active) { x += this.touch.vec.x; z += this.touch.vec.z; }
+    x += this.touch.vec.x; z += this.touch.vec.z;
     const len = Math.hypot(x, z);
     if (len > 1) { x /= len; z /= len; }
     return { x, z, run: k.has('ShiftLeft') || k.has('ShiftRight') };
   }
 
   setupTouch() {
-    const stickEl = document.getElementById('stick');
+    const pad = document.getElementById('stick');
     const knob = document.getElementById('stick-knob');
     const t = this.touch;
-    const start = (e) => {
-      if (!this.enabled) return;
-      for (const tp of e.changedTouches) {
-        const left = tp.clientX < window.innerWidth * 0.45;
-        if (left && !t.stick) {
-          t.stick = { id: tp.identifier, x: tp.clientX, y: tp.clientY };
-          stickEl.style.left = `${tp.clientX - 60}px`;
-          stickEl.style.top = `${tp.clientY - 60}px`;
-          stickEl.classList.add('on');
-        } else if (!left && !t.look) {
-          t.look = { id: tp.identifier, x: tp.clientX, y: tp.clientY, sx: tp.clientX, sy: tp.clientY, t: performance.now() };
-        }
-      }
-      t.active = true;
-      e.preventDefault();
+
+    const steer = (x, y) => {
+      let dx = x - t.stick.x, dy = y - t.stick.y;
+      // Leave a little room for thumb jitter. Pressing a letter should
+      // walk straight even when the finger misses its centre slightly.
+      if (Math.abs(dx) < Math.max(5, Math.abs(dy) * .32)) dx = 0;
+      if (Math.abs(dy) < Math.max(5, Math.abs(dx) * .32)) dy = 0;
+      const length = Math.max(t.stick.range, Math.hypot(dx, dy));
+      t.vec.x = dx / length;
+      t.vec.z = -dy / length;
+      knob.style.transform = `translate(${t.vec.x * t.stick.range}px, ${-t.vec.z * t.stick.range}px)`;
     };
-    const move = (e) => {
-      for (const tp of e.changedTouches) {
-        if (t.stick && tp.identifier === t.stick.id) {
-          let dx = tp.clientX - t.stick.x, dy = tp.clientY - t.stick.y;
-          const l = Math.hypot(dx, dy), m = 50;
-          if (l > m) { dx *= m / l; dy *= m / l; }
-          t.vec.x = dx / m; t.vec.z = -dy / m;
-          knob.style.transform = `translate(${dx}px, ${dy}px)`;
-        } else if (t.look && tp.identifier === t.look.id) {
-          this.player.look((tp.clientX - t.look.x) * 0.005, (tp.clientY - t.look.y) * 0.005);
-          t.look.x = tp.clientX; t.look.y = tp.clientY;
-        }
+
+    this.dom.addEventListener('pointerdown', e => {
+      if (!this.enabled || e.pointerType === 'mouse') return;
+      const { pointerId: id, clientX: x, clientY: y } = e;
+      if (x < innerWidth / 2) {
+        if (t.stick) return;
+        const rect = pad.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        const inside = rect.width > 0 && Math.hypot(x - cx, y - cy) <= rect.width / 2;
+        // A press on WASD moves immediately. Elsewhere, start the drag
+        // under the thumb so a touch alone never moves the visitor.
+        t.stick = { id, x: inside ? cx : x, y: inside ? cy : y, range: rect.width * .31 || 40 };
+        pad.classList.add('on');
+        steer(x, y);
+        document.getElementById('walk-hint').hidden = true;
+      } else {
+        if (t.look) return;
+        t.look = { id, x, y, sx: x, sy: y, time: performance.now(), dragged: false };
       }
-      e.preventDefault();
-    };
-    const end = (e) => {
-      for (const tp of e.changedTouches) {
-        if (t.stick && tp.identifier === t.stick.id) {
-          t.stick = null; t.vec.x = 0; t.vec.z = 0;
-          knob.style.transform = '';
-          stickEl.classList.remove('on');
-        } else if (t.look && tp.identifier === t.look.id) {
-          const moved = Math.hypot(tp.clientX - t.look.sx, tp.clientY - t.look.sy);
-          if (moved < 10 && performance.now() - t.look.t < 300) this.handlers.tap?.();
-          t.look = null;
-        }
+      this.dom.setPointerCapture(id);
+    });
+
+    this.dom.addEventListener('pointermove', e => {
+      const { pointerId: id, clientX: x, clientY: y } = e;
+      if (t.stick?.id === id) steer(x, y);
+      if (t.look?.id === id) {
+        const look = t.look;
+        this.player.look((x - look.x) * .005, (y - look.y) * .005);
+        look.x = x; look.y = y;
+        if (Math.hypot(x - look.sx, y - look.sy) >= 10) look.dragged = true;
       }
+    });
+
+    const end = e => {
+      if (t.stick?.id === e.pointerId) this.releaseStick();
+      if (t.look?.id !== e.pointerId) return;
+      const look = t.look;
+      t.look = null;
+      if (e.type === 'pointerup' && !look.dragged && performance.now() - look.time < 300 &&
+          Math.hypot(e.clientX - look.sx, e.clientY - look.sy) < 10) this.handlers.tap?.();
     };
-    this.dom.addEventListener('touchstart', start, { passive: false });
-    this.dom.addEventListener('touchmove', move, { passive: false });
-    this.dom.addEventListener('touchend', end);
-    this.dom.addEventListener('touchcancel', end);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) this.dom.addEventListener(type, end);
   }
 }

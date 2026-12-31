@@ -59,19 +59,36 @@ export class FloorReflections {
     this.cam = new THREE.PerspectiveCamera();
     this.depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
     this.enabled = true;
+    this.lastWorld = new THREE.Matrix4();
+    this.lastProjection = new THREE.Matrix4();
+    this.lastUpdate = -Infinity;
     this._v = { pos: new THREE.Vector3(), look: new THREE.Vector3(), rot: new THREE.Matrix4(), plane: new THREE.Plane(), q: new THREE.Vector4(), clip: new THREE.Vector4() };
   }
 
   setSize(w, h) {
+    this.suspend();
     this.rt.setSize(Math.max(2, Math.round(w / 2)), Math.max(2, Math.round(h / 2)));
+  }
+
+  suspend() {
+    REFLECT.strength.value = 0;
+    this.lastUpdate = -Infinity;
   }
 
   render(camera, strength) {
     const { renderer, scene, cam } = this, v = this._v;
-    if (!this.enabled || renderer.xr.isPresenting) { REFLECT.strength.value = 0; return; }
+    if (!this.enabled || renderer.xr.isPresenting) return this.suspend();
     camera.updateMatrixWorld();
+    // Reproject immediately while walking, turning or zooming. At rest only
+    // animated lights change the soft reflection, so reuse it between pulses.
+    const now = performance.now();
+    if (now - this.lastUpdate < 100 && this.lastWorld.equals(camera.matrixWorld) &&
+        this.lastProjection.equals(camera.projectionMatrix)) return;
     v.pos.setFromMatrixPosition(camera.matrixWorld);
-    if (v.pos.y <= 0.01) { REFLECT.strength.value = 0; return; }
+    if (v.pos.y <= 0.01) return this.suspend();
+    this.lastWorld.copy(camera.matrixWorld);
+    this.lastProjection.copy(camera.projectionMatrix);
+    this.lastUpdate = now;
     // the camera mirrored in y = 0
     v.rot.extractRotation(camera.matrixWorld);
     v.look.set(0, 0, -1).applyMatrix4(v.rot).add(v.pos);
@@ -86,7 +103,7 @@ export class FloorReflections {
     REFLECT.matrix.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1)
       .multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
     // oblique near plane on the deck, so nothing below it is drawn
-    v.plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0)).applyMatrix4(cam.matrixWorldInverse);
+    v.plane.setComponents(0, 1, 0, 0).applyMatrix4(cam.matrixWorldInverse);
     v.clip.set(v.plane.normal.x, v.plane.normal.y, v.plane.normal.z, v.plane.constant);
     const e = cam.projectionMatrix.elements;
     v.q.set((Math.sign(v.clip.x) + e[8]) / e[0], (Math.sign(v.clip.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]);
@@ -94,6 +111,8 @@ export class FloorReflections {
     e[2] = v.clip.x; e[6] = v.clip.y; e[10] = v.clip.z + 1 - 0.003; e[14] = v.clip.w;
 
     const prevTarget = renderer.getRenderTarget(), prevAuto = renderer.autoClear;
+    const shadows = renderer.shadowMap.autoUpdate;
+    renderer.shadowMap.autoUpdate = false; // the depth and strip passes need no shadows
     const prevBg = scene.background, prevOverride = scene.overrideMaterial, prevAutoMat = scene.matrixWorldAutoUpdate;
     scene.background = null;
     scene.matrixWorldAutoUpdate = false; // the main render updates them; last frame's are close enough
@@ -110,6 +129,7 @@ export class FloorReflections {
     cam.layers.set(LAYER_GLOW);
     renderer.render(scene, cam);
     renderer.autoClear = prevAuto;
+    renderer.shadowMap.autoUpdate = shadows;
     renderer.setRenderTarget(prevTarget);
     scene.background = prevBg;
     scene.matrixWorldAutoUpdate = prevAutoMat;
