@@ -122,7 +122,7 @@ function introduction(hall) {
     c.fillText(copy.era, w - 64, 94);
     c.textAlign = 'left';
     c.fillStyle = '#f4f8ff';
-    c.font = '500 94px ' + FONT.display;
+    c.font = '500 94px ' + FONT.title;
     c.fillText(copy.title, 60, 210, w - 120);
     c.fillStyle = ink + '65';
     c.fillRect(64, 252, w - 128, 2);

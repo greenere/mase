@@ -23,7 +23,7 @@ function sign(upper) {
     c.fillText(upper ? '01' : '02',54,147);
     c.fillRect(217,44,4,152);
     c.fillStyle='#edfaff';
-    c.font='500 98px '+FONT.display;
+    c.font='500 98px '+FONT.title;
     c.fillText(tr(upper ? 'Lift to the Glass Bridge' : 'Lift to Hall XI'),285,151,1190);
   });
   return new THREE.MeshBasicMaterial({map});

@@ -5,6 +5,7 @@ import { UPPER, chapters, bridgeLift, glassWalk, marsLounge } from './world/deck
 import { buildTours } from './tours.js';
 import { views } from './photo.js';
 import { viewingSpot } from './inspection.js';
+import { onLettering } from './world/textures.js';
 
 const $ = id => document.getElementById(id);
 
@@ -41,10 +42,10 @@ export class Guide {
       $('routes').append(button);
       return button;
     });
+    onLettering(() => { if (this.dialog.open) this.map(); });
     onLanguage(() => {
       for (const button of this.tabs) button.lastChild.data = tr(button.dataset.tab);
       if (!this.dialog.open) return;
-      this.map();
       this.list(this.tab);
     });
     $('main-deck').onclick = () => this.deck(0);

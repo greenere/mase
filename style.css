@@ -4,7 +4,9 @@
   --muted: #b1bac3;
   --accent: #ffab70;
   --line: #ffffff30;
-  --museum: "Chakra Petch", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+  --system: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Helvetica Neue", Arial, sans-serif;
+  --museum: "Chakra Petch", "Glow Sans SC", var(--system);
+  --museum-title: "Glow Sans SC Medium", var(--museum);
   --mono: Menlo, Consolas, monospace;
   --reader-width: clamp(405px, 40vw, 570px);
 }
@@ -61,6 +63,22 @@ h2 { font: 500 clamp(34px, 3vw, 46px)/1.08 var(--museum); letter-spacing: -.025e
   font-weight: 400;
   font-style: italic;
   font-display: swap;
+}
+
+/* Keep Latin names and catalogue numbers in Chakra Petch. */
+@font-face {
+  font-family: "Glow Sans SC";
+  src: url(assets/glow-sans/regular.woff2) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+3000-303F, U+3400-9FFF, U+FF01-FF60;
+}
+@font-face {
+  font-family: "Glow Sans SC Medium";
+  src: url(assets/glow-sans/medium.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+3400-9FFF;
 }
 
 /* Arrival and pause */
@@ -713,12 +731,18 @@ html[lang="en"] h1[lang="zh-CN"], html[lang="zh-CN"] h1[lang="en"] { display: no
 #p-guide { min-width: 0; }
 #p-hall { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #ring-return { flex: none; }
-h1[lang="zh-CN"] { font-size: min(6.4vw, 11vh); font-weight: 600; line-height: 1.17; letter-spacing: .02em; }
-:lang(zh-CN) .lede { line-height: 1.8; max-width: min(25em, 37vw); }
+/* The two-character language switch alone should never fetch a Chinese font. */
+html[lang="en"] .language-toggle { font-family: var(--system); }
+html[lang="zh-CN"] :is(h1, h2, #p-title, #hall-banner strong) {
+  font-family: var(--museum-title);
+  letter-spacing: .025em;
+}
+h1[lang="zh-CN"] { font-size: min(6.35vw, 10.65vh); line-height: 1.15; }
+:lang(zh-CN) .lede { line-height: 1.8; max-width: min(25em, 37vw); text-wrap: balance; }
 :lang(zh-CN) #p-body p { line-height: 1.9; text-align: start; }
-:lang(zh-CN) #p-body p:first-child { line-height: 1.68; }
+:lang(zh-CN) #p-body p:first-child { line-height: 1.68; text-wrap: pretty; }
 :lang(zh-CN) #p-body p.note { font-style: normal; }
-:lang(zh-CN) #p-title { letter-spacing: .01em; line-height: 1.22; }
+:lang(zh-CN) #p-title { line-height: 1.25; }
 :lang(zh-CN) #p-widget, :lang(zh-CN) #locations small { line-height: 1.75; }
 :lang(zh-CN) :is(#p-guide, #neighbors small, .meta dt) { font-size: 12px; letter-spacing: .06em; }
 @media (max-width: 960px) {
@@ -732,7 +756,7 @@ h1[lang="zh-CN"] { font-size: min(6.4vw, 11vh); font-weight: 600; line-height: 1
   #deck-picker { padding-right: 8px; }
 }
 @media (max-width: 760px) and (orientation: portrait) {
-  h1[lang="zh-CN"] { font-size: min(12.8vw, 9vh); }
+  h1[lang="zh-CN"] { font-size: min(13vw, 9vh); }
   :lang(zh-CN) .lede { max-width: 25em; }
 }
 @media (max-width: 470px) {

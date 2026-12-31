@@ -10,7 +10,7 @@ import { UPPER, CORE_RADIUS, RING_INNER, bridgeLift } from './decks.js';
 import { M, TEX, glow, neon } from './materials.js';
 import { put, box, plane, label, lightPool, lightBeam, contactShadow, cyl } from './props.js';
 import { hallNumber, hallText, t, tr } from '../i18n/locale.js';
-import { canvasTexture, localizedTexture, holoPlacardTexture, FONT, drawWrapped, wrapLines, curtainTexture } from './textures.js';
+import { canvasTexture, localizedTexture, signTexture, holoPlacardTexture, FONT, drawWrapped, wrapLines, curtainTexture } from './textures.js';
 import { furnish, galleryFloor, readingBench, walkingLoop } from './galleries.js';
 import { periodRooms } from './period-rooms.js';
 import { mountIntroduction } from './introductions.js';
@@ -284,7 +284,9 @@ export class Hall {
     const accent = this.accent || '#7fe3ff';
     const glowA = neon(accent, .57);
     // Hall title as light on the back wall.
-    const title = localizedTexture(2048, 400, (c, w) => {
+    const highTitle = this.id === 'tongues';
+    const titleW = 7.55, titleH = highTitle ? 1.55 : 1.78;
+    const title = signTexture(2048, 400, titleW / titleH, (c, w) => {
       c.textAlign = 'center';
       c.fillStyle = accent;
       c.font = `500 60px ${FONT.display}`;
@@ -292,7 +294,7 @@ export class Hall {
       c.fillText(hallNumber(this.roman).toUpperCase(), w / 2, 88);
       c.letterSpacing = '4px';
       c.fillStyle = '#f2f7fa';
-      c.font = `500 146px ${FONT.display}`;
+      c.font = `500 146px ${FONT.title}`;
       c.fillText(hallText(this).title, w / 2, 248, 1720);
       c.letterSpacing = '3px';
       c.font = `400 50px ${FONT.display}`;
@@ -302,8 +304,7 @@ export class Hall {
     const tm = new THREE.MeshBasicMaterial({ map: title, transparent: true, depthWrite: false, color: new THREE.Color(1, .98, .95) });
     // Retract distant lettering with the placards when the reader frames
     // a transparent sculpture against this wall.
-    const highTitle = this.id === 'tongues';
-    put(this.labels, plane(7.55, highTitle ? 1.55 : 1.78, tm), 0, highTitle ? 5.02 : 4.67, R.back + 0.65);
+    put(this.labels, plane(titleW, titleH, tm), 0, highTitle ? 5.02 : 4.67, R.back + 0.65);
     put(this.labels, strip(6.25, .02, glowA), 0, highTitle ? 4.1 : 3.58, R.back + 0.65);
 
     // A ring of light set into the ceiling.
@@ -882,7 +883,7 @@ function buildCore(museum, hall) {
   const gf = frameOf(museum, hall.group);
   const gold = neon('#f2c46d', 0.8);
   // The open landing between the two tubes is also the through route to the Core.
-  put(gf,label('THE CORE', 3.72,.74,{localized:true,w:1280,h:240,font:FONT.display,size:164,letterSpacing:12,color:'#ffdb9e'}),0,4.64,z1+.19);
+  put(gf,label('THE CORE', 3.72,.74,{localized:true,w:1280,h:240,font:FONT.title,size:164,letterSpacing:12,color:'#ffdb9e'}),0,4.64,z1+.19);
   const gap = 2.2;
   for (const [a,b] of [[z0,bridgeLift.z-gap],[bridgeLift.z+gap,z1]]) {
     dockTube(museum, gf, W, B, a, b, { trim: gold, ring: neon('#f2c46d', .9), glassSides: true, ribs: 1 });
@@ -992,8 +993,8 @@ function buildSigns(museum, rooms) {
       g.textAlign = 'center';
       g.fillStyle = h.accent; g.font = `500 52px ${FONT.display}`; g.letterSpacing = '18px';
       g.fillText(hallNumber(h.roman).toUpperCase(), cw / 2, 78);
-      g.letterSpacing = '2px'; g.fillStyle = '#f2f7fa'; g.font = `500 100px ${FONT.display}`;
-      g.fillText(hallText(h).title, cw / 2, 196);
+      g.letterSpacing = '2px'; g.fillStyle = '#f2f7fa'; g.font = `500 100px ${FONT.title}`;
+      g.fillText(hallText(h).title, cw / 2, 196, cw - 64);
       g.font = `400 40px ${FONT.display}`; g.fillStyle = 'rgba(190,214,226,0.85)';
       g.fillText(hallText(h).era, cw / 2, 270);
       g.restore();

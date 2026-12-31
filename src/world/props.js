@@ -180,7 +180,7 @@ export function lightBeam(rTop, rBot, h, color = 0xfff3dc, opacity = 0.07) {
 }
 
 export function label(text, w, h, opts = {}) {
-  const tex = textTexture(text, { w: Math.round(512 * (w / h)), h: 512, ...opts });
+  const tex = textTexture(text, { w: Math.round(512 * (w / h)), h: 512, aspect: w / h, ...opts });
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: !opts.bg, toneMapped: false, ...(opts.matOpts || {}) });
   if (opts.lit) {
     const lm = new THREE.MeshStandardMaterial({ map: tex, transparent: !opts.bg, roughness: 0.8 });

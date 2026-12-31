@@ -85,14 +85,14 @@ export function buildTours(exhibits) {
 export const related = {
   standup: ['duck', 'The one colleague who always let you finish.', '这位同事总能等你把话说完。'],
   duck: ['first-curator', 'Centuries later, a machine tried to work out the duck’s rank.', '几百年后，一台机器试图推算这只鸭子的职级。'],
-  'first-curator': ['ticket-for-two', 'Two of the visitors the curator met this morning.', '今天上午，馆长接待了两位特别的访客。'],
+  'first-curator': ['ticket-for-two', 'Two of the visitors the curator met this morning.', '今天上午，策展人接待了这两位访客。'],
   terminal: ['maintainer', 'Who took care of the things marked “later”?', '那些写着「以后再修」的事，最后谁来做？'],
   'bus-factor': ['maintainer', 'There was no accident. Someone took Sunday off.', '没有发生车祸。只是有人周日休息了一天。'],
   maintainer: ['legacy-human', 'Another job missing from the official record, down at the ferry landing.', '渡轮码头也有一份查不到记录的工作。'],
   'off-by-one': ['last-line', 'Our last handwritten fix was off by exactly this much.', '人类留下的最后一次手写修正，恰好也差了这么多。'],
-  'last-line': ['last-review', 'On the same Friday, a human signed for a line written by a machine.', '同一个星期五，有人为机器写的一行代码签了字。'],
+  'last-line': ['last-review', 'On the same Friday, a human signed for a line written by a machine.', '同一个星期五，有人签字批准了机器写的一行代码。'],
   'last-review': ['legacy-human', 'The ticket office closed. Someone still came in every Tuesday.', '售票处关门了。每周二仍有一个人来上班。'],
-  'legacy-human': ['ticket-for-two', 'Eight centuries on, the admissions desk has another counting problem.', '八个世纪后，博物馆售票处又遇到了一道计数题。'],
+  'legacy-human': ['ticket-for-two', 'Eight centuries on, the admissions desk has another counting problem.', '八个世纪后，博物馆接待台又遇到了一道计数题。'],
   'attention-loom': ['right-to-fork', 'What happens when two people remember the same childhood?', '如果两个人记得同一个童年呢？'],
   'right-to-fork': ['ticket-for-two', 'One body came through the door this morning. How many visitors?', '今天早晨，走进门的是一具身体。该算几位访客？'],
 };

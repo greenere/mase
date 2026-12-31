@@ -2,12 +2,13 @@
 // (placards, screens, tablets, book spines) is painted here at runtime.
 import * as THREE from 'three';
 import { graphics } from './quality.js';
-import { t, tr, record, onLanguage } from '../i18n/locale.js';
+import { t, tr, record, onLanguage, isChinese } from '../i18n/locale.js';
 
 export const FONT = {
   // Read this once, after the page stylesheet has loaded. Maps, tickets and
   // one-time textures must use the same stack as the HTML interface.
   display: getComputedStyle(document.documentElement).getPropertyValue('--museum').trim(),
+  title: getComputedStyle(document.documentElement).getPropertyValue('--museum-title').trim(),
   // Period typefaces for the objects on display.
   serif: '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif',
   sans: '"Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif',
@@ -15,6 +16,21 @@ export const FONT = {
   type: '"American Typewriter", "Courier New", Courier, monospace',
   hand: '"Marker Felt", "Comic Sans MS", "Chalkboard SE", cursive',
 };
+
+// The Chinese web fonts load on demand. Canvas doesn't reflow like HTML
+// when a face arrives, so refresh just the lettering, not the activities.
+const lettering = new Set();
+document.fonts?.addEventListener('loadingdone', event => {
+  if (isChinese() && event.fontfaces.some(face => face.family.includes('Glow Sans SC'))) {
+    for (const draw of lettering) draw();
+  }
+});
+
+export function onLettering(draw) {
+  const off = onLanguage(draw);
+  lettering.add(draw);
+  return () => { off(); lettering.delete(draw); };
+}
 
 let maxAniso = 8;
 export function setMaxAnisotropy(n) { maxAniso = Math.min(8, n); }
@@ -53,7 +69,7 @@ export function canvasTexture(w, h, draw, opts = {}) {
   }
   if (opts.nearest) { t.magFilter = THREE.NearestFilter; }
   if (opts.localized) {
-    const unsubscribe = onLanguage(() => {
+    const unsubscribe = onLettering(() => {
       c.width = c.width; // Clear pixels and the old drawing transform.
       paint(c, draw, w, h);
       t.needsUpdate = true;
@@ -94,6 +110,16 @@ export function normalMapFrom(tex, strength = 2.5) {
 // Only museum signage changes language. Period documents stay in their source language.
 export function localizedTexture(w, h, draw) {
   return canvasTexture(w, h, draw, { localized: true });
+}
+
+// Some English signs were typeset on a wider canvas than the physical sign.
+// Lay out Chinese on the face's actual aspect ratio so a square stays square.
+export function signTexture(w, h, aspect, draw) {
+  return localizedTexture(w, h, g => {
+    const width = t(w, h * aspect);
+    g.scale(w / width, 1);
+    draw(g, width, h);
+  });
 }
 
 // On mobile, spend a bounded amount of extra memory on the object being read.
@@ -330,11 +356,10 @@ export function screenTexture(lines, opts = {}) {
 // Engraved / painted lettering on any background.
 export function textTexture(text, opts = {}) {
   const {
-    w = 1024, h = 256, bg = null, color = '#222', font = FONT.sans, size = 80, weight = '600',
+    w: width = 1024, h = 256, bg = null, color = '#222', font = FONT.sans, size = 80, weight = '600',
     align = 'center', lineH = size * 1.2, pad = 40, valign = 'middle', shadow = null, letterSpacing = 0,
   } = opts;
-  const make = opts.localized ? localizedTexture : canvasTexture;
-  return make(w, h, (g) => {
+  const draw = (g, w) => {
     if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
     g.font = `${weight} ${size}px ${font}`;
     if (letterSpacing) g.letterSpacing = `${letterSpacing}px`;
@@ -349,7 +374,10 @@ export function textTexture(text, opts = {}) {
       g.fillStyle = color; g.fillText(l, x, y);
       y += lineH;
     }
-  });
+  };
+  return opts.localized
+    ? signTexture(width, h, opts.aspect ?? width / h, draw)
+    : canvasTexture(width, h, draw);
 }
 
 // Carved inscription on stone: dark recessed letters with a light lower lip.
@@ -460,7 +488,7 @@ export function holoPlacardTexture(ex) {
       g.beginPath(); g.moveTo(x + dx * b, y); g.lineTo(x, y); g.lineTo(x, y + dy * b); g.stroke();
     }
     g.fillStyle = '#f2f8fb';
-    g.font = `600 44px ${FONT.display}`;
+    g.font = `600 44px ${FONT.title}`;
     let y = drawWrapped(g, title, 44, 80, w - 88, 50);
     g.font = `500 25px ${FONT.display}`;
     g.fillStyle = accent;

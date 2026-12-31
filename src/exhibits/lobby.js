@@ -10,16 +10,17 @@ import { plant, put, box, cyl, plane, block, figure, crt, keyboard, mug, rbox, f
 import { bridgeLift } from '../world/decks.js';
 import { views } from '../photo.js';
 import { ngon, obb } from '../world/geom.js';
-import { canvasTexture, localizedTexture, FONT, drawWrapped, carvedTexture, textTexture, screenTexture } from '../world/textures.js';
+import { canvasTexture, localizedTexture, signTexture, FONT, drawWrapped, carvedTexture, textTexture, screenTexture } from '../world/textures.js';
 
 export function build(hall, ctx) {
   const g = hall.group;
 
   // ---- Title in light above the gate to the Ring ----------------------------------
-  const title = localizedTexture(2400, 420, (c, w) => {
+  const titleW = 8.05, titleH = 1.89;
+  const title = signTexture(2400, 420, titleW / titleH, (c, w) => {
     c.textAlign = 'center';
     c.fillStyle = '#eef8ff';
-    c.font = `500 138px ${FONT.display}`;
+    c.font = `500 138px ${FONT.title}`;
     c.letterSpacing = '12px';
     c.fillText(tr('MUSEUM OF ANCIENT'), w / 2, 150);
     c.fillText(tr('SOFTWARE ENGINEERING'), w / 2, 310, w - 80);
@@ -29,7 +30,7 @@ export function build(hall, ctx) {
     c.fillText(tr('ORBITAL ARCHIVE · THE HUMAN ERA OF CODE · 1843 – c. 2031 CE'), w / 2, 400, w - 100);
   });
   const tm = new THREE.MeshBasicMaterial({ map: title, transparent: true, depthWrite: false, color: new THREE.Color(1, .98, .94) });
-  put(g, plane(8.05, 1.89, tm), 0, 6.64, -10.18);
+  put(g, plane(titleW, titleH, tm), 0, 6.64, -10.18);
 
   // Brass meridian and an engraved scale under the ceiling halo.
   for (const r of [2.1, 3.28, 3.4]) {

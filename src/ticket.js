@@ -1,7 +1,7 @@
-import { t, tr, onLanguage } from './i18n/locale.js';
+import { t, tr } from './i18n/locale.js';
 import { stations, stamped, tally } from './shift.js';
 import { guestbook } from './guestbook.js';
-import { FONT } from './world/textures.js';
+import { FONT, onLettering } from './world/textures.js';
 
 const people = ['Human','Machine','Human + machine'];
 
@@ -30,7 +30,7 @@ export function printTicket(canvas, party, line) {
   text(t('HIGH MARS ORBIT  /  2847', '火星高轨道  /  2847'),1024,73,`500 32px ${FONT.display}`,'#fff9e5');
   c.textAlign='left';
   text(complete ? t('NIGHT SHIFT   /   COMPLETE', '夜班   /   已完成') : t('ORBITAL ARCHIVE   /   VISITOR', '轨道档案馆   /   访客'),56,183,`600 30px ${FONT.display}`,red);
-  text(tr('The Machine Ages'),52,266,`700 75px ${FONT.display}`);
+  text(tr('The Machine Ages'),52,266,`700 75px ${FONT.title}`);
   text(t('Admit ', '入场人数  ')+(party===2?'02':'01')+'   /   '+tr(people[party]),56,330,`500 35px ${FONT.display}`);
   if (line) {
     text('“'+line+'”',56,427,`400 46px ${FONT.display}`,ink,962);
@@ -109,7 +109,7 @@ export function issueTicket(el,ctx,message) {
     actions.append(b);
   }
   draw();
-  const unsubscribe = onLanguage(draw);
+  const unsubscribe = onLettering(draw);
   const dispose = guestbook(el);
   return () => { unsubscribe(); dispose?.(); };
 }
