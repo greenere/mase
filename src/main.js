@@ -1,6 +1,7 @@
 // Entry point: renderer, lighting, building, player, loop.
 import { galleryWarmup } from './world/warmup.js';
 import { Passport } from './passport.js';
+import { setupAttendance } from './attendance.js';
 import * as THREE from 'three';
 import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -133,6 +134,7 @@ const player = new Player(camera, museum);
 scene.add(player.rig);
 const ui = new UI(museum);
 const passport = new Passport();
+const attendance = setupAttendance();
 const ctx = { passport, scene, museum, player, audio, ui, renderer, camera, findTarget };
 const warmNearby = galleryWarmup(ctx,graphics,composer?.readBuffer ?? null,
   ()=>state==='playing' && !document.hidden && !renderer.xr.isPresenting);
@@ -245,7 +247,10 @@ const seenHalls = new Set();
 
 function setOverlay(show, resume = false) {
   if (show) preview.invalidate();
-  else preview.leave();
+  else {
+    preview.leave();
+    attendance?.enter();
+  }
   $('intro').classList.toggle('hidden', !show);
   $('hud').classList.toggle('hidden', show);
   introText(resume);
@@ -365,6 +370,7 @@ function openPanel(ex, arrival, tour) {
   syncResolution();
   $('hud').classList.add('hidden');
   passport.read(ex,tour);
+  attendance?.inspect(ex);
   ui.openPanel(ex, ctx, tour);
   target = ex;
   inspection.open(ex, viewing);
@@ -756,6 +762,7 @@ function tick() {
   const p = player.rig.position;
   const h = !ride && !photo.orbit && museum.hallAt(p.x, p.z, p.y);
   if (state==='playing' && (now>=checkpointAt || h!==lastHall)) {
+    attendance?.hall(h);
     remember();
     checkpointAt=now+2000;
   }
@@ -837,6 +844,7 @@ export const ready = (async () => {
   xrRig = new XRRig(renderer, player, scene, museum, findTarget);
   xrRig.onLift = takeLift;
   xrRig.onSelectExhibit = ex => {
+    attendance?.inspect(ex);
     if (ex.hall && ex.id) passport.read(ex);
     if (ex.sound) audio.play(ex.sound);
   };

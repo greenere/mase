@@ -78,6 +78,8 @@ export const messages = {
   in_vr_walk_with_the_left_stick: ["In VR, walk with the left stick, turn with the right and pull the trigger to examine.", "VR 模式下，左摇杆行走，右摇杆转向，扣动扳机查看展品。"],
   reduce_motion: ["Reduce motion", "减少动态效果"],
   hide_minimap: ["Hide minimap", "隐藏小地图"],
+  count_visits: ["Include my visit in daily counts", "参与每日参观统计"],
+  visit_counts: ["We count browsers, visits, hall entries and artifact views. Your browser checks for repeats locally. No visitor ID is sent.", "统计浏览器数、参观次数、展厅到访和展品查看次数。浏览器在本地去重，不发送访客编号。"],
   close_guide: ["Close guide", "关闭导览"],
   station_directory: ["Station directory", "空间站索引"],
   choose_a_deck: ["Choose a deck", "选择甲板"],
