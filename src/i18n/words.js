@@ -72,7 +72,7 @@ export const messages = {
   then: ["then", "再按"],
   mute_music: ["Mute / music", "静音 / 音乐"],
   pause_or_go_back: ["Pause or go back", "暂停或返回"],
-  hold_w_a_s_or_d_on: ["Hold W, A, S or D on the pad to walk, or drag anywhere on the left. Swipe on the right to look around. Aim the dot at an artifact and tap Examine. Drag to orbit, pinch to zoom and slide two fingers to pan. Tap the percentage to reset. Tap the map to travel between halls or the camera to take a photo.", "按住左下角的 W、A、S、D 行走，也可以在屏幕左侧拖动。右侧滑动转向。用圆点对准展品，轻触「查看」。单指拖动环绕，双指捏合缩放、滑动平移，轻触百分比复位。点击地图切换展厅，点击相机拍照。"],
+  touch_controls: ["Hold a letter on the pad or drag on the left to walk. To run, drag farther until a second ring appears. Pull back to walk. Swipe on the right to look around. Aim the dot at an artifact and tap Examine. Drag to orbit, pinch to zoom and slide two fingers to pan. Tap the percentage to reset. Tap the map to travel between halls or the camera to take a photo.", "按住左下角的方向键，或在屏幕左侧拖动行走。向外拖到出现双圈就能跑，往回收就能走。右侧滑动转向。用圆点对准展品，轻触「查看」。单指拖动环绕，双指捏合缩放、滑动平移，轻触百分比复位。点击地图切换展厅，点击相机拍照。"],
   select_a_chair_or_bench_to_sit: ["Select a chair or bench to sit down. Start walking to stand up.", "选择椅子或长凳坐下，开始行走即可起身。"],
   the_glass_bridge_faces_the_atrium_walk: ["The Glass Bridge faces the Atrium. Walk straight across to the Core or select the circular lift halfway over to visit Hall XI.", "玻璃桥正对中庭。直行过桥可达核心舱，在桥中央乘圆形电梯可前往第 XI 厅。"],
   in_vr_walk_with_the_left_stick: ["In VR, walk with the left stick, turn with the right and pull the trigger to examine.", "VR 模式下，左摇杆行走，右摇杆转向，扣动扳机查看展品。"],

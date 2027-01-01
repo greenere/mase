@@ -74,7 +74,7 @@ export class Input {
   releaseStick() {
     this.touch.stick = null;
     this.touch.vec.x = this.touch.vec.z = 0;
-    document.getElementById('stick').classList.remove('on');
+    document.getElementById('stick').classList.remove('on', 'running');
     document.getElementById('stick-knob').style.transform = '';
   }
 
@@ -102,7 +102,7 @@ export class Input {
     x += this.touch.vec.x; z += this.touch.vec.z;
     const len = Math.hypot(x, z);
     if (len > 1) { x /= len; z /= len; }
-    return { x, z, run: k.has('ShiftLeft') || k.has('ShiftRight') };
+    return { x, z, run: this.touch.stick?.run || k.has('ShiftLeft') || k.has('ShiftRight') };
   }
 
   setupTouch() {
@@ -111,15 +111,21 @@ export class Input {
     const t = this.touch;
 
     const steer = (x, y) => {
-      let dx = x - t.stick.x, dy = y - t.stick.y;
+      const stick = t.stick;
+      let dx = x - stick.x, dy = y - stick.y;
+      // Start running beyond the pad, then slow down inside it. The gap
+      // keeps small thumb movements at the rim from changing speed.
+      stick.run = Math.hypot(dx, dy) > stick.radius + (stick.run ? 0 : 8);
+      pad.classList.toggle('running', stick.run);
       // Leave a little room for thumb jitter. Pressing a letter should
       // walk straight even when the finger misses its centre slightly.
       if (Math.abs(dx) < Math.max(5, Math.abs(dy) * .32)) dx = 0;
       if (Math.abs(dy) < Math.max(5, Math.abs(dx) * .32)) dy = 0;
-      const length = Math.max(t.stick.range, Math.hypot(dx, dy));
+      const range = stick.radius * .62;
+      const length = Math.max(range, Math.hypot(dx, dy));
       t.vec.x = dx / length;
       t.vec.z = -dy / length;
-      knob.style.transform = `translate(${t.vec.x * t.stick.range}px, ${-t.vec.z * t.stick.range}px)`;
+      knob.style.transform = `translate(${t.vec.x * range}px, ${-t.vec.z * range}px)`;
     };
 
     this.dom.addEventListener('pointerdown', e => {
@@ -132,7 +138,7 @@ export class Input {
         const inside = rect.width > 0 && Math.hypot(x - cx, y - cy) <= rect.width / 2;
         // A press on WASD moves immediately. Elsewhere, start the drag
         // under the thumb so a touch alone never moves the visitor.
-        t.stick = { id, x: inside ? cx : x, y: inside ? cy : y, range: rect.width * .31 || 40 };
+        t.stick = { id, x: inside ? cx : x, y: inside ? cy : y, radius: rect.width / 2 || 64, run: false };
         pad.classList.add('on');
         steer(x, y);
         document.getElementById('walk-hint').hidden = true;

@@ -556,8 +556,9 @@ function wireInput() {
   const updateLabels = () => {
     syncSound();
     introText(state === 'paused' || (state === 'guide' && beforeGuide === 'paused'));
-    $('walk-hint').textContent = isTouch ? t('Drag left side to walk · Swipe right to look', '左侧拖动行走 · 右侧滑动转向') :
-      t('WASD to walk · Mouse to look · E to examine', 'WASD 移动 · 鼠标转向 · E 查看');
+    $('walk-hint').textContent = isTouch
+      ? t('Drag on the left to walk · Drag farther to run · Swipe on the right to look', '左侧拖动行走 · 推远一点就跑 · 右侧滑动转向')
+      : t('WASD to walk · Hold Shift to run · Mouse to look · E to examine', 'WASD 移动 · 按住 Shift 跑步 · 鼠标转向 · E 查看');
   };
   updateLabels();
   onLanguage(updateLabels);
@@ -748,7 +749,6 @@ function tick() {
   if (!vr && state === 'playing') {
     player.eye(eye); player.dir(look);
     target = player.seated ? standAction : findTarget(eye, look);
-    if (!isTouch && target && !$('walk-hint').hidden) $('walk-hint').hidden = true;
     ui.setPrompt(target, isTouch);
   } else if (!vr) ui.setPrompt(null);
 

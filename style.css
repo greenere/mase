@@ -300,9 +300,17 @@ dialog::backdrop { background: #02050ad4; backdrop-filter: blur(8px); }
 #minimap { width: clamp(145px,12vw,210px); height: auto; }
 #map-open svg, .no-map #minimap, #sound-ctl, .touch #hud-hint, .touch .bindings { display: none; }
 .no-map #map-open svg { display: block; width: 44px; }
-#hud-hint, #sound-ctl { position: absolute; left: 16px; bottom: 16px; font-size: 14px; }
+#hud-hint, #sound-ctl, body:not(.touch) #walk-hint { position: absolute; left: 16px; bottom: 16px; font-size: 14px; }
 #hud-hint { background: #080e16cf; padding: 8px 14px 8px 4px; border-radius: 6px; }
 #hud-hint kbd { margin: 0 4px 0 10px; }
+/* Use the shortcut bar for the arrival hint, even when an exhibit is in focus. */
+#walk-hint { width: max-content; padding: 8px 14px; border-radius: 6px; background: #080e16e8; line-height: 1.5; text-wrap: balance; }
+body:not(.touch) #walk-hint { max-width: calc(100% - 96px); }
+#walk-hint:not([hidden]) ~ #hud-hint { display: none; }
+#walk-hint:not([hidden]) ~ #prompt { bottom: max(11%, 68px); }
+@media (max-width: 540px) {
+  #walk-hint:not([hidden]) ~ #prompt { bottom: max(11%, 105px); }
+}
 .touch #sound-ctl { display: flex; gap: 6px; top: 12px; left: 12px; bottom: auto; }
 #sound-ctl button { width: 44px; border-radius: 50%; background: #080e16d9; border: 1px solid var(--line); align-self: start; }
 .touch #hall-banner { top: 68px; left: 12px; padding: 8px 12px; }
@@ -335,9 +343,12 @@ dialog::backdrop { background: #02050ad4; backdrop-filter: blur(8px); }
   box-shadow: inset 0 0 0 4px #12293880;
 }
 .touch #stick.on { border-color: #7fe3ff; }
+.touch #stick.running { outline: 2px solid #7fe3ff; outline-offset: 6px; }
 #stick.on #stick-knob { background: #7fe3ffcc; }
 .touch .at-window #stick:not(.on) { display: none; }
 .touch #walk-hint {
+  position: absolute; left: 50%; transform: translateX(-50%); max-width: 86%; text-align: center;
+  border: 1px solid var(--line); border-radius: 8px;
   bottom: calc(var(--pad) + var(--pad-bottom) + 14px);
   padding: 7px 12px; font-size: 14px;
 }
@@ -366,12 +377,9 @@ dialog::backdrop { background: #02050ad4; backdrop-filter: blur(8px); }
 #p-widget .duck-log .duck { color: #ffd34d; }
 #p-widget .fb { font: 13px/1.4 var(--mono); white-space: pre; max-height: 220px; overflow: auto; margin-top: 8px; }
 
-#lens, #walk-hint {
-  position: fixed; left: 50%; bottom: 12%; transform: translateX(-50%);
-  border-radius: 8px; background: #080e16e8; border: 1px solid var(--line);
-}
-#walk-hint { padding: 12px 16px; width: max-content; max-width: 86%; text-align: center; line-height: 1.5; }
 #lens {
+  position: fixed; transform: translateX(-50%);
+  border-radius: 8px; background: #080e16e8; border: 1px solid var(--line);
   left: calc(50% - var(--reader-width) / 2); display: flex; bottom: 20px; z-index: 8;
   --accent: #7fe3ff; box-shadow: 0 5px 22px #02070a45; user-select: none;
 }
