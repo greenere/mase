@@ -233,7 +233,7 @@ function canopy(hall) {
       for (const z of [-6.45,-4.05,-1.65,.75]) {
         for (const s of sides) {
           for (const [dy,mat,r] of [[0,M.darkWood,.125],[-.12,ivory,.024]]) {
-            limb(g,[s*7.95,3.87+dy,z],[s*3.7,5.24+dy,z],r,mat);
+            limb(g,[s*7.95,4.52+dy,z],[s*3.7,5.24+dy,z],r,mat);
             limb(g,[s*3.7,5.24+dy,z],[0,5.7+dy,z],r,mat);
           }
           suspend(s*3.7,5.24,z);

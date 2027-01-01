@@ -233,15 +233,16 @@ export function roomArchitecture(h) {
       break;
     }
     case 'tongues': {
-      // A grove of pale ribs forks towards the language tree.
+      // Keep the tips of the forked ribs above the wall lettering.
+      const base = 4.62;
       for(const s of sides) for(const z of [-7.3,-4.7,-2.1,.5,3.1]) {
-        const foot=[s*6.98,3.77,z];
+        const foot=[s*6.98,base,z];
         for(const dz of [-1,1]) {
-          tube(g,[foot,[s*6.36,4.24,z],[s*5.14,5.2,z+dz*.76],[s*2.9,5.79,z+dz*.98]],.082,M.shell,12);
+          tube(g,[foot,[s*6.36,4.95,z],[s*5.14,5.43,z+dz*.76],[s*2.9,5.79,z+dz*.98]],.082,M.shell,12);
           limb(g,[s*2.9,5.79,z+dz*.98],[s*1.38,5.8,z+dz*.98],.022,glowLine);
         }
-        limb(g,foot,[7.93*s,3.77,z],.086,M.steel);
-        put(g,cyl(.12,.07,.42,glowLine,6),s*6.98,3.58,z);
+        limb(g,foot,[7.93*s,base,z],.086,M.steel);
+        put(g,cyl(.12,.07,.42,glowLine,6),s*6.98,base-.19,z);
       }
       break;
     }

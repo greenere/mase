@@ -41,8 +41,8 @@ export const HALLS = [
   {
     id: 'glass', num: 2, side: 1, index: 0, builder: glass, accent: '#4dbb78',
     title: 'The Glowing Glass', short: 'Terminals', era: '1965 – 2030 CE', subtitle: 'Terminals, text editors and the command line',
-    quote: ['Unix is simple. It just takes a genius to understand its simplicity.', 'Attributed to Dennis Ritchie'],
-    quoteZh: ['Unix 很简单。只不过，要理解它的简单，得是个天才。', '相传出自丹尼斯·里奇'],
+    quote: ['Unix is simple. It just takes a genius\nto understand its simplicity.', 'Attributed to Dennis Ritchie'],
+    quoteZh: ['Unix 很简单。只不过，\n要理解它的简单，得是个天才。', '相传出自丹尼斯·里奇'],
     intro: [
       'For six decades engineers spent their waking lives facing a rectangle of light, typing commands into a blinking prompt.',
       'They fought holy wars over which program to type in, and some of them never learned how to leave it.',

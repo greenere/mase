@@ -332,7 +332,11 @@ export class Hall {
         c.fillText(who.toUpperCase(), w / 2, y + 12);
       });
       const qm = new THREE.MeshBasicMaterial({ map: qt, transparent: true, depthWrite: false, color: new THREE.Color(0.82, 0.82, 0.82) });
-      put(g, plane(8.8, 2.2, qm), R.hw - 0.16, 4.2, -2.6, 0, -Math.PI / 2, 0);
+      // Drop the lettering below low beams and pendants. In the terminal
+      // lab, move it along the wall to clear the Emacs banner on entry.
+      const lowTrim = ['glass', 'tongues', 'branching', 'ceremonies', 'oracles'].includes(this.id);
+      const quoteZ = this.id === 'glass' ? -3.45 : -2.6;
+      put(g, plane(8.8, 2.2, qm), R.hw - 0.16, lowTrim ? 3.7 : 4.2, quoteZ, 0, -Math.PI / 2, 0);
     }
   }
 
