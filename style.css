@@ -269,18 +269,32 @@ dialog::backdrop { background: #02050ad4; backdrop-filter: blur(8px); }
 #locations button:hover, #locations .here { background: #ffffff09; }
 #locations b { min-width: 32px; text-align: center; color: var(--hall); font: 16px var(--museum); }
 #locations small { display: block; color: var(--muted); font-size: 13px; margin-top: 5px; }
+@media (max-height: 620px) {
+  .plan { padding: 20px; }
+  .plan .kicker { margin-bottom: 6px; }
+}
 @media (max-width: 760px), (max-height: 500px) {
-  .guide-layout { display: flex; flex-direction: column; height: 90dvh; }
+  .guide-layout { height: 90dvh; }
   .plan { padding: 16px 20px; }
   .plan .kicker { display: none; }
   #guide-title { font-size: clamp(24px,7.6vw,34px); }
-  .destinations { flex: 1; padding: 12px 16px; }
-  #search { width: 100%; }
+  .destinations { padding: 12px 16px; }
   #routes { margin: 4px 0; }
+}
+/* A short laptop window still has a full column for the map. Only
+   collapse it when the map and the search results share a column. */
+@media (max-width: 760px) {
+  .guide-layout { display: flex; flex-direction: column; }
+  #guide-title { min-height: 40px; }
+  .destinations { flex: 1; }
+  #search { width: 100%; }
   #floorplan { height: 23dvh; }
   #guide:has(#search:focus) #floorplan { display: none; }
 }
-@media (max-height: 620px) { #floorplan, #position { display: none; } }
+@media (max-width: 760px) and (max-height: 620px) { #floorplan, #position { display: none; } }
+@media (max-width: 760px) and (max-height: 420px) {
+  #deck-picker { margin-right: 40px; } /* Clearance for the close button when the title is hidden. */
+}
 
 /* In the gallery */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
